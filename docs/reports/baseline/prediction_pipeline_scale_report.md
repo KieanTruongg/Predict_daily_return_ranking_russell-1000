@@ -19,7 +19,7 @@ Cơ chế kiểm tra chặn đứng trước khi đọc đĩa đã được kíc
 - **Số phiên mục tiêu**: 600 phiên giao dịch liên tục.
 - **Cửa sổ đệm lịch sử**: `lookback_sessions = 500` phiên trước `2021-08-12`.
 - **Tổng số phiên nạp tính toán**: 1.100 phiên (`2019-08-19` đến `2023-12-29`).
-- **Thời gian tính toán 13 features trên 3.711 mã**: **50.57 giây** (trung bình ~84.3 ms / phiên).
+- **Thời gian tính toán 13 features trên 3.711 mã**: **22.66 giây** (trung bình ~37.8 ms / phiên).
 - **Kiểm tra rơi phiên**: Đầy đủ 600/600 phiên, đặc biệt phiên sớm nhất `2021-08-12` hiện diện 100% trong toàn bộ 13 ma trận đặc trưng.
 
 ---

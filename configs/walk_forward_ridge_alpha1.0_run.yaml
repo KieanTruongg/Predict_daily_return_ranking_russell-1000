@@ -1,6 +1,6 @@
 evaluation_name: walk_forward_ridge_alpha1.0
-timestamp: '2026-11-07 17:05:03'
-total_elapsed_sec: 40.506367444992065
+timestamp: '2026-12-05 02:05:13'
+total_elapsed_sec: 27.268741130828857
 alpha: 1.0
 fit_intercept: true
 number_of_folds: 5
@@ -11,24 +11,24 @@ overall_summary:
     total_days: 1253
     evaluable_days: 1253
     undefined_days: 0
-    mean_ic: 0.01649668309415142
+    mean_ic: 0.016496669968429228
     median_ic: 0.023392191622987165
-    std_ic: 0.2183582481343169
+    std_ic: 0.2183583596146348
     positive_ic_ratio: 0.5411013567438149
-    ic_ir_daily: 0.07554870601454887
-    ic_ir_annualized: 1.199298527923356
-    t_statistic: 2.6742534559260336
+    ic_ir_daily: 0.0755486073331153
+    ic_ir_annualized: 1.1992969614041626
+    t_statistic: 2.6742499628263015
   bench_overall_metrics:
     total_days: 1253
     evaluable_days: 1253
     undefined_days: 0
-    mean_ic: -0.004446852284056237
+    mean_ic: -0.004446856555561976
     median_ic: 0.008345104300270198
-    std_ic: 0.2109385921625868
+    std_ic: 0.21093858300639137
     positive_ic_ratio: 0.5131683958499601
-    ic_ir_daily: -0.021081264639467686
-    ic_ir_annualized: -0.33465470135262737
-    t_statistic: -0.7462291254403611
+    ic_ir_daily: -0.02108128580453789
+    ic_ir_annualized: -0.3346550373377008
+    t_statistic: -0.746229874636014
 per_year_breakdown:
 - fold_id: 1
   val_year: 2019
@@ -36,75 +36,75 @@ per_year_breakdown:
   train_rows: 4307308
   val_sessions: 251
   val_rows: 235052
-  intercept: 0.5001026473328535
+  intercept: 0.5001026468380246
   coefficients:
-    ret_1d: -0.0022988184972640067
-    ret_5d: -0.002603884441082613
-    ret_20d: -0.0022035344062553124
-    ret_60d: 0.0004390601281815673
-    mom_12m_skip_1m: 0.002181299249929617
-    vol_realized_20d: 0.0022408813291578283
-    vol_realized_60d: -0.0029485871620027588
-    downside_deviation_20d: -0.003148639930320685
-    amihud_illiq_20d: -0.0005094690690818507
-    volume_ratio_5_20: 0.0005690668448357283
-    log_dollar_volume_20d: -0.0013812051830466583
-    rsi_14d: -0.0015669943561876579
-    bollinger_pct_b_20d: 0.002420155152229282
+    ret_1d: -0.0022988194743473966
+    ret_5d: -0.0026038828147958936
+    ret_20d: -0.002203533833464844
+    ret_60d: 0.0004390641839097668
+    mom_12m_skip_1m: 0.0021813000619115893
+    vol_realized_20d: 0.002240882404594916
+    vol_realized_60d: -0.00294858914168246
+    downside_deviation_20d: -0.003148639947423598
+    amihud_illiq_20d: -0.0005094692618971265
+    volume_ratio_5_20: 0.0005690683347896706
+    log_dollar_volume_20d: -0.0013812044461365487
+    rsi_14d: -0.0015670019421580546
+    bollinger_pct_b_20d: 0.002420158654482882
   ridge_ic_metrics:
     total_days: 251
     evaluable_days: 251
     undefined_days: 0
-    mean_ic: 0.009422226692515497
+    mean_ic: 0.009422120297021387
     median_ic: 0.023144354671564712
-    std_ic: 0.1854150648930701
+    std_ic: 0.18541509987849666
     positive_ic_ratio: 0.549800796812749
-    ic_ir_daily: 0.05081694250652905
-    ic_ir_annualized: 0.806693953565659
-    t_statistic: 0.8050917792858661
+    ic_ir_daily: 0.05081635909478648
+    ic_ir_annualized: 0.8066846921913623
+    t_statistic: 0.805082536305578
   bench_ic_metrics:
     total_days: 251
     evaluable_days: 251
     undefined_days: 0
-    mean_ic: -0.022645117411094238
+    mean_ic: -0.022645110384824058
     median_ic: -0.028994551958165225
-    std_ic: 0.17852423859915045
+    std_ic: 0.17852422427488002
     positive_ic_ratio: 0.4541832669322709
-    ic_ir_daily: -0.1268461783609142
-    ic_ir_annualized: -2.01362065621153
-    t_statistic: -2.009621405677443
+    ic_ir_daily: -0.12684614918116988
+    ic_ir_annualized: -2.013620192997449
+    t_statistic: -2.0096209433833514
 - fold_id: 2
   val_year: 2020
   train_sessions: 4904
   train_rows: 4543280
   val_sessions: 252
   val_rows: 240034
-  intercept: 0.5001026840802458
+  intercept: 0.5001026836111178
   coefficients:
-    ret_1d: -0.0023189110690441266
-    ret_5d: -0.0023315929241392113
-    ret_20d: -0.0023206491488800994
-    ret_60d: 0.000326469848356324
-    mom_12m_skip_1m: 0.002225809974504281
-    vol_realized_20d: 0.0023040838494021152
-    vol_realized_60d: -0.0027237919972521473
-    downside_deviation_20d: -0.003341487774283854
-    amihud_illiq_20d: -0.0004926276661262555
-    volume_ratio_5_20: 0.0006037424615206765
-    log_dollar_volume_20d: -0.001267889323531693
-    rsi_14d: -0.0016162702283922632
-    bollinger_pct_b_20d: 0.002270221624825204
+    ret_1d: -0.0023189121645799796
+    ret_5d: -0.0023315911477611337
+    ret_20d: -0.0023206486786167607
+    ret_60d: 0.000326473776962442
+    mom_12m_skip_1m: 0.0022258108019251985
+    vol_realized_20d: 0.0023040850942063224
+    vol_realized_60d: -0.002723793925479212
+    downside_deviation_20d: -0.0033414881527973343
+    amihud_illiq_20d: -0.000492627891850054
+    volume_ratio_5_20: 0.0006037440002502036
+    log_dollar_volume_20d: -0.0012678889949095267
+    rsi_14d: -0.001616277289146064
+    bollinger_pct_b_20d: 0.002270224636172547
   ridge_ic_metrics:
     total_days: 252
     evaluable_days: 252
     undefined_days: 0
-    mean_ic: 0.020615293161859432
+    mean_ic: 0.020615207500022995
     median_ic: 0.021644873677532657
-    std_ic: 0.2499720523020286
+    std_ic: 0.24997219664928033
     positive_ic_ratio: 0.5119047619047619
-    ic_ir_daily: 0.08247039207787522
-    ic_ir_annualized: 1.3091768877842953
-    t_statistic: 1.3091768877842953
+    ic_ir_daily: 0.08247000176962418
+    ic_ir_annualized: 1.3091706918328938
+    t_statistic: 1.309170691832894
   bench_ic_metrics:
     total_days: 252
     evaluable_days: 252
@@ -122,32 +122,32 @@ per_year_breakdown:
   train_rows: 4784259
   val_sessions: 251
   val_rows: 239721
-  intercept: 0.5000946174787093
+  intercept: 0.5000946170332109
   coefficients:
-    ret_1d: -0.00174945846591692
-    ret_5d: -0.0031025325491584902
-    ret_20d: -0.0020398903348884173
-    ret_60d: -6.364186541448082e-05
-    mom_12m_skip_1m: 0.002486602145972056
-    vol_realized_20d: 0.0022536233458668414
-    vol_realized_60d: -0.002040292392128523
-    downside_deviation_20d: -0.0037115681349438804
-    amihud_illiq_20d: -0.0004797495019306117
-    volume_ratio_5_20: 0.000427216165191279
-    log_dollar_volume_20d: -0.001050273299064388
-    rsi_14d: -0.0011810472255604555
-    bollinger_pct_b_20d: 0.0020387086744360744
+    ret_1d: -0.001749459464479251
+    ret_5d: -0.0031025308724448282
+    ret_20d: -0.002039889837145075
+    ret_60d: -6.363824099178567e-05
+    mom_12m_skip_1m: 0.0024866029498757467
+    vol_realized_20d: 0.0022536245024046366
+    vol_realized_60d: -0.002040294100299778
+    downside_deviation_20d: -0.0037115685488950793
+    amihud_illiq_20d: -0.0004797497370835831
+    volume_ratio_5_20: 0.00042721763123942214
+    log_dollar_volume_20d: -0.0010502729803013174
+    rsi_14d: -0.0011810538744864258
+    bollinger_pct_b_20d: 0.002038711515913244
   ridge_ic_metrics:
     total_days: 251
     evaluable_days: 251
     undefined_days: 0
-    mean_ic: 0.015802766997553022
+    mean_ic: 0.015802847387732383
     median_ic: 0.008820594856475699
-    std_ic: 0.21076017365225685
+    std_ic: 0.21076023206470823
     positive_ic_ratio: 0.5298804780876494
-    ic_ir_daily: 0.07497985375371133
-    ic_ir_annualized: 1.190268278233878
-    t_statistic: 1.1879042872643033
+    ic_ir_daily: 0.07498021440249955
+    ic_ir_annualized: 1.1902740033559038
+    t_statistic: 1.1879100010156682
   bench_ic_metrics:
     total_days: 251
     evaluable_days: 251
@@ -165,75 +165,75 @@ per_year_breakdown:
   train_rows: 5024938
   val_sessions: 250
   val_rows: 243971
-  intercept: 0.5001070874393876
+  intercept: 0.5001070870152271
   coefficients:
-    ret_1d: -0.0019559178747849742
-    ret_5d: -0.003036978275361987
-    ret_20d: -0.002242110033317816
-    ret_60d: 9.003686760177782e-05
-    mom_12m_skip_1m: 0.002044098448882545
-    vol_realized_20d: 0.0021961001980856224
-    vol_realized_60d: -0.0021541926566070752
-    downside_deviation_20d: -0.0036932714627480492
-    amihud_illiq_20d: -0.0004627443106431445
-    volume_ratio_5_20: 0.00042713619921717514
-    log_dollar_volume_20d: -0.0010121364159935327
-    rsi_14d: -0.0010289164296079273
-    bollinger_pct_b_20d: 0.002057674667845084
+    ret_1d: -0.001955918834245461
+    ret_5d: -0.0030369766552364418
+    ret_20d: -0.00224210957408209
+    ret_60d: 9.004038323142221e-05
+    mom_12m_skip_1m: 0.002044099133944118
+    vol_realized_20d: 0.002196101286704176
+    vol_realized_60d: -0.002154194345847973
+    downside_deviation_20d: -0.0036932718506108293
+    amihud_illiq_20d: -0.00046274454396367636
+    volume_ratio_5_20: 0.00042713760306249525
+    log_dollar_volume_20d: -0.0010121361192477166
+    rsi_14d: -0.00102892282761793
+    bollinger_pct_b_20d: 0.002057677401600112
   ridge_ic_metrics:
     total_days: 250
     evaluable_days: 250
     undefined_days: 0
-    mean_ic: 0.033095146588181135
+    mean_ic: 0.033095131895992294
     median_ic: 0.05087404326088297
-    std_ic: 0.24015154134755262
+    std_ic: 0.24015165737007438
     positive_ic_ratio: 0.588
-    ic_ir_daily: 0.13780942817387587
-    ic_ir_annualized: 2.187656851608562
-    t_statistic: 2.178958380374133
+    ic_ir_daily: 0.1378093004163307
+    ic_ir_annualized: 2.187654823520406
+    t_statistic: 2.1789563603499773
   bench_ic_metrics:
     total_days: 250
     evaluable_days: 250
     undefined_days: 0
-    mean_ic: -0.0005509552514366867
+    mean_ic: -0.0005509837145987184
     median_ic: 0.018544409994787212
-    std_ic: 0.21855404389097438
+    std_ic: 0.21855401230361743
     positive_ic_ratio: 0.524
-    ic_ir_daily: -0.0025209108082737217
-    ic_ir_annualized: -0.04001821845640258
-    t_statistic: -0.03985909966140501
+    ic_ir_daily: -0.002521041406612505
+    ic_ir_annualized: -0.040020291640758925
+    t_statistic: -0.03986116460245096
 - fold_id: 5
   val_year: 2023
   train_sessions: 5660
   train_rows: 5269864
   val_sessions: 249
   val_rows: 243481
-  intercept: 0.5001071120695832
+  intercept: 0.5001071116651363
   coefficients:
-    ret_1d: -0.0017578634924967308
-    ret_5d: -0.003223127413336833
-    ret_20d: -0.002365694657155862
-    ret_60d: -1.6510502690328992e-05
-    mom_12m_skip_1m: 0.00214601690845178
-    vol_realized_20d: 0.0022318820279184043
-    vol_realized_60d: -0.0023075904613573507
-    downside_deviation_20d: -0.003749312816875665
-    amihud_illiq_20d: -0.00013469135611133472
-    volume_ratio_5_20: 0.00043224543822462943
-    log_dollar_volume_20d: -0.000962282428785133
-    rsi_14d: -0.0006891321130303013
-    bollinger_pct_b_20d: 0.0019759709228253115
+    ret_1d: -0.0017578643547327402
+    ret_5d: -0.003223125832052052
+    ret_20d: -0.0023656944509105903
+    ret_60d: -1.6507073176377897e-05
+    mom_12m_skip_1m: 0.0021460174990821615
+    vol_realized_20d: 0.0022318832305395692
+    vol_realized_60d: -0.0023075921979180585
+    downside_deviation_20d: -0.0037493130731688297
+    amihud_illiq_20d: -0.00013469150944704663
+    volume_ratio_5_20: 0.00043224667408623654
+    log_dollar_volume_20d: -0.000962282544375463
+    rsi_14d: -0.0006891381637508655
+    bollinger_pct_b_20d: 0.0019759734434922887
   ridge_ic_metrics:
     total_days: 249
     evaluable_days: 249
     undefined_days: 0
-    mean_ic: 0.003494096292894252
-    median_ic: 0.014599726565930317
-    std_ic: 0.19902660084764082
+    mean_ic: 0.003494157901866489
+    median_ic: 0.014593992366729482
+    std_ic: 0.19902680258119046
     positive_ic_ratio: 0.5261044176706827
-    ic_ir_daily: 0.017555926082308257
-    ic_ir_annualized: 0.2786916866953207
-    t_statistic: 0.27702784085947096
+    ic_ir_daily: 0.017556217838756123
+    ic_ir_annualized: 0.2786963181853474
+    t_statistic: 0.2770324446985638
   bench_ic_metrics:
     total_days: 249
     evaluable_days: 249

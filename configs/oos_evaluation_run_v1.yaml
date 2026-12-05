@@ -1,5 +1,5 @@
 evaluation_name: oos_formal_evaluation_v1
-timestamp: '2026-11-07 23:38:03'
+timestamp: '2026-12-04 01:39:51'
 provenance_membership:
   watermark_date: 09/15/2026
   finding: Dấu ngày 2026-09-15 là snapshot danh mục nắm giữ thực tế quý 3 của quỹ
@@ -45,9 +45,9 @@ models:
     max_iter: 100
     min_samples_leaf: 100
 artifacts:
-  predictions_parquet: D:\A_Learning\HK1_2026-2027\CO3101 - Đồ án tổng hợp - ttnt\Predict_daily_return_rankings\data\processed\oos_predictions_2024_2026.parquet
-  daily_ic_csv: D:\A_Learning\HK1_2026-2027\CO3101 - Đồ án tổng hợp - ttnt\Predict_daily_return_rankings\outputs\reports\oos_daily_ic_2024_2026.csv
-  report_markdown: D:\A_Learning\HK1_2026-2027\CO3101 - Đồ án tổng hợp - ttnt\Predict_daily_return_rankings\docs\reports\baseline\oos_evaluation_report.md
+  predictions_parquet: D:\BTL\DOANTH _ NOW\Predict_daily_return_ranking_russell-1000\data\processed\oos_predictions_2024_2026.parquet
+  daily_ic_csv: D:\BTL\DOANTH _ NOW\Predict_daily_return_ranking_russell-1000\outputs\reports\oos_daily_ic_2024_2026.csv
+  report_markdown: D:\BTL\DOANTH _ NOW\Predict_daily_return_ranking_russell-1000\docs\reports\baseline\oos_evaluation_report.md
 statistics:
 - scope_name: Primary_OOS_Strict_T1 (2024-01-02 -> 2026-06-30, T+1 <= 2026-06-30)
   total_sessions: 624
@@ -55,20 +55,20 @@ statistics:
   un_evaluated_sessions: 0
   avg_predicted_stocks_t: 975.8
   avg_evaluable_stocks_t1: 975.7
-  ridge_mean_ic: 0.023049684520838585
+  ridge_mean_ic: 0.023049684520838592
   ridge_ir: 2.2759158794712864
   ridge_pct_pos: 56.41025641025641
-  ridge_t_stat: 3.5813620759647997
-  ridge_p_val: 0.000368454683264025
+  ridge_t_stat: 3.5813620759648
+  ridge_p_val: 0.0003684546832640241
   gbdt_mean_ic: 0.02040251337710777
-  gbdt_ir: 2.1766535925722055
+  gbdt_ir: 2.176653592572205
   gbdt_pct_pos: 56.25
-  gbdt_t_stat: 3.425163776598618
-  gbdt_p_val: 0.0006548031350553687
+  gbdt_t_stat: 3.4251637765986174
+  gbdt_p_val: 0.0006548031350553686
   bench_ret20d_mean_ic: -0.004393206056265335
-  bench_ret20d_ir: -0.4071290549987494
+  bench_ret20d_ir: -0.40712905499874935
   bench_ret20d_pct_pos: 48.717948717948715
-  mean_diff_gbdt_vs_ridge: -0.002647171143730819
+  mean_diff_gbdt_vs_ridge: -0.002647171143730818
   gbdt_win_rate_pct: 50.480769230769226
 - scope_name: Primary_OOS_All_T (2024-01-02 -> 2026-06-30, All T <= 2026-06-30)
   total_sessions: 625
@@ -76,20 +76,20 @@ statistics:
   un_evaluated_sessions: 0
   avg_predicted_stocks_t: 975.8
   avg_evaluable_stocks_t1: 975.7
-  ridge_mean_ic: 0.02281929570802791
+  ridge_mean_ic: 0.022819295708027917
   ridge_ir: 2.2535269634506747
   ridge_pct_pos: 56.32
   ridge_t_stat: 3.5489713798029925
   ridge_p_val: 0.0004158051031989808
-  gbdt_mean_ic: 0.02026000480010106
+  gbdt_mean_ic: 0.020260004800101063
   gbdt_ir: 2.162563208986271
   gbdt_pct_pos: 56.16
-  gbdt_t_stat: 3.4057169318068294
-  gbdt_p_val: 0.0007022681397518213
-  bench_ret20d_mean_ic: -0.004720582453719494
-  bench_ret20d_ir: -0.43731909607923786
+  gbdt_t_stat: 3.40571693180683
+  gbdt_p_val: 0.0007022681397518195
+  bench_ret20d_mean_ic: -0.004720582453719496
+  bench_ret20d_ir: -0.437319096079238
   bench_ret20d_pct_pos: 48.64
-  mean_diff_gbdt_vs_ridge: -0.0025592909079268527
+  mean_diff_gbdt_vs_ridge: -0.0025592909079268514
   gbdt_win_rate_pct: 50.56
 - scope_name: Extended_OOS (2026-07-01 -> 2026-10-30, Subject to Membership Caveat)
   total_sessions: 86
@@ -97,20 +97,20 @@ statistics:
   un_evaluated_sessions: 1
   avg_predicted_stocks_t: 975.7
   avg_evaluable_stocks_t1: 964.3
-  ridge_mean_ic: 0.03395337968673895
+  ridge_mean_ic: 0.033953379686738956
   ridge_ir: 2.9670564985570307
   ridge_pct_pos: 61.1764705882353
-  ridge_t_stat: 1.723197312696994
-  ridge_p_val: 0.08853219902455012
-  gbdt_mean_ic: 0.02711137152989131
-  gbdt_ir: 2.643348070759297
+  ridge_t_stat: 1.7231973126969944
+  ridge_p_val: 0.08853219902455008
+  gbdt_mean_ic: 0.02711137152989132
+  gbdt_ir: 2.643348070759298
   gbdt_pct_pos: 68.23529411764706
-  gbdt_t_stat: 1.5351949968834249
-  gbdt_p_val: 0.128494111189852
+  gbdt_t_stat: 1.535194996883425
+  gbdt_p_val: 0.12849411118985202
   bench_ret20d_mean_ic: -0.026052187808486848
-  bench_ret20d_ir: -2.159013711100991
+  bench_ret20d_ir: -2.15901371110099
   bench_ret20d_pct_pos: 42.35294117647059
-  mean_diff_gbdt_vs_ridge: -0.0068420081568476305
+  mean_diff_gbdt_vs_ridge: -0.006842008156847629
   gbdt_win_rate_pct: 49.411764705882355
 - scope_name: Full_OOS (2024-01-02 -> 2026-10-30, All 711 Sessions)
   total_sessions: 711
@@ -118,20 +118,20 @@ statistics:
   un_evaluated_sessions: 1
   avg_predicted_stocks_t: 975.8
   avg_evaluable_stocks_t1: 974.4
-  ridge_mean_ic: 0.024152249423789088
-  ridge_ir: 2.347973029722843
+  ridge_mean_ic: 0.024152249423789098
+  ridge_ir: 2.3479730297228434
   ridge_pct_pos: 56.901408450704224
-  ridge_t_stat: 3.9411413207228927
-  ridge_p_val: 8.912799371528234e-05
-  gbdt_mean_ic: 0.021080238845216797
+  ridge_t_stat: 3.9411413207228936
+  ridge_p_val: 8.912799371528211e-05
+  gbdt_mean_ic: 0.0210802388452168
   gbdt_ir: 2.2253994004203426
   gbdt_pct_pos: 57.605633802816904
-  gbdt_t_stat: 3.7353979032475744
+  gbdt_t_stat: 3.735397903247574
   gbdt_p_val: 0.0002024779453280966
   bench_ret20d_mean_ic: -0.007274366193374742
-  bench_ret20d_ir: -0.6640814558585906
+  bench_ret20d_ir: -0.6640814558585905
   bench_ret20d_pct_pos: 47.88732394366197
-  mean_diff_gbdt_vs_ridge: -0.0030720105785722977
+  mean_diff_gbdt_vs_ridge: -0.003072010578572296
   gbdt_win_rate_pct: 50.42253521126761
 - scope_name: Year_2024 (2024-01-02 -> 2024-12-31)
   total_sessions: 252
@@ -139,20 +139,20 @@ statistics:
   un_evaluated_sessions: 0
   avg_predicted_stocks_t: 976.6
   avg_evaluable_stocks_t1: 976.5
-  ridge_mean_ic: 0.033430701454793765
-  ridge_ir: 3.7292064507471996
+  ridge_mean_ic: 0.03343070145479378
+  ridge_ir: 3.7292064507472005
   ridge_pct_pos: 60.317460317460316
-  ridge_t_stat: 3.7292064507471996
-  ridge_p_val: 0.00023747728569367517
-  gbdt_mean_ic: 0.033544498320410246
+  ridge_t_stat: 3.7292064507472005
+  ridge_p_val: 0.00023747728569367395
+  gbdt_mean_ic: 0.03354449832041025
   gbdt_ir: 3.9957718116739476
   gbdt_pct_pos: 60.317460317460316
   gbdt_t_stat: 3.995771811673948
   gbdt_p_val: 8.479333721096642e-05
-  bench_ret20d_mean_ic: -0.006511538804691238
+  bench_ret20d_mean_ic: -0.006511538804691239
   bench_ret20d_ir: -0.6818082132517346
   bench_ret20d_pct_pos: 50.39682539682539
-  mean_diff_gbdt_vs_ridge: 0.0001137968656164761
+  mean_diff_gbdt_vs_ridge: 0.00011379686561647742
   gbdt_win_rate_pct: 51.19047619047619
 - scope_name: Year_2025 (2025-01-02 -> 2025-12-31)
   total_sessions: 250
@@ -160,20 +160,20 @@ statistics:
   un_evaluated_sessions: 0
   avg_predicted_stocks_t: 976.3
   avg_evaluable_stocks_t1: 976.2
-  ridge_mean_ic: 0.01823702721676998
-  ridge_ir: 1.6497544364223633
+  ridge_mean_ic: 0.018237027216769987
+  ridge_ir: 1.6497544364223635
   ridge_pct_pos: 56.39999999999999
-  ridge_t_stat: 1.643194750656956
-  ridge_p_val: 0.10160475111663426
+  ridge_t_stat: 1.6431947506569564
+  ridge_p_val: 0.10160475111663413
   gbdt_mean_ic: 0.0141609586816335
-  gbdt_ir: 1.3593886204318673
+  gbdt_ir: 1.359388620431867
   gbdt_pct_pos: 53.2
-  gbdt_t_stat: 1.3539834752864834
-  gbdt_p_val: 0.17696923139202553
-  bench_ret20d_mean_ic: -0.008010315719746494
-  bench_ret20d_ir: -0.703651948426398
+  gbdt_t_stat: 1.3539834752864832
+  gbdt_p_val: 0.17696923139202558
+  bench_ret20d_mean_ic: -0.00801031571974649
+  bench_ret20d_ir: -0.7036519484263976
   bench_ret20d_pct_pos: 46.800000000000004
-  mean_diff_gbdt_vs_ridge: -0.004076068535136486
+  mean_diff_gbdt_vs_ridge: -0.004076068535136484
   gbdt_win_rate_pct: 48.8
 - scope_name: Year_2026_Total (Incomplete Year, 2026-01-02 -> 2026-10-30)
   total_sessions: 209
@@ -181,20 +181,20 @@ statistics:
   un_evaluated_sessions: 1
   avg_predicted_stocks_t: 974.2
   avg_evaluable_stocks_t1: 969.5
-  ridge_mean_ic: 0.0200206900004314
-  ridge_ir: 1.848362243836185
+  ridge_mean_ic: 0.020020690000431392
+  ridge_ir: 1.8483622438361842
   ridge_pct_pos: 53.36538461538461
-  ridge_t_stat: 1.6792620979184039
-  ridge_p_val: 0.09460971258056564
+  ridge_t_stat: 1.6792620979184032
+  ridge_p_val: 0.09460971258056575
   gbdt_mean_ic: 0.014295751600731578
   gbdt_ir: 1.505405347533012
   gbdt_pct_pos: 59.61538461538461
-  gbdt_t_stat: 1.3676811190804201
-  gbdt_p_val: 0.17289494149942697
-  bench_ret20d_mean_ic: -0.0073140061950829425
-  bench_ret20d_ir: -0.608462784632221
+  gbdt_t_stat: 1.36768111908042
+  gbdt_p_val: 0.17289494149942705
+  bench_ret20d_mean_ic: -0.007314006195082944
+  bench_ret20d_ir: -0.6084627846322211
   bench_ret20d_pct_pos: 46.15384615384615
-  mean_diff_gbdt_vs_ridge: -0.0057249383996998155
+  mean_diff_gbdt_vs_ridge: -0.005724938399699814
   gbdt_win_rate_pct: 51.442307692307686
 - scope_name: Year_2026_Primary_H1 (2026-01-02 -> 2026-06-30, T+1 <= 2026-06-30)
   total_sessions: 122
@@ -202,20 +202,20 @@ statistics:
   un_evaluated_sessions: 0
   avg_predicted_stocks_t: 973.2
   avg_evaluable_stocks_t1: 973.1
-  ridge_mean_ic: 0.011468930903301247
-  ridge_ir: 1.1019913257025258
+  ridge_mean_ic: 0.01146893090330124
+  ridge_ir: 1.1019913257025251
   ridge_pct_pos: 48.36065573770492
-  ridge_t_stat: 0.7667571261195302
-  ridge_p_val: 0.44471935439151283
-  gbdt_mean_ic: 0.0060468450833073
-  gbdt_ir: 0.6748351379858415
+  ridge_t_stat: 0.7667571261195297
+  ridge_p_val: 0.44471935439151317
+  gbdt_mean_ic: 0.006046845083307295
+  gbdt_ir: 0.6748351379858405
   gbdt_pct_pos: 54.09836065573771
-  gbdt_t_stat: 0.4695451215794578
-  gbdt_p_val: 0.6395250866257405
-  bench_ret20d_mean_ic: 0.007394476472206928
+  gbdt_t_stat: 0.4695451215794572
+  gbdt_p_val: 0.6395250866257407
+  bench_ret20d_mean_ic: 0.007394476472206929
   bench_ret20d_ir: 0.6185124754382757
   bench_ret20d_pct_pos: 49.18032786885246
-  mean_diff_gbdt_vs_ridge: -0.005422085819993947
+  mean_diff_gbdt_vs_ridge: -0.005422085819993946
   gbdt_win_rate_pct: 52.459016393442624
 - scope_name: Year_2026_Extended_Q3Q4 (2026-07-01 -> 2026-10-30)
   total_sessions: 86
@@ -223,18 +223,18 @@ statistics:
   un_evaluated_sessions: 1
   avg_predicted_stocks_t: 975.7
   avg_evaluable_stocks_t1: 964.3
-  ridge_mean_ic: 0.03395337968673895
+  ridge_mean_ic: 0.033953379686738956
   ridge_ir: 2.9670564985570307
   ridge_pct_pos: 61.1764705882353
-  ridge_t_stat: 1.723197312696994
-  ridge_p_val: 0.08853219902455012
-  gbdt_mean_ic: 0.02711137152989131
-  gbdt_ir: 2.643348070759297
+  ridge_t_stat: 1.7231973126969944
+  ridge_p_val: 0.08853219902455008
+  gbdt_mean_ic: 0.02711137152989132
+  gbdt_ir: 2.643348070759298
   gbdt_pct_pos: 68.23529411764706
-  gbdt_t_stat: 1.5351949968834249
-  gbdt_p_val: 0.128494111189852
+  gbdt_t_stat: 1.535194996883425
+  gbdt_p_val: 0.12849411118985202
   bench_ret20d_mean_ic: -0.026052187808486848
-  bench_ret20d_ir: -2.159013711100991
+  bench_ret20d_ir: -2.15901371110099
   bench_ret20d_pct_pos: 42.35294117647059
-  mean_diff_gbdt_vs_ridge: -0.0068420081568476305
+  mean_diff_gbdt_vs_ridge: -0.006842008156847629
   gbdt_win_rate_pct: 49.411764705882355

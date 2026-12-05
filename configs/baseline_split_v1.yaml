@@ -1,6 +1,6 @@
 dataset_source: data/processed/baseline_dataset_v1.parquet
 split_method: purged_time_split
-created_at: '2026-11-07 15:04:38'
+created_at: '2026-12-05 02:00:30'
 train:
   period_label: 2000-2018
   nominal_start_date: '2000-07-01'
@@ -30,4 +30,4 @@ integrity_summary:
   common_dates_count: 0
   is_disjoint: true
   num_columns: 17
-elapsed_time_sec: 16.546899557113647
+elapsed_time_sec: 19.346336603164673

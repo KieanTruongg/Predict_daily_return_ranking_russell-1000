@@ -1,6 +1,6 @@
 pipeline_name: oos_prediction_pipeline_trial
-timestamp: '2026-11-07 22:40:24'
-total_elapsed_sec: 55.3468759059906
+timestamp: '2026-12-05 02:19:16'
+total_elapsed_sec: 39.915722608566284
 trial_sessions:
 - '2023-12-27'
 - '2023-12-28'
@@ -45,7 +45,7 @@ feature_parity_check:
   nan_mismatch_cells: 0
   status: PASSED_PARITY
 - feature: vol_realized_20d
-  max_abs_diff: 1.2889902686885613e-10
+  max_abs_diff: 1.2889884645761462e-10
   nan_mismatch_cells: 0
   status: PASSED_PARITY
 - feature: vol_realized_60d
@@ -69,11 +69,11 @@ feature_parity_check:
   nan_mismatch_cells: 0
   status: PASSED_PARITY
 - feature: rsi_14d
-  max_abs_diff: 2.6290081223123707e-13
+  max_abs_diff: 2.913225216616411e-13
   nan_mismatch_cells: 0
   status: PASSED_PARITY
 - feature: bollinger_pct_b_20d
-  max_abs_diff: 1.2228132950653503e-09
+  max_abs_diff: 1.222803858169641e-09
   nan_mismatch_cells: 0
   status: PASSED_PARITY
 inference_eligibility_summary:

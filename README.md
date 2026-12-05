@@ -21,7 +21,7 @@ Dự án nghiên cứu ứng dụng học máy để dự đoán thứ hạng l�
   - Features dùng thông tin đến hết T, dự đoán sau đóng cửa. Target v1 là rank lợi suất giá Close T → Close T+1, điều chỉnh split và chưa gồm cổ tức. Lịch khớp lệnh/backtest chưa chốt; không giả định vào lệnh tại Close T sau khi đã biết đủ dữ liệu T. Xem [đặc tả target/timing](docs/specifications/target_and_timing_v1.md).
 - **Các giả định cần lưu ý:**
   - Phép xếp hạng chéo (*cross-sectional rank*) không tự động triệt tiêu hoàn toàn rủi ro thị trường (*beta*), sai số dữ liệu hoặc tác động của các giá trị ngoại lai cực đoan (*outliers*).
-  - Dự án chưa ấn định bất kỳ mô hình cụ thể nào (như LightGBM, XGBoost hay Neural Networks) làm phương án chính thức; các thuật toán sẽ được đánh giá so sánh trong giai đoạn mô hình hóa.
+  - Hai mô hình cơ sở (Ridge và GBDT) đã được huấn luyện, kiểm định walk-forward và đánh giá OOS một lần; chưa mô hình nào được tuyên bố là phương án chính thức hay là một hệ thống đầu tư có khả năng sinh lời (xem mục 2 và mục 9).
 
 ---
 
@@ -43,6 +43,13 @@ Mốc hoàn thành đánh giá ngoài mẫu và backtest danh mục (2026-11-08)
   - Toàn bộ pipeline kiểm thử tự động, kiểm tra tính toàn vẹn dữ liệu và đối chiếu sổ lệnh thực tế đều đạt chuẩn 100%.
 - **Phát hiện phương pháp luận:**
   - Xác nhận ranh giới cốt lõi: Tín hiệu đạt Rank IC dương có ý nghĩa thống kê ($t > 2.0$) và mang lại lợi nhuận gộp dương (+34,93%), nhưng chiến lược xoay vòng 100% danh mục mỗi ngày chịu áp lực chi phí ma sát và suy giảm vốn tái đầu tư lớn, khiến lợi suất ròng bị kéo về mức âm ở kịch bản 20 bps.
+
+- **Thực nghiệm bổ sung chỉ trên tập Development (sau OOS):** Các script `34`–`37` (xem mục 6.5) đánh giá khả năng giao dịch của tín hiệu trên walk-forward 2019–2023. Chúng không dùng dữ liệu 2024+ và không dùng để chọn lại mô hình đã đóng băng cho OOS.
+  - *Lệch giữa mục tiêu huấn luyện và thực thi:* Mô hình học trên lợi suất Close→Close, nhưng chiến lược vào lệnh tại Open T+1 nên không thu được phần chênh lệch qua đêm. Đo trên lợi suất Open→Open (thu được thực tế), Rank IC của Ridge giảm từ 0,0165 xuống 0,0144 và của GBDT từ 0,0192 xuống 0,0139. Huấn luyện lại trên nhãn Open→Open chỉ cải thiện GBDT ở chân trời 5 ngày (0,0166); Ridge không cải thiện.
+  - *Kiểm soát vòng quay:* Làm mượt điểm số bằng EMA kết hợp dải đệm thứ hạng và giữ vị thế qua ngày giảm vòng quay một chiều từ khoảng 0,6 xuống khoảng 0,05–0,28 mỗi ngày.
+  - *Backtest giữ vị thế (Open→Open, Development):* Không cấu hình nào đạt tiêu chí khai báo trước (lợi suất vượt trội ròng sau 10 bps dương, khoảng tin cậy bootstrap 95% có cận dưới > 0, và dương ở ít nhất 4/5 năm). Cấu hình gần nhất (GBDT, nhãn 10 ngày, EMA half-life 1, Top 20, đệm 20) cho +6,2 bps/ngày sau 10 bps với khoảng tin cậy [−0,9; +15,1], và phần lớn đến từ năm 2020.
+  - *Danh mục nắm giữ:* Các mã được chọn có momentum 12 tháng bỏ 1 tháng cao và lợi suất 5/20 ngày thấp, còn biến động và thanh khoản gần mức trung bình của universe. Sau khi khớp benchmark theo nhóm biến động, lợi suất vượt trội vẫn là +5,4 bps/ngày, khoảng tin cậy [−0,8; +12,4].
+  - *Giới hạn:* Sau khoảng 34 biến thể backtest giữ vị thế và một nghiên cứu vòng quay gồm 144 ô, kết quả tốt nhất có thể lạc quan. Các thực nghiệm này dùng GBDT 15 lá (baseline script 23), trong khi mô hình đóng băng cho OOS dùng 7 lá. Kết quả chưa cho phép kết luận về khả năng sinh lời.
 
 ---
 
@@ -66,7 +73,7 @@ Tổng thể dữ liệu gồm **7.252 phiên giao dịch NYSE** từ 1998 đế
 - **Development (Phát triển):** Từ 2000-07-01 đến 2023-12-29 (**5.911 phiên**). Dùng cho toàn bộ quá trình nghiên cứu: khám phá dữ liệu (EDA), thiết kế features, phân chia train/validation theo thời gian, lựa chọn mô hình và tinh chỉnh siêu tham số.
 - **Out-of-Sample (OOS):** Từ 2024-01-02 đến 2026-10-30 (**711 phiên**). Phân vùng dữ liệu được đóng băng theo nguyên tắc phương pháp luận: tuyệt đối không dùng để lựa chọn đặc trưng (feature selection), định hình kiến trúc mô hình hay tinh chỉnh siêu tham số. Điều này không đồng nghĩa với việc dữ liệu chưa từng được quét qua ở khâu tiền xử lý (các kiểm tra kỹ thuật về cú pháp, schema bảng và lịch ngày đã xử lý toàn bộ dải 1998–2026 để bảo đảm tính tương thích hạ tầng). Việc truy cập ngoài mẫu trong quá trình nghiên cứu được kiểm soát bởi cơ chế chặn tự động trong thư viện nạp ma trận (`OOSFreezeViolationError`).
 
-*Lưu ý:* Tập Development không phải là một tập huấn luyện duy nhất; việc phân chia cụ thể thành các fold huấn luyện/kiểm thực (train/validation splits hoặc walk-forward cross-validation) sẽ được quy định cụ thể trong giai đoạn xây dựng mô hình.
+*Lưu ý:* Tập Development không phải là một tập huấn luyện duy nhất; việc phân chia thành các fold huấn luyện/kiểm thực được quy định tại [`configs/walk_forward_schedule_v1.yaml`](configs/walk_forward_schedule_v1.yaml): 5 fold walk-forward, kiểm thực lần lượt từng năm 2019–2023.
 
 ---
 
@@ -96,13 +103,13 @@ Quy trình dữ liệu được tổ chức theo đồ thị luồng xử lý (D
     [Kiểm định Sanity & EDA Development] ◄─── (Kiểm toán & điều chỉnh nếu phát hiện sai lệch)
                     │
                     ▼
-         [Feature Engineering] (Đang chuẩn bị)
+         [Feature Engineering] (Đã hoàn thành: 13 đặc trưng Close/Volume)
                     │
                     ▼
-       [Model Training & Validation] (Chưa thực hiện)
+       [Model Training & Validation] (Đã hoàn thành: baseline Ridge/GBDT)
                     │
                     ▼
-           [Đánh giá độc lập OOS] (Chưa thực hiện)
+           [Đánh giá độc lập OOS] (Đã thực hiện một lần: 2024–2026)
 ```
 
 Thứ tự thực thi thực tế của các script không hoàn toàn đi theo số thứ tự tên file mà tuân theo quan hệ phụ thuộc nhân quả. Ví dụ: script kiểm toán danh mục cần đọc kho giá đã điều chỉnh để đối chiếu. Chi tiết về thứ tự chạy và các ràng buộc phụ thuộc được mô tả tại [`docs/pipeline_dag.md`](docs/pipeline_dag.md).
@@ -153,7 +160,7 @@ Predict_daily_return_rankings/
 ## 6. Bắt đầu sử dụng
 
 ### 6.1. Thiết lập môi trường
-Bộ kiểm thử nền đã chạy trên **Python 3.14** trong môi trường hiện tại. Chưa xác minh cài mới toàn bộ dependencies hoặc tính tương thích trên các phiên bản Python/hệ điều hành khác.
+Bộ kiểm thử nền đã chạy trên **Python 3.14**; toàn bộ test cũng đã đạt trên Python 3.15.2 (Windows) sau khi tái tạo dữ liệu từ bản raw. Chưa xác minh cài mới toàn bộ dependencies hoặc tính tương thích trên các phiên bản Python/hệ điều hành khác.
 
 Khởi tạo môi trường ảo trên Windows PowerShell:
 ```powershell
@@ -205,6 +212,17 @@ Nếu đã có sẵn kho ma trận tại `data/processed/matrices/`, thành viê
   - Các script như `02_quantconnect_availability_scan.py`, `02_quantconnect_export_10_batches.py`, `05_quantconnect_export_corporate_actions.py` được đánh dấu `[CLOUD-ONLY]`, cần chạy trên tài khoản QuantConnect Cloud kết nối kho dữ liệu Lean.
   - Các script từ `01`, `03`, `04`, `06`, `07`, `08`, `09`, `10` chạy trực tiếp tại dòng lệnh Local CLI khi đã có tệp đầu vào tương ứng.
 - Pipeline hiện tại gồm các giai đoạn riêng biệt theo DAG; người dùng không chạy gộp toàn bộ bằng một lệnh duy nhất khi chưa kiểm tra các điều kiện phụ thuộc.
+- **Lưu ý về script `01_parse_all_universe.py`:** Script này không tái lập được kết quả trên `pypdf` mới (đã gặp với `pypdf` 7.2.0): các PDF giai đoạn 2016–2018 và 2020–2022 được trích xuất dạng `TÊN CÔNG TY   TICKER` trên cùng một dòng, nên bộ phân tích cũ trả về rỗng và bỏ qua năm đó. Không chạy lại script này để ghi đè `data/raw/universe/russell1000_pit_by_year.json`; tệp đã commit là universe chính thức mà toàn bộ ma trận và kết quả được xây dựng trên đó.
+
+### 6.5. Chạy lại các thực nghiệm Development bổ sung
+Yêu cầu đã có `data/processed/` (mục 6.4) và các dự đoán walk-forward từ script `21` và `23`. Các script dưới đây chỉ đọc dữ liệu Development và đều có chế độ `--selftest` trên dữ liệu giả lập:
+```powershell
+python scripts/01_pipeline/34_turnover_study_dev.py
+python scripts/01_pipeline/36_open_aligned_walk_forward.py --horizon 10
+python scripts/01_pipeline/35_carry_over_backtest_dev.py --preds data\processed\val_predictions_wf_open_to_open_h10.parquet --out-dir outputs/reports/carry_open_h10
+python scripts/01_pipeline/37_exposure_check_dev.py --preds data\processed\val_predictions_wf_open_to_open_h10.parquet
+```
+Dùng `--leaf-nodes 7` ở script `36` để huấn luyện GBDT cùng cấu hình 7 lá với mô hình OOS đóng băng. Thêm `--round2` ở script `35` để chạy danh sách ứng viên vòng 2 đã khai báo trước.
 
 ---
 
@@ -259,7 +277,8 @@ Các nhóm kiểm thử chính đang vận hành:
 3. **Cổ phiếu penny, OTC và hủy niêm yết:** Một số thực thể giao dịch trên thị trường phi tập trung hoặc giải thể trong quá khứ không có chuỗi giá đầy đủ trên các nhà cung cấp dữ liệu thương mại.
 4. **Sự kiện spin-off chưa xử lý toàn diện:** Các trường hợp công ty mẹ tách công ty con quy mô lớn (ví dụ: KSU năm 2000) hiện được cách ly bằng cờ gián đoạn (`is_spinoff_discontinuity = True`, lợi suất gán `NaN`) do chưa có chuỗi giá độc lập của tài sản được chia tách để tái hiện giá trị tổng lợi nhuận (*Total Return*).
 5. **Mức độ chứng cứ trong bảng điều chỉnh:** 13 trường hợp điều chỉnh bổ sung trong [`market_data_corrections_and_exceptions.csv`](docs/Data%20report/market_data_audit/tables/market_data_corrections_and_exceptions.csv) có mức độ chứng cứ khác nhau (từ hồ sơ SEC Form 8-K, thông cáo FDIC đến quan sát bất thường thống kê).
-6. **Chưa có kết luận về hiệu quả thực tế:** Toàn bộ công việc hiện tại mới dừng ở tầng chuẩn bị dữ liệu và thư viện nền tảng; dự án chưa đưa ra kết luận nào về năng lực sinh alpha hay khả năng ứng dụng giao dịch thực tế của các mô hình tiếp theo.
+6. **Chưa có kết luận về hiệu quả thực tế:** Tín hiệu có Rank IC dương có ý nghĩa thống kê trên cả Development và OOS, nhưng lợi suất vượt trội sau chi phí chưa được chứng minh: trong các backtest giữ vị thế trên Development, khoảng tin cậy bootstrap của lợi suất vượt trội ròng đều chứa 0 và kết quả phụ thuộc nhiều vào năm 2020. Dự án chưa kết luận về khả năng sinh alpha hay ứng dụng giao dịch thực tế.
+7. **Universe 2016–2018 và 2020–2022 thiếu một số mã có dấu chấm:** So với kết quả trích xuất lại bằng bộ phân tích đã sửa, tệp universe đã commit thiếu các ticker lớp cổ phiếu có dấu chấm trong các năm này (ví dụ BRK-B, BF-A/B, HEI-A, LEN-B), và có vẻ chứa lỗi ghép cặp dòng ở 2021–2022 (`BRUKER` thay cho `BRKR`) và `YB` ở 2020–2022; các điểm này chưa được xác minh bằng nguồn độc lập. Ảnh hưởng ước tính khoảng 10 mã mỗi năm trên khoảng 1.000 mã; sửa sẽ thay đổi universe và cần tái tạo toàn bộ ma trận.
 
 ---
 
@@ -297,10 +316,9 @@ Tùy theo nhu cầu nghiên cứu, người đọc có thể tham khảo các t�
 
 ## 11. Công việc tiếp theo
 
-Theo kế hoạch nghiên cứu, các công việc sắp tới sẽ được tiến hành tuần tự:
-1. **Đối chiếu triển khai với đặc tả v1 đã chốt:** 16 features và target/timing; execution cho backtest được thiết kế riêng.
-2. **Triển khai thử nghiệm Pilot:** Xây dựng script thử nghiệm tính toán trên nhóm nhỏ (ví dụ: 10 cổ phiếu đại diện qua một số năm) để đối chiếu kết quả tính toán với số liệu thủ công.
-3. **Phân tích đặc trưng trên tập Development:** Đánh giá độ phủ, phân phối thống kê, tương quan giữa các biến và hệ số tương quan thứ hạng đơn lẻ (*Information Coefficient - IC*).
-4. **Thiết kế phân vùng huấn luyện / kiểm thực:** Xây dựng khung kiểm thực chéo theo thời gian (*time-series / walk-forward validation*) trên giai đoạn 2000–2023.
-5. **Huấn luyện và đánh giá mô hình:** Thử nghiệm các mô hình học máy xếp hạng, phân tích độ quan trọng của đặc trưng (*feature importance*) và độ nhạy siêu tham số.
-6. **Kiểm định Out-of-Sample:** Đóng băng toàn bộ mô hình và thực hiện đánh giá độc lập một lần duy nhất trên tập dữ liệu 2024–2026.
+Sáu bước của kế hoạch ban đầu (đối chiếu đặc tả, pilot, phân tích đặc trưng, khung walk-forward, huấn luyện baseline và kiểm định OOS một lần) đã hoàn thành ở mức baseline. Công việc tiếp theo:
+1. So sánh với quy tắc đơn giản hai đặc trưng (momentum 12-1 cao, lợi suất 5 ngày thấp) trong cùng khung backtest giữ vị thế, để kiểm tra mô hình học máy có đóng góp thêm hay không.
+2. Lặp lại thực nghiệm Open→Open với GBDT 7 lá (cấu hình của mô hình đóng băng) để thống nhất cấu hình.
+3. Chuyển cơ chế giữ vị thế vào `src/backtest/simulator.py` kèm kiểm thử trước khi dùng cho bất kỳ kết luận nào.
+4. Chỉ thực hiện kiểm định lại OOS cho một cấu hình đã khai báo trước và ghi rõ là kiểm định lại, vì dữ liệu 2024–2026 đã được chấm điểm một lần.
+5. Xử lý bộ phân tích universe (script `01`) và quyết định có bổ sung các ticker bị thiếu hay không (sẽ thay đổi universe).

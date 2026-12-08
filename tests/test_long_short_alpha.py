@@ -72,7 +72,7 @@ def test_turnover_two_sided():
 def test_reversal_5d_teacher_formula():
     # price[-5] = Close(t-4), price[-1] = Close(t)
     close = _frame(np.array([[10.0], [11.0], [12.0], [13.0], [15.0], [14.0]]))
-    alpha = reversal_5d_teacher(close)
+    alpha = reversal_5d_teacher(close, close)  # không có split: adj == giá thực
     assert alpha.iloc[:4, 0].isna().all()
     assert alpha.iloc[4, 0] == pytest.approx((10.0 - 15.0) / 5.0)
     assert alpha.iloc[5, 0] == pytest.approx((11.0 - 14.0) / 5.0)

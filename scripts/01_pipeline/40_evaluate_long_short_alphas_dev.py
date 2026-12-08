@@ -16,8 +16,15 @@ Lợi suất r[t+1]: target_next_return.parquet (đã loại nến lỗi, spin-o
 đối chiếu nó với adj_close[t+1]/adj_close[t]-1 trước khi dùng.
 
 Alpha được khai báo trước (không chọn lại sau khi xem kết quả):
-    A01_reversal_5d_teacher   (C[t-4] - C[t]) / 5           ghi chú gốc của giảng viên
+    A01_reversal_5d_teacher   (C[t-4] - C[t]) / 5           ghi chú gốc của giảng viên, giá tại thang ngày t
+                              (adj * close[t]/adj_close[t]); bản dùng thẳng adj_close rò rỉ split tương lai
     A02_reversal_5d_return    -(C[t]/C[t-4] - 1)             biến thể không phụ thuộc mức giá
+    H06_vol_compression_yz    -sigma_YZ(5) / sigma_YZ(21)
+    H07_rev_21d_volnorm       -(C[t]/C[t-21] - 1) / std(r, 21)
+    H08_mom_252_skip21        (C[t-21]/C[t-252] - 1) / std(r, 63)
+    H09_open_vol_corr10       -corr(Open, Volume, 10)
+    H10_clv_pressure_delta9   -delta9(CLV * Volume), Volume tại thang cổ phiếu ngày t
+    (H06–H10 port từ docs/research/legacy_reference/my_work/alphas.py; OHLCV đã lọc bar quality theo field.)
     M01_ridge_wf              score Ridge(alpha=1) walk-forward 2019–2023 (script 21)
     M02_gbdt7_wf              score GBDT 7 lá walk-forward 2019–2023 (script 24, cấu hình đã chọn trên dev)
     M03_ridge_wf_ext / M04_gbdt7_wf_ext   cùng mô hình, walk-forward theo năm 2005–2023 (script 41)
@@ -50,8 +57,18 @@ if str(PROJECT_ROOT) not in sys.path:
 import numpy as np
 import pandas as pd
 
-from src.alpha import long_short_weights, reversal_5d_return, reversal_5d_teacher, turnover
-from src.data.matrix_loader import load_matrix
+from src.alpha import (
+    alpha_clv_pressure_delta9,
+    alpha_mom_252_skip21_volnorm,
+    alpha_open_vol_corr10,
+    alpha_rev_21d_volnorm,
+    alpha_vol_compression_yz,
+    long_short_weights,
+    reversal_5d_return,
+    reversal_5d_teacher,
+    turnover,
+)
+from src.data.matrix_loader import load_field_quality_mask, load_matrix
 from src.evaluation import (
     block_bootstrap_ci,
     daily_pnl,
@@ -71,6 +88,8 @@ MODEL_PRED_FILES = {
     # Walk-forward mở rộng theo năm 2005–2023 (script 41); trùng tuyệt đối M01/M02 trên 2019–2023.
     "M03_ridge_wf_ext": (DATA_DIR / "val_predictions_wf_extended_2005_2023.parquet", "ridge_score"),
     "M04_gbdt7_wf_ext": (DATA_DIR / "val_predictions_wf_extended_2005_2023.parquet", "gbdt7_score"),
+    # Ridge trên feature rank theo ngày (script 42), cùng lịch walk-forward 2005–2023 với M03.
+    "M05_ridge_rankfeat_wf_ext": (DATA_DIR / "val_predictions_wf_rankfeat_2005_2023.parquet", "ridge_rank_score"),
 }
 TRANSFORMS = ("raw", "rank")
 WINDOWS = {
@@ -114,6 +133,35 @@ def load_model_scores(index: pd.DatetimeIndex, columns: pd.Index, dev_end: pd.Ti
     return scores
 
 
+class CleanBars:
+    """Nạp ma trận OHLCV theo nhu cầu, bỏ ô không qua bar quality của đúng field đó (nạp một lần)."""
+
+    def __init__(self, adj_close: pd.DataFrame):
+        self._cache = {"adj_close": adj_close}
+
+    def __getitem__(self, field: str) -> pd.DataFrame:
+        if field not in self._cache:
+            raw = load_matrix(field, dev_only=True, include_warmup=True)
+            ok = load_field_quality_mask(field, dev_only=True, include_warmup=True)
+            self._cache[field] = raw.where(ok.reindex_like(raw).fillna(False).astype(bool))
+        return self._cache[field]
+
+
+def handcrafted_alphas(bars: CleanBars) -> dict:
+    """Alpha thủ công, tính lười từng cái một để giữ bộ nhớ thấp."""
+    return {
+        "A01_reversal_5d_teacher": lambda: reversal_5d_teacher(bars["adj_close"], bars["close"]),
+        "A02_reversal_5d_return": lambda: reversal_5d_return(bars["adj_close"]),
+        "H06_vol_compression_yz": lambda: alpha_vol_compression_yz(
+            bars["adj_open"], bars["adj_high"], bars["adj_low"], bars["adj_close"]),
+        "H07_rev_21d_volnorm": lambda: alpha_rev_21d_volnorm(bars["adj_close"]),
+        "H08_mom_252_skip21": lambda: alpha_mom_252_skip21_volnorm(bars["adj_close"]),
+        "H09_open_vol_corr10": lambda: alpha_open_vol_corr10(bars["adj_open"], bars["adj_volume"]),
+        "H10_clv_pressure_delta9": lambda: alpha_clv_pressure_delta9(
+            bars["adj_high"], bars["adj_low"], bars["adj_close"], bars["adj_volume"], bars["volume"]),
+    }
+
+
 def evaluate(name, transform, score, eligible, fwd, dev_end):
     w = long_short_weights(score, eligible=eligible, transform=transform)
     pnl_df = daily_pnl(w, fwd, dev_end=dev_end)
@@ -128,6 +176,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out-dir", default=str(OUT_DIR))
     ap.add_argument("--n-boot", type=int, default=2000)
+    ap.add_argument("--only", default="", help="Danh sách alpha cách nhau bởi dấu phẩy (mặc định: tất cả).")
     args = ap.parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -150,14 +199,16 @@ def main() -> None:
     if ret_check["cells_diff_gt_1e-9"] > 0:
         raise RuntimeError("target_next_return lệch với adj_close: kiểm tra lại dữ liệu trước khi đánh giá.")
 
-    scores = {
-        "A01_reversal_5d_teacher": reversal_5d_teacher(adj_close),
-        "A02_reversal_5d_return": reversal_5d_return(adj_close),
-    }
-    scores.update(load_model_scores(adj_close.index, adj_close.columns, dev_end))
+    only = set(args.only.split(",")) if args.only else None
+    scores = handcrafted_alphas(CleanBars(adj_close))
+    for name, panel in load_model_scores(adj_close.index, adj_close.columns, dev_end).items():
+        scores[name] = (lambda p=panel: p)
+    if only:
+        scores = {k: v for k, v in scores.items() if k in only}
 
     summary_rows, year_frames, pnl_cols = [], [], {}
-    for name, score in scores.items():
+    for name, make_score in scores.items():
+        score = make_score().reindex(index=adj_close.index, columns=adj_close.columns)
         for transform in TRANSFORMS:
             label = f"{name}|{transform}"
             w, pnl_df, to, ic = evaluate(name, transform, score, eligible, target, dev_end)
@@ -193,6 +244,7 @@ def main() -> None:
             by.insert(0, "alpha", name)
             year_frames.append(by.reset_index())
             log(f"  {label:<36s} xong.")
+        del score
 
     summary = pd.DataFrame(summary_rows)
     by_year = pd.concat(year_frames, ignore_index=True)

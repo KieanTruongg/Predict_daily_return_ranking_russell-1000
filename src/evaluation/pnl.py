@@ -191,3 +191,44 @@ def daily_rank_ic(scores: pd.DataFrame, fwd_ret: pd.DataFrame, min_names: int = 
     den = np.sqrt((rs**2).sum(axis=1) * (rr**2).sum(axis=1))
     ic = num / den.replace(0.0, np.nan)
     return ic.where(both.sum(axis=1) >= min_names)
+
+
+def decile_spread(
+    scores: pd.DataFrame,
+    fwd_ret: pd.DataFrame,
+    eligible: Optional[pd.DataFrame] = None,
+    q: float = 0.1,
+    min_names: int = 20,
+) -> pd.DataFrame:
+    """Top-minus-bottom spread theo ngày: lợi suất t+1 trung bình nhóm q cao nhất trừ nhóm q thấp nhất.
+
+    Nhóm được chia theo score trên universe tại t (score hữu hạn và `eligible`), **không** theo việc
+    mã có lợi suất t+1 hay không (quy tắc L3). Mã trong nhóm nhưng thiếu lợi suất t+1 bị bỏ khỏi trung
+    bình của nhóm. Vì chỉ dùng thứ hạng, spread như nhau với transform raw và rank.
+
+    Trả về DataFrame index = ngày tín hiệu t, cột: top, bottom, spread, n_bucket.
+    """
+    if not 0.0 < q <= 0.5:
+        raise ValueError("q phải nằm trong (0, 0.5].")
+    s = scores.reindex(index=fwd_ret.index, columns=fwd_ret.columns).astype(float)
+    s = s.where(np.isfinite(s))
+    if eligible is not None:
+        ok = eligible.reindex(index=s.index, columns=s.columns).fillna(False).astype(bool)
+        s = s.where(ok)
+    n = s.notna().sum(axis=1)
+    r = fwd_ret.astype(float)
+    r = r.where(np.isfinite(r))
+    k = np.floor(n * q)  # số mã mỗi nhóm
+    rank_pos = s.rank(axis=1, method="first")
+    top = rank_pos.gt(n - k, axis=0)
+    bottom = rank_pos.le(k, axis=0)
+    top_ret = r.where(top).mean(axis=1)
+    bot_ret = r.where(bottom).mean(axis=1)
+    valid = (n >= min_names) & (k >= 1)
+    out = pd.DataFrame({
+        "top": top_ret.where(valid),
+        "bottom": bot_ret.where(valid),
+        "n_bucket": k.where(valid),
+    })
+    out["spread"] = out["top"] - out["bottom"]
+    return out[["top", "bottom", "spread", "n_bucket"]]

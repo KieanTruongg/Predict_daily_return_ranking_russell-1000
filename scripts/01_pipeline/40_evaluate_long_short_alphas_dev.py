@@ -28,7 +28,13 @@ Alpha được khai báo trước (không chọn lại sau khi xem kết quả):
     M01_ridge_wf              score Ridge(alpha=1) walk-forward 2019–2023 (script 21)
     M02_gbdt7_wf              score GBDT 7 lá walk-forward 2019–2023 (script 24, cấu hình đã chọn trên dev)
     M03_ridge_wf_ext / M04_gbdt7_wf_ext   cùng mô hình, walk-forward theo năm 2005–2023 (script 41)
-Mỗi alpha chạy transform "raw" (chính, đúng công thức) và "rank" (độ nhạy, rank theo ngày trước khi demean).
+    M05_ridge_rankfeat_wf_ext Ridge trên feature rank theo ngày (script 42)
+    Model v2 (M03–M05) dự đoán trên universe tại t (strict & valid_data & đủ feature), kể cả mã không có nhãn t+1.
+Mỗi alpha chạy transform "raw" (đúng công thức) và "rank" (rank theo ngày trước khi demean).
+
+Chỉ số (02_huong_dan_va_quy_uoc mục 2.6): Sharpe + CI 95% block bootstrap, ann_return, max drawdown, hit rate,
+turnover/ngày, Rank IC + t-stat, top-minus-bottom decile spread (lợi suất t+1 nhóm 10% score cao nhất trừ 10%
+thấp nhất, chia nhóm trên universe tại t), Sharpe theo 3 giai đoạn con 2005–2012 / 2013–2018 / 2019–2023.
 
 Đầu ra: outputs/reports/long_short_dev/
     summary.csv           1 dòng / (alpha, transform, cửa sổ)
@@ -73,6 +79,7 @@ from src.evaluation import (
     block_bootstrap_ci,
     daily_pnl,
     daily_rank_ic,
+    decile_spread,
     forward_returns_from_close,
     summarize_by_year,
     summarize_pnl,
@@ -90,6 +97,11 @@ MODEL_PRED_FILES = {
     "M04_gbdt7_wf_ext": (DATA_DIR / "val_predictions_wf_extended_2005_2023.parquet", "gbdt7_score"),
     # Ridge trên feature rank theo ngày (script 42), cùng lịch walk-forward 2005–2023 với M03.
     "M05_ridge_rankfeat_wf_ext": (DATA_DIR / "val_predictions_wf_rankfeat_2005_2023.parquet", "ridge_rank_score"),
+}
+SUBPERIODS = {
+    "sharpe_2005_2012": ("2005-01-01", "2012-12-31"),
+    "sharpe_2013_2018": ("2013-01-01", "2018-12-31"),
+    "sharpe_2019_2023": ("2019-01-01", "2023-12-29"),
 }
 TRANSFORMS = ("raw", "rank")
 WINDOWS = {
@@ -162,6 +174,28 @@ def handcrafted_alphas(bars: CleanBars) -> dict:
     }
 
 
+def _sharpe(x: pd.Series) -> float:
+    x = x.dropna()
+    return float(np.sqrt(252) * x.mean() / x.std(ddof=1)) if len(x) > 20 and x.std(ddof=1) > 0 else float("nan")
+
+
+def _git_commit() -> str:
+    import subprocess
+    try:
+        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True,
+                              text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=PROJECT_ROOT,
+                               capture_output=True, text=True).stdout.strip()
+        return head + ("-dirty" if dirty else "")
+    except Exception:
+        return "unknown"
+
+
+def _data_version() -> str:
+    f = DATA_DIR / "matrices" / "target_next_return.parquet"
+    return time.strftime("%Y-%m-%d %H:%M", time.localtime(f.stat().st_mtime)) if f.exists() else "unknown"
+
+
 def evaluate(name, transform, score, eligible, fwd, dev_end):
     w = long_short_weights(score, eligible=eligible, transform=transform)
     pnl_df = daily_pnl(w, fwd, dev_end=dev_end)
@@ -177,6 +211,7 @@ def main() -> None:
     ap.add_argument("--out-dir", default=str(OUT_DIR))
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--only", default="", help="Danh sách alpha cách nhau bởi dấu phẩy (mặc định: tất cả).")
+    ap.add_argument("--data-version", default="", help="Phiên bản data Kiên thông báo (mặc định: mtime ma trận nhãn).")
     args = ap.parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -209,6 +244,8 @@ def main() -> None:
     summary_rows, year_frames, pnl_cols = [], [], {}
     for name, make_score in scores.items():
         score = make_score().reindex(index=adj_close.index, columns=adj_close.columns)
+        # Decile spread chỉ phụ thuộc thứ hạng nên như nhau với raw và rank: tính một lần.
+        spread = decile_spread(score, target, eligible=eligible, q=0.1)["spread"]
         for transform in TRANSFORMS:
             label = f"{name}|{transform}"
             w, pnl_df, to, ic = evaluate(name, transform, score, eligible, target, dev_end)
@@ -225,6 +262,7 @@ def main() -> None:
                 sig_dates = pnl_df.loc[sel, "signal_date"]
                 to_w = to.reindex(sig_dates)
                 ic_w = ic.reindex(sig_dates)
+                sp_w = spread.reindex(sig_dates)
                 row = {"alpha": name, "transform": transform, "window": win,
                        "first_date": p.dropna().index.min().date(), "last_date": p.dropna().index.max().date()}
                 row.update(summarize_pnl(p, turnover=to_w))
@@ -237,7 +275,10 @@ def main() -> None:
                     "mean_missing_gross": float(pnl_df.loc[sel, "missing_gross"][p.notna()].mean()),
                     "mean_rank_ic": float(ic_w.mean()),
                     "rank_ic_t": float(ic_w.mean() / (ic_w.std(ddof=1) / np.sqrt(ic_w.notna().sum()))),
+                    "decile_spread_bps": float(1e4 * sp_w.mean()),
+                    "decile_spread_t": float(sp_w.mean() / (sp_w.std(ddof=1) / np.sqrt(sp_w.notna().sum()))),
                 })
+                row.update({k: _sharpe(p.loc[a:b]) for k, (a, b) in SUBPERIODS.items()})
                 summary_rows.append(row)
             by = summarize_by_year(pnl)
             by.insert(0, "transform", transform)
@@ -260,19 +301,23 @@ def main() -> None:
     corr_long.to_csv(out_dir / "pnl_correlation_2005_2023.csv")
     stamp = {
         "script": Path(__file__).name,
+        "commit": _git_commit(),
+        "data_version": args.data_version or _data_version(),
         "run_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "dev_end": str(dev_end.date()),
         "universe": "strict_membership_mask & valid_data_mask at t & finite score",
         "returns": "target_next_return (close-to-close, split-adjusted, price return)",
         "weights": "a = s - mean(s); w = a / sum|a|; gross = 1",
-        "alphas": list(scores), "transforms": list(TRANSFORMS), "windows": WINDOWS,
+        "alphas": list(scores), "transforms": list(TRANSFORMS), "windows": WINDOWS, "subperiods": SUBPERIODS,
+        "decile_spread": "q = 0.1, buckets on universe at t, mean r[t+1] top - bottom",
         "return_check": ret_check, "elapsed_sec": round(time.time() - t0, 1),
     }
     (out_dir / "run_stamp.json").write_text(json.dumps(stamp, indent=2, default=str), encoding="utf-8")
 
     pd.set_option("display.width", 220, "display.max_columns", 30)
     show = ["alpha", "transform", "window", "n_days", "ann_return", "ann_vol", "sharpe", "sharpe_ci95_lo",
-            "sharpe_ci95_hi", "max_drawdown", "mean_turnover", "mean_rank_ic", "rank_ic_t", "mean_missing_gross"]
+            "sharpe_ci95_hi", "max_drawdown", "mean_turnover", "mean_rank_ic", "rank_ic_t", "decile_spread_bps",
+            *SUBPERIODS]
     print("\nTÓM TẮT (gross, chưa tính phí, close-to-close, Development):")
     print(summary[show].round(4).to_string(index=False))
     print("\nTương quan PnL ngày 2019–2023:")

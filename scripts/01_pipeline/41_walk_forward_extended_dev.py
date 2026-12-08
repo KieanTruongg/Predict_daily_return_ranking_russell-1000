@@ -5,18 +5,21 @@ Mục tiêu: có chuỗi prediction ngoài mẫu (out-of-fold) dài hơn 5 năm 
 close-to-close đáng tin cậy hơn (feedback v1). Không đọc dữ liệu sau 2023-12-29.
 
 Thiết kế (khai báo trước khi xem kết quả):
-- Expanding window: fold Y train trên [2000-07-01, 31/12/(Y-1)], validate trên năm Y, với Y = 2005..2023.
-- Purge giống script 20: bỏ phiên train có T+1 >= 01/01/Y; bỏ phiên validation có T+1 > 31/12/Y.
+- Expanding window: fold Y train trên [2000-07-01, 31/12/(Y-1)], dự đoán năm Y, với Y = 2005..2023.
+- Purge: bỏ phiên train có T+1 >= 01/01/Y.
+- Huấn luyện trên dòng có nhãn t+1 (đúng các dòng của baseline_dataset_v1.parquet); dự đoán trên **universe
+  tại t** = strict_membership & valid_data & đủ 13 feature, kể cả mã không có nhãn t+1 và phiên cuối năm
+  (sửa mục 3.4 của 01_phan_cong_v2; xem src/models/walk_forward_v2.py).
 - Mô hình và siêu tham số giữ nguyên như nhóm đã chốt trên Development:
     Ridge(alpha=1.0) + StandardScaler fit trên train của từng fold (float64, như script 21)
     HistGradientBoostingRegressor(max_leaf_nodes=7, ...) (float32, như script 24)
-  Lưu ý: hai siêu tham số này được chọn bằng validation 2019–2023, nên phần 2019–2023 không hoàn toàn
+  Lưu ý (L5): hai siêu tham số này được chọn bằng validation 2019–2023, nên phần 2019–2023 không hoàn toàn
   "chưa từng thấy" đối với lựa chọn siêu tham số; phần 2005–2018 thì chưa từng được dùng để chọn.
-- Kiểm tra tái lập: với 2019–2023, score phải trùng với val_predictions_walk_forward_ridge_alpha1.0.parquet
-  (script 21) và cột score_leaf_7 của val_predictions_gbdt_leaf_grid.parquet (script 24).
+- Kiểm tra tái lập: với các dòng 2019–2023 có trong file của script 21/24, score phải trùng tuyệt đối với
+  val_predictions_walk_forward_ridge_alpha1.0.parquet và cột score_leaf_7 của val_predictions_gbdt_leaf_grid.parquet.
 
 Đầu ra: data/processed/val_predictions_wf_extended_2005_2023.parquet
-    columns: date, canonical_sid, val_year, ridge_score, gbdt7_score, target_return, target_rank
+    columns: date, canonical_sid, val_year, has_label, ridge_score, gbdt7_score, target_return, target_rank
 
 Chạy:  python scripts/01_pipeline/41_walk_forward_extended_dev.py [--first-val-year 2005]
 """
@@ -39,40 +42,28 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.data.matrix_loader import load_dates_index
+from src.models.walk_forward_v2 import (
+    FEATURES_13 as FEATURES,
+    FIRST_VAL_YEAR,
+    LAST_VAL_YEAR,
+    build_prediction_panel,
+    fold_sessions,
+    next_session_map,
+)
 from src.utils.config import load_config
 
 DATA_DIR = PROJECT_ROOT / "data" / "processed"
-DATASET_FILE = DATA_DIR / "baseline_dataset_v1.parquet"
 OUTPUT_FILE = DATA_DIR / "val_predictions_wf_extended_2005_2023.parquet"
 REF_RIDGE = DATA_DIR / "val_predictions_walk_forward_ridge_alpha1.0.parquet"
 REF_GBDT = DATA_DIR / "val_predictions_gbdt_leaf_grid.parquet"
 
-FEATURES = [
-    "ret_1d", "ret_5d", "ret_20d", "ret_60d", "mom_12m_skip_1m", "vol_realized_20d",
-    "vol_realized_60d", "downside_deviation_20d", "amihud_illiq_20d", "volume_ratio_5_20",
-    "log_dollar_volume_20d", "rsi_14d", "bollinger_pct_b_20d",
-]
 TARGET_RANK = "target_rank"
-TARGET_RETURN = "target_return"
-TRAIN_START = pd.Timestamp("2000-07-01")
-LAST_VAL_YEAR = 2023
 GBDT_PARAMS = dict(loss="squared_error", max_iter=100, learning_rate=0.05, min_samples_leaf=100,
                    early_stopping=False, random_state=42, max_leaf_nodes=7)
 
 
 def log(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
-
-
-def fold_sessions(sessions: pd.DatetimeIndex, next_of: dict, year: int):
-    """Phiên train/validation sau purge cho fold validate năm `year`."""
-    val_start, val_end = pd.Timestamp(f"{year}-01-01"), pd.Timestamp(f"{year}-12-31")
-    train = sessions[(sessions >= TRAIN_START) & (sessions < val_start)]
-    train = train[[next_of.get(d, pd.Timestamp.max) < val_start for d in train]]
-    val = sessions[(sessions >= val_start) & (sessions <= val_end)]
-    val = val[[next_of.get(d, pd.Timestamp.max) <= val_end for d in val]]
-    return train, val
 
 
 def check_parity(out: pd.DataFrame) -> None:
@@ -93,39 +84,37 @@ def check_parity(out: pd.DataFrame) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--first-val-year", type=int, default=2005)
+    ap.add_argument("--first-val-year", type=int, default=FIRST_VAL_YEAR)
     args = ap.parse_args()
     dev_end = pd.Timestamp(load_config().dev_end_date)
     t0 = time.time()
 
-    df = pd.read_parquet(DATASET_FILE, columns=["date", "canonical_sid", TARGET_RANK, TARGET_RETURN] + FEATURES)
-    df["date"] = pd.to_datetime(df["date"])
-    if df["date"].max() > dev_end:
-        raise RuntimeError("Dataset chứa ngày sau Development: dừng (OOS đóng băng).")
-    log(f"Dataset: {len(df):,} dòng, {df['date'].nunique()} phiên.")
+    df = build_prediction_panel(FEATURES)
+    log(f"Panel dự đoán: {len(df):,} dòng ({int(df['has_label'].sum()):,} có nhãn t+1), "
+        f"{df['date'].nunique()} phiên ({time.time() - t0:.0f}s).")
 
-    calendar = list(load_dates_index())
-    next_of = {calendar[i]: calendar[i + 1] for i in range(len(calendar) - 1)}
+    next_of = next_session_map()
     sessions = pd.DatetimeIndex(sorted(df["date"].unique()))
 
     parts = []
     for year in range(args.first_val_year, LAST_VAL_YEAR + 1):
-        tr_days, vl_days = fold_sessions(sessions, next_of, year)
-        tr = df[df["date"].isin(tr_days)]
-        vl = df[df["date"].isin(vl_days)]
+        tr_days, pr_days = fold_sessions(sessions, next_of, year)
+        tr = df[df["date"].isin(tr_days) & df["has_label"]]
+        pr = df[df["date"].isin(pr_days)]
         tf = time.time()
         ridge = Pipeline([("scaler", StandardScaler(with_mean=True, with_std=True)),
                           ("ridge", Ridge(alpha=1.0, fit_intercept=True, copy_X=False))])
         ridge.fit(tr[FEATURES].to_numpy(dtype=np.float64), tr[TARGET_RANK].to_numpy(dtype=np.float64))
         gbdt = HistGradientBoostingRegressor(**GBDT_PARAMS)
         gbdt.fit(tr[FEATURES].to_numpy(dtype=np.float32), tr[TARGET_RANK].to_numpy(dtype=np.float32))
-        part = vl[["date", "canonical_sid", TARGET_RETURN, TARGET_RANK]].copy()
+        part = pr[["date", "canonical_sid", "has_label", "target_return", TARGET_RANK]].copy()
         part["val_year"] = year
-        part["ridge_score"] = ridge.predict(vl[FEATURES].to_numpy(dtype=np.float64))
-        part["gbdt7_score"] = gbdt.predict(vl[FEATURES].to_numpy(dtype=np.float32))
+        part["ridge_score"] = ridge.predict(pr[FEATURES].to_numpy(dtype=np.float64))
+        part["gbdt7_score"] = gbdt.predict(pr[FEATURES].to_numpy(dtype=np.float32))
         parts.append(part)
         log(f"  Fold {year}: train {len(tr):,} dòng ({tr_days.min().date()}..{tr_days.max().date()}), "
-            f"val {len(vl):,} dòng / {len(vl_days)} phiên, {time.time() - tf:.1f}s")
+            f"dự đoán {len(pr):,} dòng / {len(pr_days)} phiên ({int((~pr['has_label']).sum())} dòng không nhãn), "
+            f"{time.time() - tf:.1f}s")
 
     out = pd.concat(parts, ignore_index=True)
     assert out["date"].max() <= dev_end

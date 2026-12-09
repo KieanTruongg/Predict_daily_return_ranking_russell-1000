@@ -29,7 +29,8 @@ Alpha được khai báo trước (không chọn lại sau khi xem kết quả):
     M02_gbdt7_wf              score GBDT 7 lá walk-forward 2019–2023 (script 24, cấu hình đã chọn trên dev)
     M03_ridge_wf_ext / M04_gbdt7_wf_ext   cùng mô hình, walk-forward theo năm 2005–2023 (script 41)
     M05_ridge_rankfeat_wf_ext Ridge trên feature rank theo ngày (script 42)
-    Model v2 (M03–M05) dự đoán trên universe tại t (strict & valid_data & đủ feature), kể cả mã không có nhãn t+1.
+    M06_lambdarank_wf_ext     LightGBM LambdaRank, nhãn decile theo ngày (script 43)
+    Model v2 (M03–M06) dự đoán trên universe tại t (strict & valid_data & đủ feature), kể cả mã không có nhãn t+1.
 Mỗi alpha chạy transform "raw" (đúng công thức) và "rank" (rank theo ngày trước khi demean).
 
 Chỉ số (02_huong_dan_va_quy_uoc mục 2.6): Sharpe + CI 95% block bootstrap, ann_return, max drawdown, hit rate,
@@ -97,6 +98,8 @@ MODEL_PRED_FILES = {
     "M04_gbdt7_wf_ext": (DATA_DIR / "val_predictions_wf_extended_2005_2023.parquet", "gbdt7_score"),
     # Ridge trên feature rank theo ngày (script 42), cùng lịch walk-forward 2005–2023 với M03.
     "M05_ridge_rankfeat_wf_ext": (DATA_DIR / "val_predictions_wf_rankfeat_2005_2023.parquet", "ridge_rank_score"),
+    # LightGBM LambdaRank (script 43, việc D3), cùng lịch walk-forward 2005–2023.
+    "M06_lambdarank_wf_ext": (DATA_DIR / "val_predictions_wf_lambdarank_2005_2023.parquet", "lambdarank_score"),
 }
 SUBPERIODS = {
     "sharpe_2005_2012": ("2005-01-01", "2012-12-31"),

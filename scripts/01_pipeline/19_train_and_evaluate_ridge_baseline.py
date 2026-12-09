@@ -266,7 +266,8 @@ def train_and_evaluate_ridge(
         raise FileNotFoundError(f"Không tìm thấy file Train: {train_path}")
 
     df_train = pd.read_parquet(train_path)
-    log(f"  -> Train đã nạp: {len(df_train):,} dòng, {len(df_train.columns)} cột.")
+    n_train_rows = len(df_train)
+    log(f"  -> Train đã nạp: {n_train_rows:,} dòng, {len(df_train.columns)} cột.")
     log(f"  -> Ranh giới Train: {df_train['date'].min():%Y-%m-%d} đến {df_train['date'].max():%Y-%m-%d} ({df_train['date'].nunique()} phiên).")
 
     X_train = df_train[BASELINE_13_FEATURES].to_numpy(dtype=np.float64)
@@ -372,7 +373,8 @@ def train_and_evaluate_ridge(
         "datasets": {
             "train_source": "data/processed/train_baseline_v1.parquet",
             "val_source": "data/processed/val_baseline_v1.parquet",
-            "train_rows": 4307308,
+            # Lấy từ dữ liệu thực tế thay vì hard-code số dòng của data v1.
+            "train_rows": n_train_rows,
             "val_rows": n_val_rows,
             "feature_columns": BASELINE_13_FEATURES,
             "target_col": TARGET_RANK_COL,

@@ -186,5 +186,5 @@ def test_full_baseline_dataset_production_parquet():
     assert schema.names == SCHEMA_17_COLUMNS
     assert len(schema.names) == 17
 
-    # 2. Đúng 5.514.324 dòng
-    assert pfile.metadata.num_rows == 5514324
+    # 2. Đúng 5.510.546 dòng (data v2 sau CORR_020..356)
+    assert pfile.metadata.num_rows == 5510546

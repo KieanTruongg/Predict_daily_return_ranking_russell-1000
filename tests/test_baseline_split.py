@@ -70,20 +70,20 @@ def test_baseline_split_config():
     assert cfg["train"]["period_label"] == "2000-2018"
     assert cfg["train"]["actual_start_date"] == "2000-07-03"
     assert cfg["train"]["actual_end_date"] == "2018-12-28"
-    assert cfg["train"]["rows_before_purge"] == 4308228
-    assert cfg["train"]["rows_after_purge"] == 4307308
+    assert cfg["train"]["rows_before_purge"] == 4304684
+    assert cfg["train"]["rows_after_purge"] == 4303764
     assert cfg["train"]["purged_rows"] == 920
     assert "2018-12-31" in cfg["train"]["purged_sessions"]
 
     assert cfg["validation"]["period_label"] == "2019-2023"
     assert cfg["validation"]["actual_start_date"] == "2019-01-02"
     assert cfg["validation"]["actual_end_date"] == "2023-12-28"
-    assert cfg["validation"]["rows"] == 1206096
+    assert cfg["validation"]["rows"] == 1205862
 
     assert cfg["integrity_summary"]["is_disjoint"] is True
     assert cfg["integrity_summary"]["common_dates_count"] == 0
-    assert cfg["integrity_summary"]["total_raw_rows"] == 5514324
-    assert cfg["integrity_summary"]["total_retained_rows"] == 5513404
+    assert cfg["integrity_summary"]["total_raw_rows"] == 5510546
+    assert cfg["integrity_summary"]["total_retained_rows"] == 5509626
     assert cfg["integrity_summary"]["total_purged_rows"] == 920
 
 
@@ -100,8 +100,8 @@ def test_baseline_split_parquet_integrity():
     # 1. Kiểm tra kích thước và cột
     assert list(df_train.columns) == EXPECTED_17_COLUMNS
     assert list(df_val.columns) == EXPECTED_17_COLUMNS
-    assert len(df_train) == 4307308, f"Train row count sai: {len(df_train)}"
-    assert len(df_val) == 1206096, f"Validation row count sai: {len(df_val)}"
+    assert len(df_train) == 4303764, f"Train row count sai: {len(df_train)}"
+    assert len(df_val) == 1205862, f"Validation row count sai: {len(df_val)}"
 
     # 2. Kiểm tra tính rời nhau về ngày (zero overlap)
     train_dates = set(df_train["date"])

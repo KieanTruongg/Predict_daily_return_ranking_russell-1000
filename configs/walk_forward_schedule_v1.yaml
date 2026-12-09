@@ -1,6 +1,8 @@
 schedule_name: walk_forward_expanding_5folds_v1
 dataset_source: data/processed/baseline_dataset_v1.parquet
-created_at: '2026-11-07 16:57:35'
+pipeline_version: v1
+data_version: data_v2_20261209
+created_at: '2026-12-09 22:11:30'
 method: expanding_window_walk_forward
 number_of_folds: 5
 input_features:
@@ -42,9 +44,9 @@ folds:
     actual_end: '2018-12-28'
     nominal_sessions: 4653
     clean_sessions: 4652
-    nominal_rows: 4308228
+    nominal_rows: 4304684
     purged_rows: 920
-    clean_rows: 4307308
+    clean_rows: 4303764
     purged_sessions:
     - '2018-12-31'
     purge_reason: Label T+1 >= 2019-01-01 (touches Validation)
@@ -77,9 +79,9 @@ folds:
     actual_end: '2019-12-30'
     nominal_sessions: 4905
     clean_sessions: 4904
-    nominal_rows: 4544225
+    nominal_rows: 4540681
     purged_rows: 945
-    clean_rows: 4543280
+    clean_rows: 4539736
     purged_sessions:
     - '2019-12-31'
     purge_reason: Label T+1 >= 2020-01-01 (touches Validation)
@@ -92,9 +94,9 @@ folds:
     actual_end: '2020-12-30'
     nominal_sessions: 253
     clean_sessions: 252
-    nominal_rows: 240992
-    purged_rows: 958
-    clean_rows: 240034
+    nominal_rows: 240823
+    purged_rows: 957
+    clean_rows: 239866
     purged_sessions:
     - '2020-12-31'
     purge_reason: Label T+1 > 2020-12-31 (ends after validation year)
@@ -112,9 +114,9 @@ folds:
     actual_end: '2020-12-30'
     nominal_sessions: 5158
     clean_sessions: 5157
-    nominal_rows: 4785217
-    purged_rows: 958
-    clean_rows: 4784259
+    nominal_rows: 4781504
+    purged_rows: 957
+    clean_rows: 4780547
     purged_sessions:
     - '2020-12-31'
     purge_reason: Label T+1 >= 2021-01-01 (touches Validation)
@@ -127,9 +129,9 @@ folds:
     actual_end: '2021-12-30'
     nominal_sessions: 252
     clean_sessions: 251
-    nominal_rows: 240676
+    nominal_rows: 240611
     purged_rows: 955
-    clean_rows: 239721
+    clean_rows: 239656
     purged_sessions:
     - '2021-12-31'
     purge_reason: Label T+1 > 2021-12-31 (ends after validation year)
@@ -147,9 +149,9 @@ folds:
     actual_end: '2021-12-30'
     nominal_sessions: 5410
     clean_sessions: 5409
-    nominal_rows: 5025893
+    nominal_rows: 5022115
     purged_rows: 955
-    clean_rows: 5024938
+    clean_rows: 5021160
     purged_sessions:
     - '2021-12-31'
     purge_reason: Label T+1 >= 2022-01-01 (touches Validation)
@@ -182,9 +184,9 @@ folds:
     actual_end: '2022-12-29'
     nominal_sessions: 5661
     clean_sessions: 5660
-    nominal_rows: 5270843
+    nominal_rows: 5267065
     purged_rows: 979
-    clean_rows: 5269864
+    clean_rows: 5266086
     purged_sessions:
     - '2022-12-30'
     purge_reason: Label T+1 >= 2023-01-01 (touches Validation)

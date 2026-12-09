@@ -1,6 +1,8 @@
 dataset_source: data/processed/baseline_dataset_v1.parquet
+pipeline_version: v1
+data_version: data_v2_20261209
 split_method: purged_time_split
-created_at: '2026-11-07 15:04:38'
+created_at: '2026-12-09 22:06:29'
 train:
   period_label: 2000-2018
   nominal_start_date: '2000-07-01'
@@ -8,8 +10,8 @@ train:
   actual_start_date: '2000-07-03'
   actual_end_date: '2018-12-28'
   total_trading_sessions: 4652
-  rows_before_purge: 4308228
-  rows_after_purge: 4307308
+  rows_before_purge: 4304684
+  rows_after_purge: 4303764
   purged_rows: 920
   purged_sessions:
   - '2018-12-31'
@@ -21,13 +23,13 @@ validation:
   actual_start_date: '2019-01-02'
   actual_end_date: '2023-12-28'
   total_trading_sessions: 1257
-  rows: 1206096
+  rows: 1205862
   final_session_purge: 2023-12-29 already purged in baseline_dataset_v1 (0 rows)
 integrity_summary:
-  total_raw_rows: 5514324
-  total_retained_rows: 5513404
+  total_raw_rows: 5510546
+  total_retained_rows: 5509626
   total_purged_rows: 920
   common_dates_count: 0
   is_disjoint: true
   num_columns: 17
-elapsed_time_sec: 16.546899557113647
+elapsed_time_sec: 10.226751804351807

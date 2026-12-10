@@ -134,13 +134,9 @@ def test_h06_h10_hand_values():
 
 
 def test_rank_feature_transform_is_per_day():
-    import importlib.util
-    from pathlib import Path
+    # Hàm dùng chung của script 42/43 (không import script để CI khỏi cần scikit-learn).
+    from src.models import walk_forward_v2 as mod
 
-    path = Path(__file__).resolve().parents[1] / "scripts" / "01_pipeline" / "42_walk_forward_rank_features_dev.py"
-    spec = importlib.util.spec_from_file_location("s42", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
     df = pd.DataFrame({
         "date": pd.to_datetime(["2010-01-04"] * 3 + ["2010-01-05"] * 2),
         "f": [1.0, 3.0, 2.0, 100.0, np.nan],

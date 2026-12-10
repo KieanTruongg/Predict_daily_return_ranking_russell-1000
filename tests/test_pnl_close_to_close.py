@@ -109,3 +109,49 @@ def test_rank_ic_perfect_and_inverse():
     assert daily_rank_ic(fwd, fwd).iloc[0] == pytest.approx(1.0)
     assert daily_rank_ic(-fwd, fwd).iloc[0] == pytest.approx(-1.0)
     assert np.isnan(daily_rank_ic(fwd.iloc[:, :10], fwd.iloc[:, :10]).iloc[0])  # < min_names
+
+
+# ---------------------------------------------------------------------------
+# Top-minus-bottom decile spread
+# ---------------------------------------------------------------------------
+
+def _spread_inputs(n_names: int = 20):
+    idx = pd.bdate_range("2010-01-04", periods=2)
+    cols = [f"s{i}" for i in range(n_names)]
+    scores = pd.DataFrame([np.arange(n_names, dtype=float)] * 2, index=idx, columns=cols)
+    fwd = pd.DataFrame([np.arange(n_names, dtype=float) / 100.0] * 2, index=idx, columns=cols)
+    return scores, fwd
+
+
+def test_decile_spread_hand_example():
+    from src.evaluation import decile_spread
+
+    scores, fwd = _spread_inputs(20)
+    out = decile_spread(scores, fwd, q=0.1, min_names=20)
+    # 20 mã -> mỗi nhóm 2 mã: top = (0.18 + 0.19)/2, bottom = (0.00 + 0.01)/2
+    assert out["n_bucket"].iloc[0] == 2
+    assert out["spread"].iloc[0] == pytest.approx(0.185 - 0.005)
+
+
+def test_decile_spread_buckets_use_universe_at_t_not_labels():
+    from src.evaluation import decile_spread
+
+    scores, fwd = _spread_inputs(20)
+    fwd.iloc[0, 19] = np.nan  # mã điểm cao nhất thiếu lợi suất t+1
+    out = decile_spread(scores, fwd, q=0.1, min_names=20)
+    # Nhóm top vẫn là {s18, s19}; s19 thiếu nhãn nên chỉ còn s18 trong trung bình (không kéo s17 vào).
+    assert out["top"].iloc[0] == pytest.approx(0.18)
+    assert out["top"].iloc[1] == pytest.approx(0.185)
+
+
+def test_decile_spread_respects_eligibility_and_min_names():
+    from src.evaluation import decile_spread
+
+    scores, fwd = _spread_inputs(20)
+    eligible = pd.DataFrame(True, index=scores.index, columns=scores.columns)
+    eligible.iloc[0, 19] = False
+    out = decile_spread(scores, fwd, eligible=eligible, q=0.1, min_names=20)
+    assert np.isnan(out["spread"].iloc[0])  # còn 19 mã < min_names
+    out = decile_spread(scores, fwd, eligible=eligible, q=0.1, min_names=10)
+    # 19 mã -> floor(1.9) = 1 mã mỗi nhóm: top = s18, bottom = s0
+    assert out["spread"].iloc[0] == pytest.approx(0.18 - 0.00)

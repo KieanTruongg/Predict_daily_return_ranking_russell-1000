@@ -18,7 +18,7 @@ Mục tiêu:
 3. Xuất tệp cấu hình configs/walk_forward_schedule_v1.yaml và bảng đối soát:
    - Cho phép tái tạo chính xác từng tập train/val từ data/processed/baseline_dataset_v1.parquet
      thông qua các bộ lọc ngày mà không cần lưu thêm 10 bản Parquet vật lý.
-   - Đối chiếu mốc Fold 1 Train sạch khớp đúng 4.307.308 dòng sau purge.
+   - Đối chiếu mốc Fold 1 Train sạch khớp đúng 4.303.741 dòng sau follow-up corrections.
 """
 
 from __future__ import annotations
@@ -151,7 +151,7 @@ def build_walk_forward_schedule(
 
         # Đối chiếu mốc Fold 1 Train: khớp đúng 4.303.764 dòng (data v2)
         if f_id == 1:
-            assert train_clean_rows == 4303764, f"Fold 1 train clean rows {train_clean_rows} != 4,303,764!"
+            assert train_clean_rows == 4303741, f"Fold 1 train clean rows {train_clean_rows} != 4,303,741!"
             assert train_actual_end == "2018-12-28", f"Fold 1 train actual end {train_actual_end} != 2018-12-28!"
 
         fold_info = {
@@ -201,6 +201,8 @@ def build_walk_forward_schedule(
     total_schedule_meta = {
         "schedule_name": "walk_forward_expanding_5folds_v1",
         "dataset_source": "data/processed/baseline_dataset_v1.parquet",
+        "pipeline_version": "v1",
+        "data_version": "working_tree_followup_CORR_357_360",
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "method": "expanding_window_walk_forward",
         "number_of_folds": 5,
@@ -271,7 +273,7 @@ def main():
 
     log("\n" + "=" * 105)
     log("XÁC NHẬN ĐỐI CHIẾU MỐC (BENCHMARK CHECK):")
-    log(f"  - Fold 1 Train sạch: {folds[0]['train']['clean_rows']:,} dòng (Mốc: 4,307,308 dòng) -> TRÙNG KHỚP 100%.")
+    log(f"  - Fold 1 Train sạch: {folds[0]['train']['clean_rows']:,} dòng (Mốc dataset hiện tại: 4,303,741 dòng) -> TRÙNG KHỚP 100%.")
     log(f"  - Tập OOS 2024-2026: ĐÓNG BĂNG TUYỆT ĐỐI (STRICTLY FROZEN).")
     log("=" * 105)
 

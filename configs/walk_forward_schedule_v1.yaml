@@ -1,8 +1,8 @@
 schedule_name: walk_forward_expanding_5folds_v1
 dataset_source: data/processed/baseline_dataset_v1.parquet
 pipeline_version: v1
-data_version: data_v2_20261209
-created_at: '2026-12-09 22:11:30'
+data_version: working_tree_followup_CORR_357_360
+created_at: '2026-12-11 00:14:15'
 method: expanding_window_walk_forward
 number_of_folds: 5
 input_features:
@@ -44,9 +44,9 @@ folds:
     actual_end: '2018-12-28'
     nominal_sessions: 4653
     clean_sessions: 4652
-    nominal_rows: 4304684
+    nominal_rows: 4304661
     purged_rows: 920
-    clean_rows: 4303764
+    clean_rows: 4303741
     purged_sessions:
     - '2018-12-31'
     purge_reason: Label T+1 >= 2019-01-01 (touches Validation)
@@ -79,9 +79,9 @@ folds:
     actual_end: '2019-12-30'
     nominal_sessions: 4905
     clean_sessions: 4904
-    nominal_rows: 4540681
+    nominal_rows: 4540658
     purged_rows: 945
-    clean_rows: 4539736
+    clean_rows: 4539713
     purged_sessions:
     - '2019-12-31'
     purge_reason: Label T+1 >= 2020-01-01 (touches Validation)
@@ -114,9 +114,9 @@ folds:
     actual_end: '2020-12-30'
     nominal_sessions: 5158
     clean_sessions: 5157
-    nominal_rows: 4781504
+    nominal_rows: 4781481
     purged_rows: 957
-    clean_rows: 4780547
+    clean_rows: 4780524
     purged_sessions:
     - '2020-12-31'
     purge_reason: Label T+1 >= 2021-01-01 (touches Validation)
@@ -149,9 +149,9 @@ folds:
     actual_end: '2021-12-30'
     nominal_sessions: 5410
     clean_sessions: 5409
-    nominal_rows: 5022115
+    nominal_rows: 5022092
     purged_rows: 955
-    clean_rows: 5021160
+    clean_rows: 5021137
     purged_sessions:
     - '2021-12-31'
     purge_reason: Label T+1 >= 2022-01-01 (touches Validation)
@@ -184,9 +184,9 @@ folds:
     actual_end: '2022-12-29'
     nominal_sessions: 5661
     clean_sessions: 5660
-    nominal_rows: 5267065
+    nominal_rows: 5267042
     purged_rows: 979
-    clean_rows: 5266086
+    clean_rows: 5266063
     purged_sessions:
     - '2022-12-30'
     purge_reason: Label T+1 >= 2023-01-01 (touches Validation)

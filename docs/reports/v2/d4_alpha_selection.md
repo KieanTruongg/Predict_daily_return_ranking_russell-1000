@@ -31,7 +31,7 @@ Quy tắc áp riêng cho từng transform. Ngưỡng không đổi so với lúc
 | A01 reversal 5 ngày (giá tại t) | 1,20 [0,79; 1,62] | 1,76 / 0,88 / 0,86 | 5,8 | 7,0 | 0,62 | **Chọn** |
 | H10 CLV pressure | 1,19 [0,73; 1,65] | 2,36 / 0,69 / 0,18 | 8,0 | 6,1 | 1,24 | **Chọn** (corr 0,30 với A01) |
 | M04 GBDT 7 lá | 1,13 [0,67; 1,62] | 1,49 / 1,35 / 0,58 | 11,2 | 9,9 | 0,67 | **Chọn** (corr 0,17) |
-| H02 reversal 5 ngày trễ 1 phiên | 1,06 [0,67; 1,62] | 1,47 / 0,66 / 0,92 | 3,1 | 5,8 | 0,62 | Loại C4: corr 0,78 với A01 |
+| H02 reversal 5 ngày trễ 1 phiên | 1,06 [0,67; 1,44] | 1,47 / 0,66 / 0,92 | 3,1 | 5,8 | 0,62 | Loại C4: corr 0,78 với A01 |
 | H03 reversal 1 ngày decay | 0,75 [0,31; 1,23] | 1,30 / 0,54 / 0,43 | 5,9 | 3,5 | 0,84 | Loại C4: corr 0,78 với A01 |
 | H04 intraday range reversal | 0,72 [0,24; 1,22] | 1,54 / 0,27 / 0,15 | 5,9 | 3,0 | 1,33 | **Chọn** (corr 0,59 với H10) |
 | M06 LambdaRank | 0,71 [0,27; 1,19] | 1,01 / 0,83 / 0,32 | 9,9 | 6,0 | 0,78 | Loại C4: corr 0,86 với M04 |

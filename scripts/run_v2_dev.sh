@@ -4,6 +4,7 @@
 #     bash scripts/run_v2_dev.sh "<ngày bản data Kiên thông báo>"
 # Không đọc dữ liệu sau 2023-12-29: mọi script đều nạp dev_only và báo lỗi nếu gặp ngày OOS.
 set -euo pipefail
+export PYTHONIOENCODING=utf-8   # Windows: tránh UnicodeEncodeError khi in tiếng Việt
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python}"
 DATA_VERSION="${1:-}"

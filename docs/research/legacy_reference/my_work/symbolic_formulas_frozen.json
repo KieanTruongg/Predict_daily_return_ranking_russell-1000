@@ -1,0 +1,67 @@
+[
+  {
+    "alpha_name": "S01_sym_gp",
+    "formula": "neg(sub(ts_mean5(CLV), neg(sub(CLV, RET_1D))))",
+    "train_rank_ic": 0.01621,
+    "val_rank_ic_2018_2023": -0.00477,
+    "max_abs_corr_with_library": 0.2336,
+    "ast": {
+      "op": "neg",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {
+              "op": "ts_mean5",
+              "args": [
+                "CLV"
+              ]
+            },
+            {
+              "op": "neg",
+              "args": [
+                {
+                  "op": "sub",
+                  "args": [
+                    "CLV",
+                    "RET_1D"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "alpha_name": "S02_sym_gp",
+    "formula": "neg(sub(pdiv(INTRADAY, RANGE_HL), neg(VOL_21D)))",
+    "train_rank_ic": 0.00965,
+    "val_rank_ic_2018_2023": 0.00343,
+    "max_abs_corr_with_library": 0.1448,
+    "ast": {
+      "op": "neg",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {
+              "op": "pdiv",
+              "args": [
+                "INTRADAY",
+                "RANGE_HL"
+              ]
+            },
+            {
+              "op": "neg",
+              "args": [
+                "VOL_21D"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

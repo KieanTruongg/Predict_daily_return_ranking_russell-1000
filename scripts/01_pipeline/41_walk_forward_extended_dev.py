@@ -72,6 +72,11 @@ def check_parity(out: pd.DataFrame) -> None:
         if not path.exists():
             log(f"  [Parity] Bỏ qua {path.name}: chưa có file tham chiếu.")
             continue
+        baseline = DATA_DIR / "baseline_dataset_v1.parquet"
+        if path.stat().st_mtime < baseline.stat().st_mtime:
+            log(f"  [Parity] Bỏ qua {path.name}: file tham chiếu cũ hơn baseline_dataset_v1 (data đã đổi phiên bản). "
+                "Chạy lại script 21 và 23→24 trên data mới nếu muốn kiểm tra trùng khớp.")
+            continue
         ref = pd.read_parquet(path, columns=["date", "canonical_sid", ref_col]).rename(columns={ref_col: "ref"})
         ref["date"] = pd.to_datetime(ref["date"])
         m = ref.merge(out[["date", "canonical_sid", our_col]], on=["date", "canonical_sid"], how="left")

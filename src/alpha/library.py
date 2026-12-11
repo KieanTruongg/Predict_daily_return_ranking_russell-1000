@@ -79,6 +79,81 @@ def reversal_5d_return(adj_close: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------------------
+# H01–H05: port từ docs/research/legacy_reference/my_work/alphas.py
+# Thay đổi so với bản gốc: cửa sổ yêu cầu đủ quan sát (min_periods = window); H01 dùng dollar volume
+# không phụ thuộc split; H02 đổi về thang giá ngày t (L2); H05 đổi từ chênh lệch $ sang lợi suất (L2).
+# ---------------------------------------------------------------------------
+
+def decay_linear(panel: pd.DataFrame, window: int) -> pd.DataFrame:
+    """Trung bình trọng số giảm tuyến tính: trọng số window, ..., 1 cho độ trễ 0, ..., window-1 (chuẩn hóa tổng = 1).
+
+    Thiếu một quan sát trong cửa sổ thì kết quả NaN (không lấp 0), khớp nguyên tắc đủ cửa sổ của thư viện.
+    """
+    w = np.arange(window, 0, -1, dtype=float)
+    w = w / w.sum()
+    out = panel * w[0]
+    for lag in range(1, window):
+        out = out + panel.shift(lag) * w[lag]
+    return out
+
+
+def alpha_amihud_21d(adj_close: pd.DataFrame, adj_volume: pd.DataFrame) -> pd.DataFrame:
+    """H01: mean_21( |r| / dollar_volume ) — phần bù thanh khoản (cao = kém thanh khoản).
+
+    |r| là tỷ số nên an toàn. Dollar volume = adj_close × adj_volume không đổi khi có split (giá nhân hệ số s,
+    khối lượng chia s), bằng close × volume thực của từng phiên; bản gốc nhân adj_close với volume thô nên
+    lệch thang ở các mã có split. Cửa sổ 21 phiên, yêu cầu đủ 21 quan sát.
+    """
+    ret = (adj_close / adj_close.shift(1) - 1.0).abs()
+    dollar_vol = (adj_close * adj_volume).where(lambda x: x > 0)
+    return (ret / dollar_vol).rolling(21, min_periods=21).mean()
+
+
+def alpha_5_day_reversal(adj_close: pd.DataFrame, close: pd.DataFrame) -> pd.DataFrame:
+    """H02: (price[t-5] - price[t-1]) / 5 — công thức mẫu của giảng viên, đúng như bản gốc (lùi 1 phiên).
+
+    Đây là A01 trễ một phiên (A01 dùng Close(t-4) và Close(t)). Đơn vị USD nên giá phải ở thang ngày t:
+        price[t-j] = adj_close[t-j] × close[t] / adj_close[t]   (L2).
+    Bản gốc dùng thẳng adj_close nên rò rỉ split tương lai.
+    """
+    k = pit_price_scale(adj_close, close)
+    return (adj_close.shift(5) - adj_close.shift(1)) / 5.0 * k
+
+
+def alpha_rev_1d_decay3(adj_close: pd.DataFrame) -> pd.DataFrame:
+    """H03: decay_linear( -r[t] / std(r, 21), 3 ) — đảo chiều 1 ngày chia biến động, làm mượt 3 phiên (3:2:1).
+
+    Chỉ dùng lợi suất nên an toàn với split. Cần đủ 21 phiên lợi suất cho std và đủ 3 phiên cho decay.
+    """
+    ret = adj_close / adj_close.shift(1) - 1.0
+    vol = ret.rolling(21, min_periods=21).std()
+    return decay_linear(_safe_div(-ret, vol), 3)
+
+
+def alpha_intraday_range_rev(
+    adj_open: pd.DataFrame, adj_high: pd.DataFrame, adj_low: pd.DataFrame, adj_close: pd.DataFrame
+) -> pd.DataFrame:
+    """H04: -(C - O) / (H - L) — Alpha#101 đảo dấu (đảo chiều sau phiên có thân nến dài so với biên độ).
+
+    Cả bốn giá cùng ngày nhân cùng một hệ số điều chỉnh nên tỷ số không đổi: an toàn. Dùng adj_open/high/low
+    đã lọc bar quality theo từng field. H = L cho NaN.
+    """
+    return -_safe_div(adj_close - adj_open, adj_high - adj_low)
+
+
+def alpha_vol_confirmed_rev(adj_close: pd.DataFrame, adj_volume: pd.DataFrame) -> pd.DataFrame:
+    """H05: sign(ΔV[t]) × ( -(C[t]/C[t-1] - 1) ) — Alpha#12, đảo chiều khi khối lượng tăng, tiếp diễn khi giảm.
+
+    Bản gốc dùng ΔClose theo USD (mức giá thiên lệch theo giá cổ phiếu, rò rỉ split tương lai: L2); đổi sang
+    lợi suất theo gợi ý trong docs/research/ideas_from_my_work_new_work.md. sign(ΔV) không đổi khi nhân cả hai
+    phiên với cùng hệ số dương, nên dùng adj_volume an toàn.
+    """
+    d_vol = adj_volume - adj_volume.shift(1)
+    ret = adj_close / adj_close.shift(1) - 1.0
+    return np.sign(d_vol) * (-ret)
+
+
+# ---------------------------------------------------------------------------
 # H06–H10: port từ docs/research/legacy_reference/my_work/alphas.py
 # Thay đổi so với bản gốc: cửa sổ yêu cầu đủ quan sát; H10 đổi khối lượng về thang ngày t (L2).
 # Đầu vào là ma trận điều chỉnh (adj_open/high/low/close/volume) đã làm sạch bằng bar quality.

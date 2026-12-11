@@ -1,6 +1,8 @@
 # Đề xuất chốt phương pháp v2 (sau feedback v1)
 
-*Trạng thái: **bản đề xuất, chờ thầy duyệt**. OOS (từ 02/01/2024) vẫn đóng. Sau khi thầy duyệt, nhóm khóa tài liệu này cùng commit code tương ứng và chỉ mở OOS **một lần**.*
+*Trạng thái: **bản đề xuất, chờ thầy duyệt** (checkpoint 2, 13/12/2026). OOS (từ 02/01/2024) vẫn đóng. Sau khi thầy duyệt, nhóm khóa tài liệu này cùng commit code tương ứng và chỉ mở OOS **một lần**.*
+
+*Bản này thay bản 07/12: thêm 12 ứng viên (H01–H10, M05, M06), sửa lỗi look-ahead của A01, chạy trên dữ liệu `data_v2_20261209`, và ghi kết quả áp quy tắc chọn. Mọi số liệu dưới đây chỉ dùng Development.*
 
 ## 1. Dữ liệu và cửa sổ thời gian
 
@@ -12,6 +14,7 @@
 
 - Code nạp dữ liệu chặn mọi truy cập sau 29/12/2023 (`dev_only=True`). Hàm tính PnL báo lỗi nếu có ngày thực hiện nằm sau 29/12/2023.
 - Các script OOS của v1 đã được chuyển vào `scripts/archive/oos_v1_deprecated/` và không chạy lại.
+- Phiên bản dữ liệu: `data_v2_20261209` (thêm CORR_020–035 cho spin-off và cách ly 321 nến OHLC lỗi; xem `docs/data_versions/data_v2_20261209.md`). Mỗi lần chạy ghi phiên bản dữ liệu và commit vào `run_stamp.json`.
 
 ## 2. Universe tại ngày t
 
@@ -20,7 +23,9 @@ Universe gồm các mã thỏa đồng thời ba điều kiện:
 - có dữ liệu giá/khối lượng hợp lệ tại t;
 - có score hữu hạn.
 
-Universe trung bình khoảng 950 mã/ngày. Mọi điều kiện chỉ dùng thông tin có tại t; mask phụ thuộc phiên t+1 không được dùng để lọc mã.
+Universe trung bình khoảng 950 mã/ngày. Mọi điều kiện chỉ dùng thông tin có tại t; mask phụ thuộc phiên t+1 (`valid_label_mask`) không được dùng để lọc mã.
+
+Với mô hình, "score hữu hạn" nghĩa là đủ 13 feature tại t. Mô hình **dự báo** trên mọi mã thuộc universe tại t, kể cả mã chưa có nhãn t+1. Mô hình chỉ **huấn luyện** trên dòng có nhãn. Bản 07/12 chỉ dự báo trên các dòng của bảng huấn luyện (đã lọc theo nhãn t+1), nên đã được sửa.
 
 ## 3. Từ score đến trọng số (đúng feedback 2.3)
 
@@ -40,86 +45,106 @@ PnL[t+1]   = Σ_i w[i,t] · r[i,t+1]    (gross, lý thuyết, gán nhãn tại n
 ann_return = 252 · mean(PnL),  Sharpe = √252 · mean / std
 ```
 
-Chỉ số báo cáo kèm theo:
-- t-stat, hit rate, max drawdown (cộng dồn), turnover Σ|Δw|;
-- rank IC theo ngày (Spearman);
-- khoảng tin cậy 95% của Sharpe bằng *circular block bootstrap* (khối 20 ngày, 2.000 lần lấy mẫu).
+PnL là đánh giá tín hiệu lý thuyết, không phải lợi nhuận giao dịch: prediction chỉ có sau Close ngày t, nên không khớp lệnh được ở Close t.
+
+Chỉ số báo cáo cho mọi alpha, cả raw và rank:
+- Sharpe kèm khoảng tin cậy 95% bằng *circular block bootstrap* (khối 20 ngày, 2.000 lần lấy mẫu);
+- lợi suất/năm, t-stat, hit rate, max drawdown (trên PnL cộng dồn), turnover Σ|Δw|/ngày;
+- rank IC theo ngày (Spearman), trung bình và t-stat;
+- top-minus-bottom decile spread: lợi suất t+1 trung bình của 10% mã có score cao nhất trừ 10% thấp nhất (nhóm xác định trên universe tại t);
+- Sharpe theo ba giai đoạn con 2005–2012, 2013–2018, 2019–2023 và theo từng năm.
 
 Kiểm tra dữ liệu: `target_next_return` khớp `adj_close[t+1]/adj_close[t] − 1` với sai lệch tối đa 4·10⁻¹⁶.
 
-## 5. Alpha ứng viên và cách đánh giá trên Development
+## 5. Alpha ứng viên và kết quả trên Development
 
-| Mã | Định nghĩa |
+### 5.1 Danh sách ứng viên
+
+Mọi ứng viên được khai báo trong script 40 trước khi xem kết quả. Alpha công thức tính lại theo ngày. Mô hình chạy cùng một lịch walk-forward.
+
+| Mã | Định nghĩa (C = giá đóng cửa điều chỉnh split) |
 |---|---|
-| A01 | Reversal 5 ngày theo ghi chú của thầy: `(C[t−4] − C[t]) / 5` |
+| A01 | Reversal 5 ngày theo ghi chú của thầy, đổi về thang giá tại t: `(C[t−4] − C[t]) / 5 × close[t]/adj_close[t]` |
 | A02 | Reversal 5 ngày dạng lợi suất: `−(C[t]/C[t−4] − 1)` |
-| M03 | Ridge (α = 1) trên 13 feature giá/khối lượng, dự báo hạng lợi suất t+1 |
-| M04 | GBDT (HistGradientBoosting, 7 lá, 100 cây, lr 0,05) với cùng feature và target |
+| H01 | Amihud 21 ngày: trung bình `|r| / dollar volume` |
+| H02 | A01 trễ một phiên: `(C[t−5] − C[t−1]) / 5`, thang giá tại t |
+| H03 | Đảo chiều 1 ngày chia biến động 21 ngày, làm mượt tuyến tính 3 phiên |
+| H04 | `−(C − O) / (H − L)` (đảo chiều sau phiên có thân nến dài) |
+| H05 | `sign(ΔVolume) × (−r[t])` |
+| H06 | `−σ_YZ(5) / σ_YZ(21)` (nén biến động Yang–Zhang) |
+| H07 | `−r(21 ngày) / σ(21)` |
+| H08 | Momentum 12 tháng bỏ tháng gần nhất, chia σ(63) |
+| H09 | `−corr(Open, Volume, 10)` |
+| H10 | `−Δ9(CLV × Volume)`, khối lượng đổi về thang cổ phiếu tại t |
+| M03 | Ridge (α = 1, StandardScaler) trên 13 feature giá/khối lượng, target là hạng lợi suất t+1 |
+| M04 | GBDT (HistGradientBoosting, 7 lá, 100 cây, lr 0,05, tối thiểu 100 mẫu/lá), cùng feature và target |
+| M05 | Ridge (α = 1) trên feature đổi sang hạng theo ngày − 0,5 (NaN → 0) |
+| M06 | LightGBM LambdaRank: nhãn decile 0–9 theo ngày, mỗi ngày là một query, feature hạng theo ngày; 300 cây, 15 lá, độ sâu 4, lr 0,05 |
 
-Mô hình M03/M04 được đánh giá bằng **walk-forward theo năm, cửa sổ mở rộng**:
-- Fold năm Y huấn luyện trên 01/07/2000 → 31/12/(Y−1) và dự báo năm Y, với Y = 2005, …, 2023 (19 fold).
+Ứng viên 16 feature (việc K3) chưa có prediction walk-forward. Nếu có trước khi khóa, ứng viên này được thêm vào bảng và chạy lại đúng quy tắc ở mục 6.2.
+
+**Sửa lỗi look-ahead của A01 (quy tắc L2).** Bản 07/12 tính A01 trên `adj_close`. Giá điều chỉnh lùi chứa thông tin split xảy ra sau ngày t, nên chênh lệch theo đô la bị méo theo split tương lai. Bản hiện tại nhân với `close[t]/adj_close[t]` để đưa về thang giá mà người đứng ở ngày t nhìn thấy. Test chèn split giả sau ngày t xác nhận alpha tại t không đổi. Các alpha dùng **mức** giá hoặc khối lượng (H02, H10) được xử lý tương tự. Alpha chỉ dùng tỷ số (A02, H03, H04…) không bị ảnh hưởng.
+
+### 5.2 Lịch walk-forward cho mô hình
+
+- Fold năm Y huấn luyện trên 01/07/2000 → 31/12/(Y−1) và dự báo mọi phiên của năm Y, với Y = 2005, …, 2023 (19 fold).
 - Có *purge*: bỏ phiên huấn luyện có nhãn t+1 rơi vào năm Y.
-- Trên 2019–2023, dự báo trùng tuyệt đối (sai lệch 0) với kết quả walk-forward của Report v1.
+- Scaler và tham số chỉ fit trên phần train của từng fold. Không có early stopping.
+- Trên dữ liệu bản 07/12, dự báo 2019–2023 của M03/M04 trùng tuyệt đối (sai lệch 0) với walk-forward của Report v1. Trên `data_v2_20261209`, dữ liệu đã đổi nên phép so khớp này không còn áp dụng.
 
-Kết quả trên 2005–2023 (4.762–4.781 ngày, gross, chưa tính phí):
+### 5.3 Kết quả 2005–2023
 
-| Alpha | T | Sharpe [CI 95%] | Lợi suất/năm | Max DD | Turnover/ngày | Rank IC (t) |
-|---|---|---|---|---|---|---|
-| A01 | raw | 0,06 [−0,30; 0,42] | 1,0% | −49,9% | 0,67 | 0,010 (5,4) |
-| A01 | rank | 1,05 [0,64; 1,45] | 5,6% | −7,1% | 0,62 | ″ |
-| A02 | raw | 0,56 [0,19; 0,93] | 5,5% | −25,6% | 0,71 | 0,011 (4,7) |
-| A02 | rank | 0,66 [0,28; 1,04] | 4,7% | −21,0% | 0,63 | ″ |
-| M03 Ridge | raw | 0,31 [−0,10; 0,77] | 3,0% | −33,1% | 0,56 | 0,016 (6,3) |
-| M03 Ridge | rank | 0,32 [−0,10; 0,78] | 2,4% | −25,6% | 0,50 | ″ |
-| M04 GBDT | raw | 1,37 [0,91; 1,84] | 10,6% | −15,0% | 0,74 | 0,025 (11,3) |
-| M04 GBDT | rank | 1,17 [0,70; 1,67] | 7,7% | −15,3% | 0,67 | ″ |
+Số liệu trên 4.780–4.781 ngày, gross, chưa tính phí; xếp theo Sharpe biến thể rank. TO là turnover/ngày; IC là rank IC trung bình (t-stat); spread là top-minus-bottom decile theo bps/ngày. Kết quả chọn theo quy tắc ở mục 6.2, ghi riêng cho rank và raw.
 
-Sharpe theo giai đoạn (dùng cho quy tắc chọn ở mục 6):
+| Alpha | Sharpe rank [CI 95%] | 05–12 / 13–18 / 19–23 (rank) | Max DD | TO | Sharpe raw [CI 95%] | IC (t) | Spread | Rank | Raw |
+|---|---|---|---|---|---|---|---|---|---|
+| A01 | 1,20 [0,79; 1,62] | 1,76 / 0,88 / 0,86 | −7,6% | 0,62 | 1,23 [0,79; 1,64] | 0,011 (5,8) | 7,0 | **Chọn** | **Chọn** |
+| H10 | 1,19 [0,73; 1,65] | 2,36 / 0,69 / 0,18 | −12,5% | 1,24 | 0,65 [0,25; 1,07] | 0,012 (8,0) | 6,1 | **Chọn** | **Chọn** |
+| M04 | 1,13 [0,67; 1,62] | 1,49 / 1,35 / 0,58 | −15,8% | 0,67 | 1,34 [0,89; 1,80] | 0,025 (11,2) | 9,9 | **Chọn** | **Chọn** |
+| H02 | 1,06 [0,67; 1,44] | 1,47 / 0,66 / 0,92 | −8,3% | 0,62 | 0,98 [0,56; 1,36] | 0,006 (3,1) | 5,8 | C4 (A01) | C4 (A01) |
+| H03 | 0,75 [0,31; 1,23] | 1,30 / 0,54 / 0,43 | −16,6% | 0,84 | 0,66 [0,23; 1,10] | 0,012 (5,9) | 3,5 | C4 (A01) | C4 (H04) |
+| H04 | 0,72 [0,24; 1,22] | 1,54 / 0,27 / 0,15 | −16,0% | 1,33 | 0,71 [0,23; 1,21] | 0,011 (5,9) | 3,0 | **Chọn** | **Chọn** |
+| M06 | 0,71 [0,27; 1,19] | 1,01 / 0,83 / 0,32 | −18,3% | 0,78 | 0,92 [0,48; 1,39] | 0,021 (9,9) | 6,0 | C4 (M04) | C4 (M04) |
+| A02 | 0,66 [0,28; 1,04] | 0,80 / 0,45 / 0,69 | −21,0% | 0,63 | 0,56 [0,19; 0,93] | 0,011 (4,7) | 5,3 | C4 (A01) | C4 (A01) |
+| H07 | 0,49 [0,06; 0,94] | 0,62 / 0,45 / 0,45 | −19,6% | 0,28 | 0,54 [0,11; 0,98] | 0,003 (1,6) | 3,8 | C3 | C3 |
+| H09 | 0,48 [0,04; 0,90] | 0,86 / 0,43 / 0,09 | −7,8% | 0,45 | 0,47 [0,03; 0,91] | 0,003 (2,9) | 1,9 | C3 | C3 |
+| M03 | 0,29 [−0,13; 0,74] | 0,45 / 0,36 / 0,09 | −25,7% | 0,50 | 0,29 [−0,13; 0,74] | 0,015 (6,2) | 3,0 | C1 | C1 |
+| M05 | 0,27 [−0,17; 0,73] | 0,22 / 0,66 / 0,12 | −34,6% | 0,67 | 0,29 [−0,16; 0,75] | 0,020 (7,3) | 3,1 | C1 | C1 |
+| H08 | 0,25 [−0,15; 0,70] | 0,35 / 0,45 / 0,08 | −20,7% | 0,09 | 0,21 [−0,18; 0,66] | 0,015 (5,6) | 2,1 | C1 | C1 |
+| H01 | 0,20 [−0,28; 0,67] | 0,58 / −0,19 / −0,03 | −18,3% | 0,04 | 0,14 [−0,26; 0,51] | −0,004 (−2,2) | 1,4 | C1, C2, C3 | C1, C3 |
+| H06 | 0,14 [−0,27; 0,59] | 0,15 / 0,22 / 0,09 | −15,3% | 0,42 | 0,11 [−0,32; 0,56] | 0,001 (1,2) | 0,9 | C1, C3 | C1, C2, C3 |
+| H05 | 0,04 [−0,40; 0,46] | 0,04 / 0,26 / −0,12 | −10,7% | 1,28 | −0,19 [−0,57; 0,21] | 0,004 (3,2) | −0,4 | C1, C2 | C1, C2 |
 
-| Alpha | T | 2005–2012 | 2013–2018 | 2019–2023 |
-|---|---|---|---|---|
-| A01 | raw | 0,00 | −0,03 | 0,41 |
-| A01 | rank | 1,45 | 0,77 | 0,83 |
-| A02 | raw | 0,76 | 0,19 | 0,60 |
-| A02 | rank | 0,80 | 0,45 | 0,69 |
-| M03 | raw / rank | 0,55 / 0,49 | 0,25 / 0,42 | 0,07 / 0,09 |
-| M04 | raw / rank | 2,07 / 1,58 | 1,39 / 1,39 | 0,51 / 0,56 |
-
-Tương quan PnL ngày 2005–2023 (biến thể rank):
-
-| | A01 | A02 | M03 | M04 |
-|---|---|---|---|---|
-| A02 | 0,89 | | | |
-| M03 | 0,31 | 0,41 | | |
-| M04 | 0,18 | 0,22 | 0,85 | |
+Max DD và TO ở bảng trên là của biến thể rank. Bảng đầy đủ cho cả hai biến thể, cùng ma trận tương quan PnL: `docs/reports/v2/d4_tables/` và `docs/reports/v2/d4_alpha_selection.md`.
 
 ## 6. Đề xuất cần thầy quyết
 
-### 6.1 Raw hay rank: đề xuất dùng **rank** làm biến thể chính
+### 6.1 Raw hay rank: đề xuất giữ **rank** làm biến thể chính
 
-- A01 dạng raw đo chênh lệch tính bằng đô la, nên mã giá cao chi phối danh mục. Sharpe chỉ đạt 0,06 và max drawdown −50%.
-- Cùng tín hiệu sau khi rank đạt Sharpe 1,05.
-- Rank không phụ thuộc thang đo, bền với outlier và áp dụng thống nhất cho cả alpha thủ công lẫn score mô hình.
-- Kết quả raw vẫn được báo cáo kèm để đối chiếu với công thức gốc.
+- Rank không phụ thuộc thang đo, bền với outlier và áp dụng thống nhất cho alpha công thức lẫn score mô hình.
+- Hai biến thể chọn **cùng một tập alpha** (mục 6.2). Danh mục gộp rank có Sharpe 1,67 so với 1,59 của raw, nhưng hai khoảng tin cậy chồng lên nhau gần hết.
+- Bản 07/12 lập luận rằng A01 raw chỉ đạt Sharpe 0,06. Khoảng cách đó chủ yếu do lỗi L2 ở mục 5.1. Sau khi sửa, A01 raw (1,23) và rank (1,20) gần như bằng nhau. Nhóm giữ đề xuất rank vì lý do nguyên tắc ở trên, không phải vì kết quả.
+- Kết quả raw vẫn được báo cáo kèm cho mọi alpha.
 
 ### 6.2 Quy tắc chọn alpha (áp dụng máy móc trên walk-forward 2005–2023)
 
 Một alpha được chọn nếu thỏa cả bốn điều kiện:
-1. Cận dưới CI 95% của Sharpe > 0.
-2. Sharpe > 0 ở cả ba giai đoạn 2005–2012, 2013–2018, 2019–2023.
-3. t-stat của rank IC > 3.
-4. Không trùng lặp: xét alpha theo Sharpe giảm dần; loại alpha có tương quan PnL > 0,7 với một alpha đã chọn.
+1. **C1:** cận dưới CI 95% của Sharpe > 0.
+2. **C2:** Sharpe > 0 ở cả ba giai đoạn 2005–2012, 2013–2018, 2019–2023.
+3. **C3:** t-stat của rank IC > 3.
+4. **C4:** không trùng lặp. Xét alpha theo Sharpe giảm dần; loại alpha có tương quan PnL ngày > 0,7 với một alpha đã chọn.
 
-Áp dụng với biến thể rank:
+Quy tắc được áp riêng cho từng biến thể. Quy tắc và ngưỡng được khai báo ở bản 07/12 và trong quy ước nhóm (08/12), trước khi có kết quả của 12 ứng viên mới; ngưỡng không đổi.
 
-| Thứ tự | Alpha | Kết quả |
-|---|---|---|
-| 1 | M04 | **Chọn** |
-| 2 | A01 | **Chọn** (tương quan với M04 là 0,18) |
-| 3 | A02 | Loại theo điều kiện 4 (tương quan với A01 là 0,89) |
-| 4 | M03 | Loại theo điều kiện 1 (cận dưới −0,10) |
+**Kết quả** (script 44): cả rank và raw đều chọn **A01, H10, M04, H04**.
 
-Nếu thầy chọn raw thay cho rank, cùng quy tắc cho ra tập {M04 raw, A02 raw}.
+| Bị loại theo | Alpha (rank) |
+|---|---|
+| C4, trùng lặp | H02, H03, A02 (tương quan 0,78–0,86 với A01); M06 (0,86 với M04) |
+| C3, IC t ≤ 3 | H07, H09 |
+| C1, CI chứa 0 | M03, M05, H08, H01, H06, H05 |
+
+Tương quan PnL giữa 4 alpha được chọn (rank) nằm trong khoảng 0,13–0,59. Cặp cao nhất là H04–H10.
 
 ### 6.3 Quy tắc gộp: **trung bình đều**, không ước lượng trọng số
 
@@ -128,22 +153,39 @@ w_C[i,t] = Σ_k w_k[i,t] / Σ_i |Σ_k w_k[i,t]|     (k chạy qua các alpha đ�
 ```
 
 - Danh mục gộp vẫn cân bằng long–short và có gross = 1.
-- Không có tham số nào được fit, nên không có thêm bậc tự do để overfit.
-- Nhóm chưa chạy danh mục gộp trên Development, để quy tắc được khai báo trước khi thấy kết quả.
+- Không có tham số nào được fit, nên không thêm bậc tự do để overfit.
+- Quy tắc gộp được khai báo ở bản 07/12, trước khi chạy danh mục gộp.
 
-### 6.4 Quy trình mở OOS (một lần duy nhất)
+Kết quả danh mục gộp C01 trên 2005–2023 (4.781 ngày, gross):
 
-1. Khóa commit code, file cấu hình và tài liệu này.
-2. Huấn luyện lại M03/M04 một lần trên toàn bộ Development (01/07/2000 → 29/12/2023, có purge). Không refit trong OOS, trừ khi thầy chọn phương án refit theo năm (câu hỏi 4).
-3. Chạy một lần trên 02/01/2024 → 30/10/2026. Báo cáo **mọi** alpha ở mục 5 (cả raw và rank) và danh mục gộp, với đúng các chỉ số ở mục 4.
+| | Sharpe [CI 95%] | 05–12 / 13–18 / 19–23 | Lợi suất/năm | Vol/năm | Max DD | TO/ngày | IC (t) | Spread bps | Phí hòa vốn |
+|---|---|---|---|---|---|---|---|---|---|
+| **C01 rank** | **1,67 [1,17; 2,16]** | 2,80 / 1,25 / 0,73 | 9,2% | 5,5% | −10,7% | 1,15 | 0,022 (11,7) | 10,7 | 3,2 bps |
+| C01 raw | 1,59 [1,15; 2,03] | 2,49 / 1,46 / 0,65 | 10,0% | 6,3% | −9,4% | 1,14 | 0,021 (11,9) | 10,9 | 3,5 bps |
+
+Danh mục C01 rank có Sharpe dương ở 18/19 năm; năm âm duy nhất là 2022 (−0,26). Phí hòa vốn = lợi suất/năm ÷ (252 × turnover), tính trên mỗi đơn vị giao dịch.
+
+### 6.4 Giảm turnover và chi phí
+
+Turnover của C01 khoảng 1,15/ngày, nên phí hòa vốn chỉ khoảng 3 bps. Phần độ nhạy phí (0/2/5/10 bps) và các cách giảm turnover trên trọng số w (làm mượt score, dải đệm, giữ vị thế k ngày) do LevinDaWiz phụ trách (việc T3/T4). Nếu nhóm đề xuất dùng một cách giảm turnover cho OOS, tham số của nó phải được chọn trên Development, ghi vào mục này và khóa cùng tài liệu.
+
+*(Chờ kết quả T3/T4.)*
+
+### 6.5 Quy trình mở OOS (một lần duy nhất)
+
+1. Khóa commit code, file cấu hình, phiên bản dữ liệu và tài liệu này.
+2. Huấn luyện lại M03–M06 một lần trên toàn bộ Development (01/07/2000 → 29/12/2023, có purge), với đúng tham số ở mục 5.1. Không refit trong OOS, trừ khi thầy chọn phương án refit theo năm (câu hỏi 4).
+3. Chạy một lần trên 02/01/2024 → 30/10/2026. Báo cáo **mọi** alpha ở mục 5.3 (cả raw và rank) và danh mục gộp C01, với đúng các chỉ số ở mục 4. Danh sách alpha của C01 giữ nguyên như mục 6.2, không chọn lại trên OOS.
 4. Không sửa phương pháp sau khi xem OOS. Kết quả xấu vẫn được báo cáo nguyên trạng.
 
 ## 7. Hạn chế mà nhóm tự nhận thấy
 
-- **Quy tắc chọn được viết sau khi nhóm đã xem kết quả Development của vòng này.** Thầy cho phép làm việc này trên Development, nhưng quy tắc không hoàn toàn "mù".
-- **Siêu tham số của mô hình đã được chọn trên dữ liệu 2019–2023.** Số lá của GBDT (7) và α của Ridge được chọn bằng validation 2019–2023 ở v1. Phần 2005–2018 chưa từng được dùng để chọn.
-- **Tín hiệu suy giảm rõ theo thời gian.** Sharpe của M04 (raw) giảm từ 2,07 (2005–2012) xuống 0,51 (2019–2023), và năm 2023 là −0,5. Nhóm kỳ vọng kết quả OOS khiêm tốn.
-- **Chi phí giao dịch có thể xóa sạch lợi nhuận.** Turnover khoảng 0,6–0,75 gross/ngày. Mức phí hòa vốn (lợi suất/năm ÷ (252 × turnover)) chỉ khoảng 3,6 bps cho A01 rank, 4,6 bps cho M04 rank và 5,7 bps cho M04 raw, tính trên mỗi đơn vị giao dịch.
+- **Quy tắc chọn không hoàn toàn "mù".** Quy tắc được viết sau khi nhóm đã xem kết quả Development của A01, A02, M03, M04. Với 12 ứng viên còn lại, quy tắc có trước kết quả.
+- **Thêm H04 làm danh mục gộp yếu đi.** Trước khi có H01–H05, quy tắc chọn {A01, H10, M04} và danh mục gộp rank đạt Sharpe 1,81 [1,33; 2,29], max DD −8,2%. H04 qua đủ 4 điều kiện nhưng yếu ở hai giai đoạn sau (0,27 / 0,15) và tương quan 0,59 với H10. Thêm H04 làm Sharpe gộp giảm còn 1,67. Nhóm giữ nguyên quy tắc và báo cáo bản 4 alpha (câu hỏi 6).
+- **Chọn từ nhiều ứng viên làm kết quả lạc quan.** Có 16 ứng viên × 2 biến thể. Sharpe của alpha được chọn và của danh mục gộp vì vậy có thiên lệch chọn lọc dương; CI ở trên chưa hiệu chỉnh cho việc này.
+- **Siêu tham số của mô hình đã được chọn trên 2019–2023.** Số lá GBDT (7) và α của Ridge được chọn bằng validation 2019–2023 ở v1 (quy tắc L5). Tham số LambdaRank lấy từ code tham khảo, không tinh chỉnh.
+- **Tín hiệu suy giảm rõ theo thời gian.** Sharpe của C01 rank giảm từ 2,80 (2005–2012) xuống 1,25 (2013–2018) và 0,73 (2019–2023). Nhóm kỳ vọng kết quả OOS khiêm tốn.
+- **Chi phí giao dịch có thể xóa sạch lợi nhuận.** Phí hòa vốn của C01 chỉ khoảng 3 bps (mục 6.4).
 - **Lợi suất chưa gồm cổ tức.** Đây là lợi suất giá, chỉ điều chỉnh split.
 
 ## 8. Câu hỏi xin ý kiến thầy
@@ -152,11 +194,12 @@ w_C[i,t] = Σ_k w_k[i,t] / Σ_i |Σ_k w_k[i,t]|     (k chạy qua các alpha đ�
 2. Bốn điều kiện chọn alpha và ngưỡng tương quan 0,7 có hợp lý không?
 3. Thầy có đồng ý gộp bằng trung bình đều không?
 4. Trong OOS, nhóm nên fit mô hình một lần trên Development, hay refit đầu mỗi năm 2025/2026 bằng dữ liệu OOS đã trở thành quá khứ?
-5. Nhóm chỉ báo cáo gross, hay thêm phân tích độ nhạy theo phí (ví dụ 2/5/10 bps)?
+5. Nhóm sẽ báo gross kèm độ nhạy phí 0/2/5/10 bps. Thầy có muốn chỉ số sau phí ở một mức cụ thể làm kết quả chính không?
+6. Nhóm giữ nguyên quy tắc dù H04 làm Sharpe gộp trên Development giảm (1,81 → 1,67). Thầy có đồng ý cách xử lý này không?
 
 ---
 
-**Tái lập kết quả** (từ thư mục `quant/`):
-- `python scripts/01_pipeline/41_walk_forward_extended_dev.py` tạo walk-forward 2005–2023 và kiểm tra trùng khớp với v1.
-- `python scripts/01_pipeline/40_evaluate_long_short_alphas_dev.py` tạo các bảng trong `outputs/reports/long_short_dev/`.
-- Unit test: `tests/test_long_short_alpha.py`, `tests/test_pnl_close_to_close.py`.
+**Tái lập kết quả** (từ thư mục `quant/`, cần dữ liệu `data_v2_20261209` trong `data/processed/`):
+- `bash scripts/run_v2_dev.sh "data_v2_20261209"` chạy lần lượt script 41 (M03/M04), 42 (M05), 43 (M06), 40 (đánh giá mọi alpha), 44 (quy tắc chọn và danh mục gộp).
+- Kết quả nằm ở `outputs/reports/long_short_dev/`. Bản chép để tham chiếu: `docs/reports/v2/d4_tables/`.
+- Unit test: `python -m pytest -q -m "not integration"`.

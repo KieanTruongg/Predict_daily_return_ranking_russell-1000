@@ -35,6 +35,12 @@ FEATURES_13: List[str] = [
     "vol_realized_60d", "downside_deviation_20d", "amihud_illiq_20d", "volume_ratio_5_20",
     "log_dollar_volume_20d", "rsi_14d", "bollinger_pct_b_20d",
 ]
+# 16 feature theo docs/specifications/features_v1.md: 13 feature trên + 3 feature dùng Open/High/Low (việc K3).
+FEATURES_16: List[str] = [
+    "ret_1d", "ret_5d", "ret_20d", "ret_60d", "mom_12m_skip_1m", "vol_realized_20d", "vol_realized_60d",
+    "vol_parkinson_20d", "downside_deviation_20d", "amihud_illiq_20d", "volume_ratio_5_20",
+    "log_dollar_volume_20d", "ret_intraday", "ret_overnight", "rsi_14d", "bollinger_pct_b_20d",
+]
 TRAIN_START = pd.Timestamp("2000-07-01")
 FIRST_VAL_YEAR = 2005
 LAST_VAL_YEAR = 2023
@@ -68,11 +74,15 @@ def build_prediction_panel(
     features: Iterable[str] = FEATURES_13,
     baseline_file: Optional[Path] = None,
     dev_end: Optional[pd.Timestamp] = None,
+    allow_unmatched_labels: bool = False,
 ) -> pd.DataFrame:
     """Bảng dài (date, canonical_sid, <features>, target_return, target_rank, has_label).
 
     Dòng = universe dự đoán tại t. target_* lấy từ baseline_dataset_v1 (NaN nếu không có nhãn).
     Báo lỗi nếu có dòng baseline nằm ngoài universe tại t (khi đó định nghĩa hai bên đã lệch nhau).
+    `allow_unmatched_labels=True` dùng cho bộ feature rộng hơn bộ của baseline (ví dụ 16 feature): dòng
+    baseline thiếu một trong các feature thêm vào nằm ngoài universe nên không được dùng để train; số dòng
+    này được in ra thay vì báo lỗi.
     """
     features = list(features)
     root = _project_root()
@@ -105,7 +115,10 @@ def build_prediction_panel(
     panel = panel.merge(labels, on=["date", "canonical_sid"], how="left", validate="one_to_one")
     panel["has_label"] = panel["target_rank"].notna()
     n_matched = int(panel["has_label"].sum())
-    if n_matched != len(labels):
+    if n_matched != len(labels) and allow_unmatched_labels:
+        print(f"[walk_forward_v2] {len(labels) - n_matched:,} dòng baseline thiếu feature trong {len(features)} "
+              "feature nên nằm ngoài universe dự đoán; không dùng để train.", flush=True)
+    elif n_matched != len(labels):
         raise RuntimeError(
             f"{len(labels) - n_matched:,} dòng baseline nằm ngoài universe dự đoán tại t: kiểm tra lại mask/feature."
         )

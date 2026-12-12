@@ -9,6 +9,7 @@ Báo lỗi nếu có ngày sau 29/12/2023.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import matplotlib
@@ -24,13 +25,26 @@ OUT = ROOT / "docs" / "reports" / "v2" / "final_report" / "figures"
 DEV_END = pd.Timestamp("2023-12-29")
 START = pd.Timestamp("2005-01-01")
 
-# Màu: 4 slot đầu của bảng màu phân loại (thứ tự cố định); danh mục gộp dùng mực chính.
-SERIES = [
-    ("A01_reversal_5d_teacher|rank", "A01 reversal 5 ngày", "#257de0"),
-    ("H10_clv_pressure_delta9|rank", "H10 CLV pressure", "#f47230"),
-    ("M04_gbdt7_wf_ext|rank", "M04 GBDT 7 lá", "#00b894"),
-    ("H04_intraday_range_rev|rank", "H04 intraday range", "#f2a600"),
-]
+# Thành phần đọc từ run_stamp của script 44 (transform rank), nên hình tự khớp khi kết quả chọn thay đổi.
+# Màu: bảng màu phân loại theo thứ tự cố định; danh mục gộp dùng mực chính.
+PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+LABELS = {
+    "A01_reversal_5d_teacher": "A01 reversal 5 ngày",
+    "H10_clv_pressure_delta9": "H10 CLV pressure",
+    "M04_gbdt7_wf_ext": "M04 GBDT 7 lá",
+    "H04_intraday_range_rev": "H04 intraday range",
+}
+
+
+def components() -> list:
+    stamp = json.loads((REPORT / "combined" / "run_stamp.json").read_text(encoding="utf-8"))
+    names = stamp["selected"]["rank"]
+    if len(names) > len(PALETTE):
+        raise RuntimeError("Quá 8 thành phần: cần gộp nhóm trước khi vẽ.")
+    return [(f"{n}|rank", LABELS.get(n, n.split("_")[0]), PALETTE[i]) for i, n in enumerate(names)]
+
+
+SERIES = components()
 COMBINED = ("C01_equal_weight|rank", "C01 gộp (rank)", "#191919")
 INK2, GRID, AXIS = "#666666", "#e7e7e7", "#c2c2c2"
 
@@ -77,7 +91,7 @@ def main() -> None:
 
     ax.set_xlim(cum.index[0], cum.index[-1] + pd.Timedelta(days=1500))
     ax.set_ylabel("Lợi suất cộng dồn (%)", color=INK2, fontsize=8)
-    ax.set_title("PnL cộng dồn của danh mục gộp C01 và 4 alpha thành phần, 2005–2023",
+    ax.set_title(f"PnL cộng dồn của danh mục gộp C01 và {len(SERIES)} alpha thành phần, 2005–2023",
                  loc="left", fontsize=10, color="#191919")
     fig.text(0.01, 0.01, "Walk-forward Development, gross, chưa tính phí; cộng dồn lợi suất ngày "
              "(không gộp lãi). Transform rank, mỗi danh mục có gross = 1.",

@@ -38,3 +38,13 @@ def test_daily_rank_features_is_cross_sectional_and_centered():
     np.testing.assert_allclose(out[:3], [1 / 3 - 0.5, 1.0 - 0.5, 2 / 3 - 0.5])
     # Ngày 2: một mã duy nhất có giá trị -> rank 1.0 - 0.5; NaN -> 0 (không lấy thông tin ngày khác)
     np.testing.assert_allclose(out[3:], [0.5, 0.0])
+
+
+def test_features_16_extends_13_and_matches_spec_order():
+    from src.models.walk_forward_v2 import FEATURES_13, FEATURES_16
+
+    assert len(FEATURES_16) == 16 and len(set(FEATURES_16)) == 16
+    assert set(FEATURES_13) <= set(FEATURES_16)
+    assert set(FEATURES_16) - set(FEATURES_13) == {"vol_parkinson_20d", "ret_intraday", "ret_overnight"}
+    # Thứ tự theo docs/specifications/features_v1.md (mục 1).
+    assert [f for f in FEATURES_16 if f in FEATURES_13] == [f for f in FEATURES_13]

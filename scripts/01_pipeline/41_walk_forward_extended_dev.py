@@ -18,10 +18,14 @@ Thiết kế (khai báo trước khi xem kết quả):
 - Kiểm tra tái lập: với các dòng 2019–2023 có trong file của script 21/24, score phải trùng tuyệt đối với
   val_predictions_walk_forward_ridge_alpha1.0.parquet và cột score_leaf_7 của val_predictions_gbdt_leaf_grid.parquet.
 
-Đầu ra: data/processed/val_predictions_wf_extended_2005_2023.parquet
+Đầu ra: data/processed/val_predictions_wf_extended_2005_2023.parquet   (--feature-set 13, mặc định; M03/M04)
+        data/processed/val_predictions_wf_extended16_2005_2023.parquet (--feature-set 16; M07/M08, việc K3)
     columns: date, canonical_sid, val_year, has_label, ridge_score, gbdt7_score, target_return, target_rank
+Bản 16 feature dùng đúng lịch, mô hình và siêu tham số như bản 13 feature; universe dự đoán đòi đủ 16 feature,
+nên dòng baseline thiếu feature OHLC không được dùng để train (số dòng được in ra). Chỉ chạy sau khi K3 nghiệm
+thu 3 feature OHLC trên bản data đang dùng.
 
-Chạy:  python scripts/01_pipeline/41_walk_forward_extended_dev.py [--first-val-year 2005]
+Chạy:  python scripts/01_pipeline/41_walk_forward_extended_dev.py [--first-val-year 2005] [--feature-set 16]
 """
 
 from __future__ import annotations
@@ -43,7 +47,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from src.models.walk_forward_v2 import (
-    FEATURES_13 as FEATURES,
+    FEATURES_13,
+    FEATURES_16,
     FIRST_VAL_YEAR,
     LAST_VAL_YEAR,
     build_prediction_panel,
@@ -54,6 +59,7 @@ from src.utils.config import load_config
 
 DATA_DIR = PROJECT_ROOT / "data" / "processed"
 OUTPUT_FILE = DATA_DIR / "val_predictions_wf_extended_2005_2023.parquet"
+OUTPUT_FILE_16 = DATA_DIR / "val_predictions_wf_extended16_2005_2023.parquet"
 REF_RIDGE = DATA_DIR / "val_predictions_walk_forward_ridge_alpha1.0.parquet"
 REF_GBDT = DATA_DIR / "val_predictions_gbdt_leaf_grid.parquet"
 
@@ -90,11 +96,14 @@ def check_parity(out: pd.DataFrame) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--first-val-year", type=int, default=FIRST_VAL_YEAR)
+    ap.add_argument("--feature-set", type=int, choices=(13, 16), default=13)
     args = ap.parse_args()
+    FEATURES = FEATURES_16 if args.feature_set == 16 else FEATURES_13
+    output_file = OUTPUT_FILE_16 if args.feature_set == 16 else OUTPUT_FILE
     dev_end = pd.Timestamp(load_config().dev_end_date)
     t0 = time.time()
 
-    df = build_prediction_panel(FEATURES)
+    df = build_prediction_panel(FEATURES, allow_unmatched_labels=args.feature_set == 16)
     log(f"Panel dự đoán: {len(df):,} dòng ({int(df['has_label'].sum()):,} có nhãn t+1), "
         f"{df['date'].nunique()} phiên ({time.time() - t0:.0f}s).")
 
@@ -123,9 +132,10 @@ def main() -> None:
 
     out = pd.concat(parts, ignore_index=True)
     assert out["date"].max() <= dev_end
-    check_parity(out)
-    out.to_parquet(OUTPUT_FILE, index=False)
-    log(f"Đã lưu {len(out):,} dòng -> {OUTPUT_FILE.relative_to(PROJECT_ROOT)} ({time.time() - t0:.0f}s)")
+    if args.feature_set == 13:
+        check_parity(out)  # chỉ bản 13 feature có file tham chiếu của v1
+    out.to_parquet(output_file, index=False)
+    log(f"Đã lưu {len(out):,} dòng -> {output_file.relative_to(PROJECT_ROOT)} ({time.time() - t0:.0f}s)")
 
 
 if __name__ == "__main__":

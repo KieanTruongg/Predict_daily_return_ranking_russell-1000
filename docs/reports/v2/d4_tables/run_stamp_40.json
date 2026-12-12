@@ -1,0 +1,70 @@
+{
+  "script": "40_evaluate_long_short_alphas_dev.py",
+  "commit": "fc7cd8f",
+  "data_version": "data_v2_20261209",
+  "run_at": "2026-12-13 01:47:28",
+  "dev_end": "2023-12-29",
+  "universe": "strict_membership_mask & valid_data_mask at t & finite score",
+  "returns": "target_next_return (close-to-close, split-adjusted, price return)",
+  "weights": "a = s - mean(s); w = a / sum|a|; gross = 1",
+  "alphas": [
+    "A01_reversal_5d_teacher",
+    "A02_reversal_5d_return",
+    "H01_amihud_21d",
+    "H02_5_day_reversal",
+    "H03_rev_1d_decay3",
+    "H04_intraday_range_rev",
+    "H05_vol_confirmed_rev",
+    "H06_vol_compression_yz",
+    "H07_rev_21d_volnorm",
+    "H08_mom_252_skip21",
+    "H09_open_vol_corr10",
+    "H10_clv_pressure_delta9",
+    "M01_ridge_wf",
+    "M02_gbdt7_wf",
+    "M03_ridge_wf_ext",
+    "M04_gbdt7_wf_ext",
+    "M05_ridge_rankfeat_wf_ext",
+    "M06_lambdarank_wf_ext"
+  ],
+  "transforms": [
+    "raw",
+    "rank"
+  ],
+  "windows": {
+    "dev_2000_2023": [
+      "2000-07-01",
+      "2023-12-29"
+    ],
+    "wf_2005_2023": [
+      "2005-01-01",
+      "2023-12-29"
+    ],
+    "wf_2019_2023": [
+      "2019-01-01",
+      "2023-12-29"
+    ]
+  },
+  "subperiods": {
+    "sharpe_2005_2012": [
+      "2005-01-01",
+      "2012-12-31"
+    ],
+    "sharpe_2013_2018": [
+      "2013-01-01",
+      "2018-12-31"
+    ],
+    "sharpe_2019_2023": [
+      "2019-01-01",
+      "2023-12-29"
+    ]
+  },
+  "decile_spread": "q = 0.1, buckets on universe at t, mean r[t+1] top - bottom",
+  "return_check": {
+    "cells_compared": 5608773,
+    "max_abs_diff": 4.440892098500626e-16,
+    "cells_diff_gt_1e-9": 0,
+    "cells_target_without_close_ratio": 0
+  },
+  "elapsed_sec": 238.0
+}

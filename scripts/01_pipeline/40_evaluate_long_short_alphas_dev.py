@@ -19,12 +19,17 @@ Alpha được khai báo trước (không chọn lại sau khi xem kết quả):
     A01_reversal_5d_teacher   (C[t-4] - C[t]) / 5           ghi chú gốc của giảng viên, giá tại thang ngày t
                               (adj * close[t]/adj_close[t]); bản dùng thẳng adj_close rò rỉ split tương lai
     A02_reversal_5d_return    -(C[t]/C[t-4] - 1)             biến thể không phụ thuộc mức giá
+    H01_amihud_21d            mean_21(|r| / dollar_volume), dollar volume = adj_close * adj_volume (bất biến split)
+    H02_5_day_reversal        (P[t-5] - P[t-1]) / 5, giá tại thang ngày t (A01 trễ 1 phiên; L2)
+    H03_rev_1d_decay3         decay_linear(-r / std(r, 21), 3)
+    H04_intraday_range_rev    -(C - O) / (H - L)
+    H05_vol_confirmed_rev     sign(dV) * -(C[t]/C[t-1] - 1), đổi từ chênh lệch $ sang lợi suất (L2)
     H06_vol_compression_yz    -sigma_YZ(5) / sigma_YZ(21)
     H07_rev_21d_volnorm       -(C[t]/C[t-21] - 1) / std(r, 21)
     H08_mom_252_skip21        (C[t-21]/C[t-252] - 1) / std(r, 63)
     H09_open_vol_corr10       -corr(Open, Volume, 10)
     H10_clv_pressure_delta9   -delta9(CLV * Volume), Volume tại thang cổ phiếu ngày t
-    (H06–H10 port từ docs/research/legacy_reference/my_work/alphas.py; OHLCV đã lọc bar quality theo field.)
+    (H01–H10 port từ docs/research/legacy_reference/my_work/alphas.py; OHLCV đã lọc bar quality theo field.)
     M01_ridge_wf              score Ridge(alpha=1) walk-forward 2019–2023 (script 21)
     M02_gbdt7_wf              score GBDT 7 lá walk-forward 2019–2023 (script 24, cấu hình đã chọn trên dev)
     M03_ridge_wf_ext / M04_gbdt7_wf_ext   cùng mô hình, walk-forward theo năm 2005–2023 (script 41)
@@ -65,6 +70,11 @@ import numpy as np
 import pandas as pd
 
 from src.alpha import (
+    alpha_5_day_reversal,
+    alpha_amihud_21d,
+    alpha_intraday_range_rev,
+    alpha_rev_1d_decay3,
+    alpha_vol_confirmed_rev,
     alpha_clv_pressure_delta9,
     alpha_mom_252_skip21_volnorm,
     alpha_open_vol_corr10,
@@ -167,6 +177,12 @@ def handcrafted_alphas(bars: CleanBars) -> dict:
     return {
         "A01_reversal_5d_teacher": lambda: reversal_5d_teacher(bars["adj_close"], bars["close"]),
         "A02_reversal_5d_return": lambda: reversal_5d_return(bars["adj_close"]),
+        "H01_amihud_21d": lambda: alpha_amihud_21d(bars["adj_close"], bars["adj_volume"]),
+        "H02_5_day_reversal": lambda: alpha_5_day_reversal(bars["adj_close"], bars["close"]),
+        "H03_rev_1d_decay3": lambda: alpha_rev_1d_decay3(bars["adj_close"]),
+        "H04_intraday_range_rev": lambda: alpha_intraday_range_rev(
+            bars["adj_open"], bars["adj_high"], bars["adj_low"], bars["adj_close"]),
+        "H05_vol_confirmed_rev": lambda: alpha_vol_confirmed_rev(bars["adj_close"], bars["adj_volume"]),
         "H06_vol_compression_yz": lambda: alpha_vol_compression_yz(
             bars["adj_open"], bars["adj_high"], bars["adj_low"], bars["adj_close"]),
         "H07_rev_21d_volnorm": lambda: alpha_rev_21d_volnorm(bars["adj_close"]),

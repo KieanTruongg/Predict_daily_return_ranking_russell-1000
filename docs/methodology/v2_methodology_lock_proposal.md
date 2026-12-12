@@ -2,7 +2,7 @@
 
 *Trạng thái: **bản đề xuất, chờ thầy duyệt** (checkpoint 2, 13/12/2026). OOS (từ 02/01/2024) vẫn đóng. Sau khi thầy duyệt, nhóm khóa tài liệu này cùng commit code tương ứng và chỉ mở OOS **một lần**.*
 
-*Bản này thay bản 07/12: thêm 12 ứng viên (H01–H10, M05, M06), sửa lỗi look-ahead của A01, chạy trên dữ liệu `data_v2_20261209`, và ghi kết quả áp quy tắc chọn. Mọi số liệu dưới đây chỉ dùng Development.*
+*Bản này thay bản 07/12: thêm 12 ứng viên (H01–H10, M05, M06), sửa lỗi look-ahead của A01, chạy trên dữ liệu `data_v2_20261209`, ghi kết quả áp quy tắc chọn, công khai mức độ đã xem OOS của từng ứng viên (mục 1.1) và bổ sung kiểm tra độ bền (mục 6.6). Mọi số liệu dưới đây chỉ dùng Development.*
 
 ## 1. Dữ liệu và cửa sổ thời gian
 
@@ -15,6 +15,22 @@
 - Code nạp dữ liệu chặn mọi truy cập sau 29/12/2023 (`dev_only=True`). Hàm tính PnL báo lỗi nếu có ngày thực hiện nằm sau 29/12/2023.
 - Các script OOS của v1 đã được chuyển vào `scripts/archive/oos_v1_deprecated/` và không chạy lại.
 - Phiên bản dữ liệu: `data_v2_20261209` (thêm CORR_020–035 cho spin-off và cách ly 321 nến OHLC lỗi; xem `docs/data_versions/data_v2_20261209.md`). Mỗi lần chạy ghi phiên bản dữ liệu và commit vào `run_stamp.json`.
+
+### 1.1 OOS không còn là phép thử mù
+
+Feedback v1 (mục 2.1) đã nêu: phần OOS đã bị xem nên không còn là blind test độc lập. Với các ứng viên của v2, mức độ "đã xem" như sau:
+
+| Ứng viên | Đã có kết quả trên OOS trước v2 | Nguồn |
+|---|---|---|
+| M03, M04 | **Có.** Cùng mô hình (Ridge α = 1, GBDT 7 lá, 13 feature) đã được đánh giá IC theo năm và backtest Top-20 trên 624 phiên OOS (03/01/2024 → 30/06/2026) | Report v1 |
+| H01–H10 | **Có.** Công việc trước (My_work, Phase 4) đã chạy OOS; số liệu không được chép vào repo | `docs/research/ideas_from_my_work_new_work.md` |
+| M06 | **Một phần.** New_work đã chạy OOS cho bản LambdaMART của họ (khác feature và tham số) | như trên |
+| A01, A02, M05 | Chưa ở dạng v2. Tuy vậy H02 (A01 trễ một phiên) nằm trong My_work | — |
+| C01 | Chưa, nhưng ba trong bốn thành phần (H10, M04, H04) đã từng được xem | — |
+
+- Trong v2, nhóm không dùng số OOS nào để chọn hay loại alpha. Tuy vậy, nhóm không loại trừ được ảnh hưởng gián tiếp, chẳng hạn ý tưởng nào được giữ lại trong My_work. Kết quả OOS sau này vì vậy là bằng chứng yếu hơn một blind test, và được báo cáo kèm nhãn ở bảng trên (mục 6.5).
+- Khoảng 86 phiên cuối (01/07/2026 → 30/10/2026) không được dùng trong Report v1. Đoạn này quá ngắn để kết luận: sai số chuẩn của Sharpe năm hóa khoảng 1,7. Nhóm cũng chưa xác minh được My_work/New_work có dùng đến đoạn này hay không.
+- Câu hỏi 7 (mục 8) xin thầy cách xử lý.
 
 ## 2. Universe tại ngày t
 
@@ -45,7 +61,9 @@ PnL[t+1]   = Σ_i w[i,t] · r[i,t+1]    (gross, lý thuyết, gán nhãn tại n
 ann_return = 252 · mean(PnL),  Sharpe = √252 · mean / std
 ```
 
-PnL là đánh giá tín hiệu lý thuyết, không phải lợi nhuận giao dịch: prediction chỉ có sau Close ngày t, nên không khớp lệnh được ở Close t.
+PnL là đánh giá tín hiệu lý thuyết, không phải lợi nhuận giao dịch: prediction chỉ có sau Close ngày t, nên không khớp lệnh được ở Close t. Mục 6.6 báo thêm PnL khi trễ một phiên.
+
+Vị thế có w ≠ 0 nhưng thiếu lợi suất t+1 (hủy niêm yết, ngừng giao dịch, dữ liệu lỗi) được tính lợi suất 0. Phần gross này trung bình khoảng 0,02%/ngày, tối đa 0,13% tùy alpha, nên không ảnh hưởng đáng kể tới kết quả.
 
 Chỉ số báo cáo cho mọi alpha, cả raw và rank:
 - Sharpe kèm khoảng tin cậy 95% bằng *circular block bootstrap* (khối 20 ngày, 2.000 lần lấy mẫu);
@@ -134,7 +152,9 @@ Một alpha được chọn nếu thỏa cả bốn điều kiện:
 3. **C3:** t-stat của rank IC > 3.
 4. **C4:** không trùng lặp. Xét alpha theo Sharpe giảm dần; loại alpha có tương quan PnL ngày > 0,7 với một alpha đã chọn.
 
-Quy tắc được áp riêng cho từng biến thể. Quy tắc và ngưỡng được khai báo ở bản 07/12 và trong quy ước nhóm (08/12), trước khi có kết quả của 12 ứng viên mới; ngưỡng không đổi.
+Quy tắc được áp riêng cho từng biến thể. Quy tắc và ngưỡng được khai báo ở bản 07/12 và trong quy ước nhóm (08/12), trước khi nhóm chạy 12 ứng viên mới trong khung v2; ngưỡng không đổi. Tuy vậy, chỉ M05 và M06 là hoàn toàn mới:
+- H01–H10 đã có số chẩn đoán in-sample 2000–2023 từ My_work (`docs/research/legacy_reference/my_work/alpha_diagnostics_insample.csv`). Danh sách này cũng là kết quả lựa chọn của công việc trước.
+- Dấu của H04 (đảo Alpha#101) được chọn trong My_work để khớp hiện tượng đảo chiều ngày kế tiếp.
 
 **Kết quả** (script 44): cả rank và raw đều chọn **A01, H10, M04, H04**.
 
@@ -176,13 +196,34 @@ Turnover của C01 khoảng 1,15/ngày, nên phí hòa vốn chỉ khoảng 3 bp
 1. Khóa commit code, file cấu hình, phiên bản dữ liệu và tài liệu này.
 2. Huấn luyện lại M03–M06 một lần trên toàn bộ Development (01/07/2000 → 29/12/2023, có purge), với đúng tham số ở mục 5.1. Không refit trong OOS, trừ khi thầy chọn phương án refit theo năm (câu hỏi 4).
 3. Chạy một lần trên 02/01/2024 → 30/10/2026. Báo cáo **mọi** alpha ở mục 5.3 (cả raw và rank) và danh mục gộp C01, với đúng các chỉ số ở mục 4. Danh sách alpha của C01 giữ nguyên như mục 6.2, không chọn lại trên OOS.
+   - Mỗi alpha ghi kèm nhãn "đã từng xem trên OOS" hoặc "chưa" theo mục 1.1.
+   - Báo kèm PnL trễ 1 phiên (`w[t] · r[t+2]`) như mục 6.6.
+   - Báo riêng đoạn 01/07/2026 → 30/10/2026.
 4. Không sửa phương pháp sau khi xem OOS. Kết quả xấu vẫn được báo cáo nguyên trạng.
+
+### 6.6 Kiểm tra độ bền (bổ sung sau khi tự rà soát; không đổi quy tắc và danh sách C01)
+
+Chạy bằng script 47, transform rank, walk-forward 2005–2023. Bảng số liệu nằm ở `docs/reports/v2/d4_tables/robustness/`.
+
+| Kiểm tra | Kết quả | Ý nghĩa |
+|---|---|---|
+| t-stat của IC có hiệu chỉnh tự tương quan (Newey–West, độ trễ 20) | Tự tương quan bậc 1 của IC theo ngày chỉ từ −0,03 đến 0,05. t-stat thay đổi ít (M04: 11,2 → 11,5; H10: 8,0 → 7,2; H04: 5,9 → 5,1). Riêng **H09 vượt ngưỡng** (2,90 → 3,07): nếu C3 dùng t-stat này, H09 cũng được chọn ở cả raw và rank | C3 không bị t-stat thường làm lệch một cách có hệ thống, nhưng nhạy ở sát ngưỡng. Quy tắc giữ t-stat thường như đã khai báo |
+| Chọn alpha theo walk-forward: mỗi năm Y = 2010…2023, áp quy tắc chỉ trên 2005 → Y−1 (C2 dùng ba phần bằng nhau của cửa sổ) | Sharpe 2010–2023 là **1,02 [0,55; 1,54]**, so với 1,08 [0,58; 1,61] của C01 cố định cùng kỳ. A01, H10, M04 được chọn ở cả 14 năm; H04 ở 12/14 năm; H09 ở 9/14 năm | Chọn alpha trên chính dữ liệu đánh giá chỉ làm Sharpe cao hơn khoảng 0,06 trên 2010–2023 |
+| Trễ thực thi 1 phiên: `w[t] · r[t+2]` | C01: **1,67 → 0,76 [0,35; 1,14]**. A01: 1,21 → 1,06; M04: 1,13 → 0,53; **H10: 1,19 → 0,21** [−0,26; 0,67]; **H04: 0,72 → 0,25** [−0,18; 0,68] | Lợi nhuận của H10 và H04 gần như chỉ nằm trong phiên ngay sau tín hiệu. A01 bền nhất |
+| Beta với lợi suất thị trường (bình quân đều universe) | C01: β = 0,01, tương quan 0,03; Sharpe sau khi trừ beta 1,66. Riêng M04 có β = −0,13 (tương quan −0,43) | C01 trung tính thị trường; các thành phần bù trừ nhau |
+| Deflated Sharpe Ratio, 32 phép thử (16 alpha × 2 transform) | Ngưỡng SR0 = 0,84; xác suất DSR = 0,9998 (đã tính độ lệch 0,24 và độ nhọn 21,4 của PnL ngày) | C01 vẫn có ý nghĩa sau khi tính đến số phép thử |
+| Bỏ 2008–2009 / chỉ xét 2010–2023 | Sharpe 1,26 / 1,08 | Sharpe toàn kỳ 1,67 được kéo lên bởi 2005–2009 |
+
+Bản 3 alpha (không có H04) được tái lập bằng cùng script: Sharpe 1,81 [1,33; 2,29], max DD −8,2%, turnover 1,01/ngày.
 
 ## 7. Hạn chế mà nhóm tự nhận thấy
 
-- **Quy tắc chọn không hoàn toàn "mù".** Quy tắc được viết sau khi nhóm đã xem kết quả Development của A01, A02, M03, M04. Với 12 ứng viên còn lại, quy tắc có trước kết quả.
+- **OOS không còn mù (mục 1.1).** M03/M04 và H01–H10 đã từng được chạy trên OOS trong Report v1 hoặc My_work.
+- **Quy tắc chọn không hoàn toàn "mù".** Quy tắc được viết sau khi nhóm đã xem kết quả Development của A01, A02, M03, M04. H01–H10 đã có số in-sample từ My_work. Chỉ M05, M06 được chạy sau khi quy tắc đã có.
 - **Thêm H04 làm danh mục gộp yếu đi.** Trước khi có H01–H05, quy tắc chọn {A01, H10, M04} và danh mục gộp rank đạt Sharpe 1,81 [1,33; 2,29], max DD −8,2%. H04 qua đủ 4 điều kiện nhưng yếu ở hai giai đoạn sau (0,27 / 0,15) và tương quan 0,59 với H10. Thêm H04 làm Sharpe gộp giảm còn 1,67. Nhóm giữ nguyên quy tắc và báo cáo bản 4 alpha (câu hỏi 6).
-- **Chọn từ nhiều ứng viên làm kết quả lạc quan.** Có 16 ứng viên × 2 biến thể. Sharpe của alpha được chọn và của danh mục gộp vì vậy có thiên lệch chọn lọc dương; CI ở trên chưa hiệu chỉnh cho việc này.
+- **Chọn từ nhiều ứng viên làm kết quả lạc quan.** Có 16 ứng viên × 2 biến thể. Mục 6.6 cho thấy thiên lệch này nhỏ (chọn theo walk-forward: 1,02 so với 1,08) và C01 vẫn có ý nghĩa sau Deflated Sharpe. Tuy vậy, CI trong các bảng chính chưa hiệu chỉnh cho kiểm định bội.
+- **PnL lý thuyết đánh giá quá cao phần thực thi được.** Trễ một phiên làm Sharpe của C01 giảm còn 0,76. H10 và H04 gần như mất tín hiệu (mục 6.6).
+- **C3 nhạy ở sát ngưỡng.** H09 có t-stat IC 2,90 (thường) và 3,07 (Newey–West), nên kết quả chọn phụ thuộc vào cách tính t.
 - **Siêu tham số của mô hình đã được chọn trên 2019–2023.** Số lá GBDT (7) và α của Ridge được chọn bằng validation 2019–2023 ở v1 (quy tắc L5). Tham số LambdaRank lấy từ code tham khảo, không tinh chỉnh.
 - **Tín hiệu suy giảm rõ theo thời gian.** Sharpe của C01 rank giảm từ 2,80 (2005–2012) xuống 1,25 (2013–2018) và 0,73 (2019–2023). Nhóm kỳ vọng kết quả OOS khiêm tốn.
 - **Chi phí giao dịch có thể xóa sạch lợi nhuận.** Phí hòa vốn của C01 chỉ khoảng 3 bps (mục 6.4).
@@ -196,10 +237,12 @@ Turnover của C01 khoảng 1,15/ngày, nên phí hòa vốn chỉ khoảng 3 bp
 4. Trong OOS, nhóm nên fit mô hình một lần trên Development, hay refit đầu mỗi năm 2025/2026 bằng dữ liệu OOS đã trở thành quá khứ?
 5. Nhóm sẽ báo gross kèm độ nhạy phí 0/2/5/10 bps. Thầy có muốn chỉ số sau phí ở một mức cụ thể làm kết quả chính không?
 6. Nhóm giữ nguyên quy tắc dù H04 làm Sharpe gộp trên Development giảm (1,81 → 1,67). Thầy có đồng ý cách xử lý này không?
+7. Phần lớn ứng viên đã từng được chạy trên OOS (mục 1.1). Thầy muốn nhóm vẫn chạy OOS một lần và báo kèm nhãn như mục 6.5, hay dùng một cách đánh giá cuối khác?
 
 ---
 
 **Tái lập kết quả** (từ thư mục `quant/`, cần dữ liệu `data_v2_20261209` trong `data/processed/`):
 - `bash scripts/run_v2_dev.sh "data_v2_20261209"` chạy lần lượt script 41 (M03/M04), 42 (M05), 43 (M06), 40 (đánh giá mọi alpha), 44 (quy tắc chọn và danh mục gộp).
+- `python scripts/01_pipeline/47_robustness_dev.py` chạy các kiểm tra độ bền ở mục 6.6 (khoảng 2 phút).
 - Kết quả nằm ở `outputs/reports/long_short_dev/`. Bản chép để tham chiếu: `docs/reports/v2/d4_tables/`.
 - Unit test: `python -m pytest -q -m "not integration"`.

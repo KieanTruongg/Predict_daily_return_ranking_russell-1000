@@ -1,6 +1,6 @@
 # Alpha và mô hình
 
-*Phần Alpha/Model của báo cáo cuối kỳ. Người viết: NickCT1612yuri. Bản nháp ngày 12/12/2026, chỉ dùng Development (01/07/2000 → 29/12/2023). Kết quả OOS sẽ được bổ sung ở mục 7 sau khi thầy duyệt phương pháp và nhóm chạy OOS đúng một lần.*
+*Phần Alpha/Model của báo cáo cuối kỳ. Người viết: NickCT1612yuri. Bản nháp ngày 13/12/2026, chỉ dùng Development (01/07/2000 → 29/12/2023). Kết quả OOS sẽ được bổ sung ở mục 7 sau khi thầy duyệt phương pháp và nhóm chạy OOS đúng một lần.*
 
 Phần này trình bày 16 tín hiệu ứng viên (12 alpha công thức và 4 mô hình học máy), cách đánh giá chúng như danh mục long–short, quy tắc chọn alpha và danh mục gộp cuối cùng. Phần Dữ liệu mô tả universe, sổ điều chỉnh và các mask. Phần Turnover/Chi phí phân tích độ nhạy theo phí giao dịch.
 
@@ -18,7 +18,7 @@ a[i,t] = s̃[i,t] − mean_j s̃[j,t],    w[i,t] = a[i,t] / Σ_j |a[j,t]|
 
 Danh mục luôn trung tính đô la (Σw = 0) với gross bằng 1 (mỗi chân 0,5). Mọi tín hiệu, kể cả score của mô hình, đi qua cùng một hàm này. Vì vậy kết quả so sánh được trực tiếp giữa các ứng viên.
 
-**PnL.** Lợi nhuận được đo khớp với chân trời dự báo: `PnL[t+1] = Σ_i w[i,t] · (C[t+1]/C[t] − 1)`, với C là giá đóng cửa điều chỉnh split. Sharpe = √252 · mean / std. Đây là đánh giá tín hiệu lý thuyết, không phải lợi nhuận giao dịch: prediction chỉ có sau Close ngày t nên không khớp lệnh được ở Close t. Mọi số liệu là gross, chưa tính phí, và chưa gồm cổ tức.
+**PnL.** Lợi nhuận được đo khớp với chân trời dự báo: `PnL[t+1] = Σ_i w[i,t] · (C[t+1]/C[t] − 1)`, với C là giá đóng cửa điều chỉnh split. Sharpe = √252 · mean / std. Đây là đánh giá tín hiệu lý thuyết, không phải lợi nhuận giao dịch: prediction chỉ có sau Close ngày t nên không khớp lệnh được ở Close t (mục 6.4 báo thêm trường hợp trễ một phiên). Mọi số liệu là gross, chưa tính phí, và chưa gồm cổ tức. Vị thế thiếu lợi suất t+1 (hủy niêm yết, ngừng giao dịch) được tính lợi suất 0; phần này trung bình chỉ khoảng 0,02% gross/ngày.
 
 **Chỉ số.** Với mỗi ứng viên và mỗi biến thể, nhóm báo cáo:
 - Sharpe kèm CI 95% (circular block bootstrap, khối 20 ngày, 2.000 lần);
@@ -48,7 +48,7 @@ Kỳ đánh giá chung là 2005–2023 (4.781 phiên), cũng là kỳ dự báo 
 | | H06 | `−σ_YZ(5) / σ_YZ(21)` | Biến động ngắn hạn nén lại so với 1 tháng |
 | Động lượng | H08 | `(C[t−21]/C[t−252] − 1) / σ(63)` | Momentum 12 tháng bỏ tháng gần nhất |
 
-H04–H10 chuyển thể từ bộ 101 formulaic alphas (Kakushadze, 2016) và từ thư viện alpha cũ của nhóm. Mỗi alpha đã được kiểm tra lại theo các quy tắc chống look-ahead L1–L7 của nhóm.
+H01–H10 lấy từ thư viện alpha của công việc trước (My_work); một phần chuyển thể từ bộ 101 formulaic alphas (Kakushadze, 2016). Dấu của H04 (đảo Alpha#101) được chọn trong công việc trước để khớp hiện tượng đảo chiều ngày kế tiếp. Mỗi alpha đã được kiểm tra lại theo các quy tắc chống look-ahead L1–L7 của nhóm. Lưu ý: H01–H10 đã có số chẩn đoán in-sample 2000–2023 và đã từng được chạy trên OOS trong công việc trước (mục 7).
 
 ### 2.2 Bài học về giá điều chỉnh lùi (quy tắc L2)
 
@@ -133,7 +133,7 @@ Ba điểm rút ra:
 
 ## 5. Quy tắc chọn alpha
 
-Quy tắc được khai báo trong đề xuất phương pháp ngày 07/12, trước khi có kết quả của 12 trong 16 ứng viên, và áp dụng máy móc trên walk-forward 2005–2023, riêng cho từng biến thể. Một alpha được chọn khi thỏa cả bốn điều kiện:
+Quy tắc được khai báo trong đề xuất phương pháp ngày 07/12 và áp dụng máy móc trên walk-forward 2005–2023, riêng cho từng biến thể. Quy tắc có trước khi nhóm chạy 12 ứng viên mới trong khung v2. Tuy vậy, H01–H10 đã có số in-sample từ công việc trước, nên chỉ M05 và M06 là hoàn toàn mới khi áp quy tắc. Một alpha được chọn khi thỏa cả bốn điều kiện:
 1. **C1 (ý nghĩa thống kê):** cận dưới CI 95% của Sharpe > 0.
 2. **C2 (độ bền theo thời gian):** Sharpe > 0 ở cả ba giai đoạn 2005–2012, 2013–2018, 2019–2023.
 3. **C3 (khả năng xếp hạng):** t-stat của rank IC > 3.
@@ -181,15 +181,56 @@ Danh mục gộp có Sharpe cao hơn mọi thành phần (cao nhất là A01 v�
 
 Turnover của C01 khoảng 1,15/ngày, ổn định qua các năm (1,12–1,18). Phí hòa vốn, tức mức phí trên mỗi đơn vị giao dịch làm lợi suất bằng 0 (lợi suất/năm ÷ (252 × turnover)), chỉ khoảng 3,2 bps (rank) và 3,5 bps (raw). Như vậy tín hiệu có ý nghĩa thống kê nhưng rất nhạy với chi phí. Độ nhạy theo phí và các cách giảm turnover được trình bày ở phần Turnover/Chi phí.
 
+### 6.4 Kiểm tra độ bền bổ sung
+
+Các kiểm tra dưới đây không đổi quy tắc chọn hay danh sách C01; chúng cho biết kết quả ở mục 6.1 đáng tin đến đâu. Tất cả chạy bằng `scripts/01_pipeline/47_robustness_dev.py`, transform rank.
+
+**Chọn alpha trên chính dữ liệu đánh giá có làm kết quả đẹp hơn không?**
+- Nhóm mô phỏng lại việc chọn như thể đang đứng ở đầu mỗi năm Y = 2010…2023: áp quy tắc chỉ với dữ liệu 2005 → Y−1, rồi giữ danh mục gộp đó trong năm Y.
+- Danh mục chọn theo cách này đạt Sharpe 1,02 [0,55; 1,54] trên 2010–2023. C01 cố định đạt 1,08 [0,58; 1,61] trên cùng kỳ. Phần lạc quan do chọn trên cùng dữ liệu vì vậy nhỏ.
+- A01, H10, M04 được chọn ở cả 14 năm; H04 ở 12 năm; H09 ở 9 năm.
+- Deflated Sharpe Ratio (Bailey & López de Prado, 2014) với 32 phép thử (16 alpha × 2 transform) cho ngưỡng Sharpe 0,84. Xác suất C01 vượt ngưỡng này là 0,9998, đã tính độ lệch và độ nhọn cao (21,4) của PnL ngày.
+
+**Nếu không giao dịch kịp ở Close t.**
+- Prediction chỉ có sau Close ngày t. Vì vậy nhóm thử kịch bản bảo thủ: vị thế được lập ở Close t+1 và hưởng lợi suất t+2.
+
+| | Sharpe gốc | Trễ 1 phiên [CI 95%] |
+|---|---|---|
+| A01 | 1,21 | 1,06 [0,67; 1,44] |
+| M04 | 1,13 | 0,53 [0,06; 0,96] |
+| H10 | 1,19 | 0,21 [−0,26; 0,67] |
+| H04 | 0,72 | 0,25 [−0,18; 0,68] |
+| **C01** | **1,67** | **0,76 [0,35; 1,14]** |
+
+- Lợi nhuận của H10 và H04, hai alpha dựa trên cấu trúc nến trong ngày, gần như chỉ nằm trong phiên ngay sau tín hiệu.
+- A01 (đảo chiều 5 ngày) bền nhất với độ trễ.
+- Đây là phát hiện quan trọng nhất cho việc triển khai thực tế: Sharpe 1,67 là cận trên lý thuyết.
+
+**Rủi ro thị trường.**
+- Hồi quy PnL của C01 lên lợi suất bình quân đều của universe cho β = 0,01 (tương quan 0,03). Sharpe sau khi trừ beta là 1,66: danh mục trung tính thị trường.
+- Các thành phần có beta riêng: M04 β = −0,13 (tương quan −0,43), A01 β = 0,07. Chúng bù trừ nhau trong danh mục gộp.
+
+**Độ nhạy của quy tắc.**
+- IC theo ngày gần như không tự tương quan (hệ số bậc 1 từ −0,03 đến 0,05), nên t-stat Newey–West gần với t-stat thường.
+- Riêng H09 nằm sát ngưỡng C3: 2,90 theo t-stat thường, 3,07 theo Newey–West. Nếu C3 dùng t-stat Newey–West, H09 cũng được chọn.
+- Nhóm giữ t-stat thường như đã khai báo trước.
+
 ## 7. Kết quả ngoài mẫu (OOS)
 
 *Để trống có chủ đích.* OOS (02/01/2024 → 30/10/2026) chỉ được chạy một lần, sau khi thầy duyệt phương pháp và nhóm khóa commit:
 - M03–M06 được huấn luyện lại một lần trên toàn bộ Development.
-- Nhóm báo cáo mọi alpha ở mục 4 (cả raw và rank) và danh mục C01 với đúng các chỉ số ở mục 1, kể cả khi kết quả xấu.
+- Nhóm báo cáo mọi alpha ở mục 4 (cả raw và rank) và danh mục C01 với đúng các chỉ số ở mục 1, kèm PnL trễ 1 phiên, kể cả khi kết quả xấu.
+
+**OOS không còn là phép thử mù.**
+- Report v1 đã đánh giá Ridge và GBDT 7 lá (cùng mô hình với M03, M04) trên 624 phiên OOS (03/01/2024 → 30/06/2026).
+- Công việc trước của nhóm đã chạy OOS cho H01–H10 (My_work) và cho một bản LambdaMART (New_work).
+- Kết quả OOS của các alpha này vì vậy được ghi kèm nhãn "đã từng xem". Đoạn 01/07/2026 → 30/10/2026 (khoảng 86 phiên), chưa dùng trong Report v1, được báo riêng.
 
 ## 8. Hạn chế
 
-- **Thiên lệch chọn lọc:** chọn từ 16 ứng viên × 2 biến thể làm Sharpe của alpha được chọn và của danh mục gộp lạc quan; CI chưa hiệu chỉnh cho kiểm định bội.
+- **OOS đã bị xem một phần:** xem mục 7; kết quả OOS sau này là bằng chứng yếu hơn một blind test.
+- **Thực thi:** PnL lý thuyết giả định giao dịch ở Close t. Trễ một phiên làm Sharpe của C01 giảm còn 0,76 (mục 6.4).
+- **Thiên lệch chọn lọc:** chọn từ 16 ứng viên × 2 biến thể. Thiên lệch đo được là nhỏ (mục 6.4), nhưng CI trong các bảng chính chưa hiệu chỉnh cho kiểm định bội. H01–H10 đã có số in-sample từ công việc trước khi áp quy tắc.
 - **Siêu tham số:** số lá GBDT và α của Ridge được chọn trên 2019–2023 (v1), nên giai đoạn này không hoàn toàn chưa từng thấy đối với M03/M04.
 - **Phạm vi feature:** mô hình chưa dùng ba feature Open/High/Low; ứng viên 16 feature đang chờ nghiệm thu dữ liệu.
 - **Đo lường:** lợi suất giá chưa gồm cổ tức; PnL là lý thuyết, gross, giả định khớp tại Close t.
@@ -200,5 +241,6 @@ Turnover của C01 khoảng 1,15/ngày, ổn định qua các năm (1,12–1,18)
 **Tái lập** (từ thư mục `quant/`, dữ liệu `data_v2_20261209`):
 - `bash scripts/run_v2_dev.sh "data_v2_20261209"` chạy script 41 → 42 → 43 → 40 → 44.
 - `python scripts/01_pipeline/46_plot_alpha_model_figures_dev.py` vẽ Hình 1.
+- `python scripts/01_pipeline/47_robustness_dev.py` chạy các kiểm tra ở mục 6.4.
 
 Số liệu chép tại `docs/reports/v2/d4_tables/`. Phương pháp đầy đủ: `docs/methodology/v2_methodology_lock_proposal.md`.

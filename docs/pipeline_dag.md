@@ -89,6 +89,25 @@ universe → 05 QC export corporate actions           │
 
 Có thể vận hành 04b/05 trước 07 để đọc audit rồi mới tạo matrices, nhưng đó là checkpoint quy trình, không phải mọi CSV của nhánh audit đều là data dependency của 07. Corrections CSV là input cần chuẩn bị/đối chiếu, không tự có chỉ nhờ chạy export QC.
 
+### 3.1. Chuỗi v2: mô hình, đánh giá long–short và chọn alpha (chỉ Development)
+
+Chạy toàn bộ bằng `bash scripts/run_v2_dev.sh "<phiên bản data>"`. Mọi script nạp `dev_only=True` và báo lỗi nếu gặp ngày sau 29/12/2023.
+
+```text
+07 matrices/masks ─┬─ 12 feature store ─ 17 baseline_dataset_v1
+                   │                          │
+                   │      41 Ridge + GBDT 7 lá (M03, M04; --feature-set 16 -> M07, M08)
+                   │      42 Ridge feature rank (M05)
+                   │      43 LightGBM LambdaRank (M06)
+                   │                          │ val_predictions_*.parquet
+                   ▼                          ▼
+        40 đánh giá long–short mọi alpha (A01, A02, H01–H10, M03–M08): summary, by_year, daily_pnl, tương quan
+                                              │
+        44 quy tắc chọn C1–C4 + danh mục gộp C01 ─ 47 kiểm tra độ bền ─ 46 hình báo cáo
+```
+
+Kết quả nằm ở `outputs/reports/long_short_dev/`; bản chép để tham chiếu ở `docs/reports/v2/d4_tables/`. Phương pháp: `docs/methodology/v2_methodology_lock_proposal.md`.
+
 ## 4. Vì sao 06 phải có trước 04b và 05 rigorous?
 
 Hai script audit này đọc adjusted warehouse do 06 tạo. Số tên 04b/05 không có nghĩa chúng chạy trước 06. Đọc tên file, input và output thực, không chỉ sắp xếp số thứ tự.

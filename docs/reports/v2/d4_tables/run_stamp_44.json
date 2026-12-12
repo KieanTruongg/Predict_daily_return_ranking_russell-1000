@@ -1,9 +1,9 @@
 {
   "script": "44_select_alphas_and_combine_dev.py",
-  "run_at": "2026-12-11 23:03:57",
-  "commit": "b18d76f",
+  "run_at": "2026-12-13 01:48:02",
+  "commit": "fc7cd8f",
   "data_version": "data_v2_20261209",
-  "input_run": "2026-12-11 23:01:24",
+  "input_run": "2026-12-13 01:47:28",
   "rule": {
     "window": "wf_2005_2023",
     "ic_t_min": 3.0,
@@ -23,5 +23,5 @@
       "H10_clv_pressure_delta9"
     ]
   },
-  "elapsed_sec": 147.2
+  "elapsed_sec": 33.6
 }

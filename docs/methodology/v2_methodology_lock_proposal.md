@@ -99,7 +99,7 @@ Mọi ứng viên được khai báo trong script 40 trước khi xem kết qu�
 | M05 | Ridge (α = 1) trên feature đổi sang hạng theo ngày − 0,5 (NaN → 0) |
 | M06 | LightGBM LambdaRank: nhãn decile 0–9 theo ngày, mỗi ngày là một query, feature hạng theo ngày; 300 cây, 15 lá, độ sâu 4, lr 0,05 |
 
-Ứng viên 16 feature (việc K3) chưa có prediction walk-forward. Nếu có trước khi khóa, ứng viên này được thêm vào bảng và chạy lại đúng quy tắc ở mục 6.2.
+Ứng viên 16 feature (việc K3) chưa có prediction walk-forward. Hai ứng viên đã được khai báo trước khi có kết quả: M07 (Ridge, 16 feature) và M08 (GBDT 7 lá, 16 feature), cùng cấu hình với M03/M04. Code đã sẵn (`41_walk_forward_extended_dev.py --feature-set 16`). Nếu có trước khi khóa, hai ứng viên này được thêm vào bảng và chạy lại đúng quy tắc ở mục 6.2.
 
 **Sửa lỗi look-ahead của A01 (quy tắc L2).** Bản 07/12 tính A01 trên `adj_close`. Giá điều chỉnh lùi chứa thông tin split xảy ra sau ngày t, nên chênh lệch theo đô la bị méo theo split tương lai. Bản hiện tại nhân với `close[t]/adj_close[t]` để đưa về thang giá mà người đứng ở ngày t nhìn thấy. Test chèn split giả sau ngày t xác nhận alpha tại t không đổi. Các alpha dùng **mức** giá hoặc khối lượng (H02, H10) được xử lý tương tự. Alpha chỉ dùng tỷ số (A02, H03, H04…) không bị ảnh hưởng.
 
@@ -119,12 +119,12 @@ Số liệu trên 4.780–4.781 ngày, gross, chưa tính phí; xếp theo Sharp
 | A01 | 1,20 [0,79; 1,62] | 1,76 / 0,88 / 0,86 | −7,6% | 0,62 | 1,23 [0,79; 1,64] | 0,011 (5,8) | 7,0 | **Chọn** | **Chọn** |
 | H10 | 1,19 [0,73; 1,65] | 2,36 / 0,69 / 0,18 | −12,5% | 1,24 | 0,65 [0,25; 1,07] | 0,012 (8,0) | 6,1 | **Chọn** | **Chọn** |
 | M04 | 1,13 [0,67; 1,62] | 1,49 / 1,35 / 0,58 | −15,8% | 0,67 | 1,34 [0,89; 1,80] | 0,025 (11,2) | 9,9 | **Chọn** | **Chọn** |
-| H02 | 1,06 [0,67; 1,44] | 1,47 / 0,66 / 0,92 | −8,3% | 0,62 | 0,98 [0,56; 1,36] | 0,006 (3,1) | 5,8 | C4 (A01) | C4 (A01) |
+| H02 | 1,06 [0,67; 1,44] | 1,47 / 0,66 / 0,92 | −8,3% | 0,62 | 0,98 [0,56; 1,37] | 0,006 (3,1) | 5,8 | C4 (A01) | C4 (A01) |
 | H03 | 0,75 [0,31; 1,23] | 1,30 / 0,54 / 0,43 | −16,6% | 0,84 | 0,66 [0,23; 1,10] | 0,012 (5,9) | 3,5 | C4 (A01) | C4 (H04) |
 | H04 | 0,72 [0,24; 1,22] | 1,54 / 0,27 / 0,15 | −16,0% | 1,33 | 0,71 [0,23; 1,21] | 0,011 (5,9) | 3,0 | **Chọn** | **Chọn** |
 | M06 | 0,71 [0,27; 1,19] | 1,01 / 0,83 / 0,32 | −18,3% | 0,78 | 0,92 [0,48; 1,39] | 0,021 (9,9) | 6,0 | C4 (M04) | C4 (M04) |
 | A02 | 0,66 [0,28; 1,04] | 0,80 / 0,45 / 0,69 | −21,0% | 0,63 | 0,56 [0,19; 0,93] | 0,011 (4,7) | 5,3 | C4 (A01) | C4 (A01) |
-| H07 | 0,49 [0,06; 0,94] | 0,62 / 0,45 / 0,45 | −19,6% | 0,28 | 0,54 [0,11; 0,98] | 0,003 (1,6) | 3,8 | C3 | C3 |
+| H07 | 0,50 [0,06; 0,94] | 0,63 / 0,45 / 0,45 | −19,6% | 0,28 | 0,54 [0,11; 0,98] | 0,003 (1,6) | 3,8 | C3 | C3 |
 | H09 | 0,48 [0,04; 0,90] | 0,86 / 0,43 / 0,09 | −7,8% | 0,45 | 0,47 [0,03; 0,91] | 0,003 (2,9) | 1,9 | C3 | C3 |
 | M03 | 0,29 [−0,13; 0,74] | 0,45 / 0,36 / 0,09 | −25,7% | 0,50 | 0,29 [−0,13; 0,74] | 0,015 (6,2) | 3,0 | C1 | C1 |
 | M05 | 0,27 [−0,17; 0,73] | 0,22 / 0,66 / 0,12 | −34,6% | 0,67 | 0,29 [−0,16; 0,75] | 0,020 (7,3) | 3,1 | C1 | C1 |
@@ -209,7 +209,7 @@ Chạy bằng script 47, transform rank, walk-forward 2005–2023. Bảng số l
 |---|---|---|
 | t-stat của IC có hiệu chỉnh tự tương quan (Newey–West, độ trễ 20) | Tự tương quan bậc 1 của IC theo ngày chỉ từ −0,03 đến 0,05. t-stat thay đổi ít (M04: 11,2 → 11,5; H10: 8,0 → 7,2; H04: 5,9 → 5,1). Riêng **H09 vượt ngưỡng** (2,90 → 3,07): nếu C3 dùng t-stat này, H09 cũng được chọn ở cả raw và rank | C3 không bị t-stat thường làm lệch một cách có hệ thống, nhưng nhạy ở sát ngưỡng. Quy tắc giữ t-stat thường như đã khai báo |
 | Chọn alpha theo walk-forward: mỗi năm Y = 2010…2023, áp quy tắc chỉ trên 2005 → Y−1 (C2 dùng ba phần bằng nhau của cửa sổ) | Sharpe 2010–2023 là **1,02 [0,55; 1,54]**, so với 1,08 [0,58; 1,61] của C01 cố định cùng kỳ. A01, H10, M04 được chọn ở cả 14 năm; H04 ở 12/14 năm; H09 ở 9/14 năm | Chọn alpha trên chính dữ liệu đánh giá chỉ làm Sharpe cao hơn khoảng 0,06 trên 2010–2023 |
-| Trễ thực thi 1 phiên: `w[t] · r[t+2]` | C01: **1,67 → 0,76 [0,35; 1,14]**. A01: 1,21 → 1,06; M04: 1,13 → 0,53; **H10: 1,19 → 0,21** [−0,26; 0,67]; **H04: 0,72 → 0,25** [−0,18; 0,68] | Lợi nhuận của H10 và H04 gần như chỉ nằm trong phiên ngay sau tín hiệu. A01 bền nhất |
+| Trễ thực thi 1 phiên: `w[t] · r[t+2]` | C01: **1,67 → 0,76 [0,35; 1,14]**. A01: 1,20 → 1,06; M04: 1,13 → 0,53; **H10: 1,19 → 0,21** [−0,26; 0,67]; **H04: 0,72 → 0,25** [−0,18; 0,68] | Lợi nhuận của H10 và H04 gần như chỉ nằm trong phiên ngay sau tín hiệu. A01 bền nhất |
 | Beta với lợi suất thị trường (bình quân đều universe) | C01: β = 0,01, tương quan 0,03; Sharpe sau khi trừ beta 1,66. Riêng M04 có β = −0,13 (tương quan −0,43) | C01 trung tính thị trường; các thành phần bù trừ nhau |
 | Deflated Sharpe Ratio, 32 phép thử (16 alpha × 2 transform) | Ngưỡng SR0 = 0,84; xác suất DSR = 0,9998 (đã tính độ lệch 0,24 và độ nhọn 21,4 của PnL ngày) | C01 vẫn có ý nghĩa sau khi tính đến số phép thử |
 | Bỏ 2008–2009 / chỉ xét 2010–2023 | Sharpe 1,26 / 1,08 | Sharpe toàn kỳ 1,67 được kéo lên bởi 2005–2009 |
@@ -242,7 +242,7 @@ Bản 3 alpha (không có H04) được tái lập bằng cùng script: Sharpe 1
 ---
 
 **Tái lập kết quả** (từ thư mục `quant/`, cần dữ liệu `data_v2_20261209` trong `data/processed/`):
-- `bash scripts/run_v2_dev.sh "data_v2_20261209"` chạy lần lượt script 41 (M03/M04), 42 (M05), 43 (M06), 40 (đánh giá mọi alpha), 44 (quy tắc chọn và danh mục gộp).
-- `python scripts/01_pipeline/47_robustness_dev.py` chạy các kiểm tra độ bền ở mục 6.6 (khoảng 2 phút).
+- `bash scripts/run_v2_dev.sh "data_v2_20261209"` chạy lần lượt script 41 (M03/M04), 42 (M05), 43 (M06), 40 (đánh giá mọi alpha), 44 (quy tắc chọn và danh mục gộp), 47 (kiểm tra độ bền ở mục 6.6) và 46 (hình PnL cộng dồn). Thêm `FEATURES16=1` để chạy cả M07/M08.
+- Số liệu trong tài liệu này lấy từ lần chạy ở commit `fc7cd8f` (ghi trong các `run_stamp.json`).
 - Kết quả nằm ở `outputs/reports/long_short_dev/`. Bản chép để tham chiếu: `docs/reports/v2/d4_tables/`.
 - Unit test: `python -m pytest -q -m "not integration"`.

@@ -1,9 +1,9 @@
 {
   "script": "47_robustness_dev.py",
-  "run_at": "2026-12-13 01:32:20",
-  "commit": "337c63e",
+  "run_at": "2026-12-13 01:49:43",
+  "commit": "fc7cd8f",
   "data_version": "data_v2_20261209",
-  "input_run": "2026-12-11 23:01:24",
+  "input_run": "2026-12-13 01:47:28",
   "nw_lags": 20,
   "wf_years": [
     2010,
@@ -32,5 +32,5 @@
       "H09_open_vol_corr10"
     ]
   },
-  "elapsed_sec": 99.9
+  "elapsed_sec": 100.4
 }

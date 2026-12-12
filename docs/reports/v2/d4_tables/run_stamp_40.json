@@ -1,8 +1,8 @@
 {
   "script": "40_evaluate_long_short_alphas_dev.py",
-  "commit": "b18d76f",
+  "commit": "fc7cd8f",
   "data_version": "data_v2_20261209",
-  "run_at": "2026-12-11 23:01:24",
+  "run_at": "2026-12-13 01:47:28",
   "dev_end": "2023-12-29",
   "universe": "strict_membership_mask & valid_data_mask at t & finite score",
   "returns": "target_next_return (close-to-close, split-adjusted, price return)",
@@ -66,5 +66,5 @@
     "cells_diff_gt_1e-9": 0,
     "cells_target_without_close_ratio": 0
   },
-  "elapsed_sec": 1047.3
+  "elapsed_sec": 238.0
 }

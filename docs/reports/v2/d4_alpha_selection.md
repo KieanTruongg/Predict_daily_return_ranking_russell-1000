@@ -1,14 +1,15 @@
 # D4: chốt danh sách alpha và danh mục gộp (Development)
 
-*Việc D4 của NickCT1612yuri, ngày 11/12/2026. Chỉ dùng Development (≤ 29/12/2023), không có số OOS.*
+*Việc D4 của NickCT1612yuri, ngày 11/12/2026, chạy lại 13/12. Chỉ dùng Development (≤ 29/12/2023), không có số OOS.*
 
 ## 1. Cách chạy
 
 | | |
 |---|---|
 | Data | `data_v2_20261209`, xem `docs/data_versions/data_v2_20261209.md` |
-| Code | Merge `feat/v2-d2-combine` (a801f65) với `feat/v2-long-short-c2c` (71396eb, đã có H01–H05 từ PR #6); `run_stamp` ghi commit merge local `b18d76f` |
-| Lệnh | `bash scripts/run_v2_dev.sh "data_v2_20261209"` (41 → 42 → 43 → 40 → 44) |
+| Code | Nhánh `docs/v2-d4-methodology-report` (gồm `feat/v2-d2-combine` và `feat/v2-long-short-c2c` với H01–H05 từ PR #6); `run_stamp` ghi commit `fc7cd8f`, tree sạch |
+| Lệnh | `bash scripts/run_v2_dev.sh "data_v2_20261209"` (41 → 42 → 43 → 40 → 44 → 47 → 46) |
+| Lần chạy 13/12 | Chạy lại sau khi `CleanBars` lọc `adj_close` theo mask chất lượng (trước đó 52 ô lỗi lọt vào). Danh sách chọn và số của C01 không đổi; vài số làm tròn đổi ở chữ số thứ hai (H07 rank 0,49 → 0,50) |
 | Kỳ đánh giá | Walk-forward theo năm 2005–2023 (4.781 phiên), PnL gross close-to-close |
 | Bảng số liệu | [`d4_tables/`](d4_tables/), chép từ `outputs/reports/long_short_dev/` |
 
@@ -36,7 +37,7 @@ Quy tắc áp riêng cho từng transform. Ngưỡng không đổi so với lúc
 | H04 intraday range reversal | 0,72 [0,24; 1,22] | 1,54 / 0,27 / 0,15 | 5,9 | 3,0 | 1,33 | **Chọn** (corr 0,59 với H10) |
 | M06 LambdaRank | 0,71 [0,27; 1,19] | 1,01 / 0,83 / 0,32 | 9,9 | 6,0 | 0,78 | Loại C4: corr 0,86 với M04 |
 | A02 reversal 5 ngày (lợi suất) | 0,66 [0,28; 1,04] | 0,80 / 0,45 / 0,69 | 4,7 | 5,3 | 0,63 | Loại C4: corr 0,86 với A01 |
-| H07 reversal 21 ngày / vol | 0,49 [0,06; 0,94] | 0,62 / 0,45 / 0,45 | 1,6 | 3,8 | 0,28 | Loại C3 |
+| H07 reversal 21 ngày / vol | 0,50 [0,06; 0,94] | 0,63 / 0,45 / 0,45 | 1,6 | 3,8 | 0,28 | Loại C3 |
 | H09 −corr(Open, Volume) | 0,48 [0,04; 0,90] | 0,86 / 0,43 / 0,09 | 2,9 | 1,9 | 0,45 | Loại C3 |
 | M03 Ridge | 0,29 [−0,13; 0,74] | 0,45 / 0,36 / 0,09 | 6,2 | 3,0 | 0,50 | Loại C1 |
 | M05 Ridge feature rank | 0,27 [−0,17; 0,73] | 0,22 / 0,66 / 0,12 | 7,3 | 3,1 | 0,67 | Loại C1 |
@@ -66,6 +67,6 @@ Công thức: `w_C = Σ_k w_k / Σ|Σ_k w_k|`, với k chạy qua 4 alpha đư�
    - Theo quy ước, nhóm **giữ nguyên quy tắc** và báo cáo bản 4 alpha là kết quả chính.
    - Bản 3 alpha chỉ ghi lại như độ nhạy, không dùng để chọn.
    - Muốn đổi quy tắc (ví dụ: chỉ thêm alpha nếu làm tăng Sharpe gộp) thì phải đề xuất trong nhóm, ghi rõ là quyết định sau khi xem kết quả, và áp lại cho mọi alpha.
-2. **Chưa có ứng viên 16 feature (K3).** Khi KieanTruongg có prediction walk-forward 2005–2023 theo đúng định dạng của script 41, thêm vào `MODEL_PRED_FILES` của script 40 rồi chạy lại 40 → 44. Nếu K3 làm data đổi phiên bản (thêm mục sổ điều chỉnh), chạy lại toàn bộ `run_v2_dev.sh`.
+2. **Chưa có ứng viên 16 feature (K3).** Code đã sẵn: `41_walk_forward_extended_dev.py --feature-set 16` ghi `val_predictions_wf_extended16_2005_2023.parquet`, và script 40 đã khai báo trước M07 (Ridge 16 feature) và M08 (GBDT 7 lá 16 feature), tự bỏ qua khi chưa có file. Khi K3 nghiệm thu feature OHLC trên bản data đang dùng, chạy `FEATURES16=1 bash scripts/run_v2_dev.sh "<phiên bản data>"`; M07/M08 đi qua cùng bốn điều kiện như mọi ứng viên khác.
 3. **Siêu tham số của M04** (7 lá) và Ridge (α = 1) được chọn trên 2019–2023 ở v1 (quy tắc L5). Giai đoạn 2019–2023 của hai model này không hoàn toàn "chưa từng thấy".
 4. **Tín hiệu suy giảm theo thời gian.** Sharpe gộp giảm qua ba giai đoạn: 2,80 → 1,25 → 0,73. Kết quả OOS nên được kỳ vọng ở mức khiêm tốn.

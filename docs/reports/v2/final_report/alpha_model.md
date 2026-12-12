@@ -117,7 +117,7 @@ Bảng dưới xếp theo Sharpe của biến thể rank. Kết quả chọn the
 | H04 | 0,72 [0,24; 1,22] | 1,54 / 0,27 / 0,15 | −16,0% | 0,71 | 0,011 (5,9) | 3,0 | **Chọn** |
 | M06 | 0,71 [0,27; 1,19] | 1,01 / 0,83 / 0,32 | −18,3% | 0,92 | 0,021 (9,9) | 6,0 | Loại C4 (M04) |
 | A02 | 0,66 [0,28; 1,04] | 0,80 / 0,45 / 0,69 | −21,0% | 0,56 | 0,011 (4,7) | 5,3 | Loại C4 (A01) |
-| H07 | 0,49 [0,06; 0,94] | 0,62 / 0,45 / 0,45 | −19,6% | 0,54 | 0,003 (1,6) | 3,8 | Loại C3 |
+| H07 | 0,50 [0,06; 0,94] | 0,63 / 0,45 / 0,45 | −19,6% | 0,54 | 0,003 (1,6) | 3,8 | Loại C3 |
 | H09 | 0,48 [0,04; 0,90] | 0,86 / 0,43 / 0,09 | −7,8% | 0,47 | 0,003 (2,9) | 1,9 | Loại C3 |
 | M03 | 0,29 [−0,13; 0,74] | 0,45 / 0,36 / 0,09 | −25,7% | 0,29 | 0,015 (6,2) | 3,0 | Loại C1 |
 | M05 | 0,27 [−0,17; 0,73] | 0,22 / 0,66 / 0,12 | −34,6% | 0,29 | 0,020 (7,3) | 3,1 | Loại C1 |
@@ -196,7 +196,7 @@ Các kiểm tra dưới đây không đổi quy tắc chọn hay danh sách C01;
 
 | | Sharpe gốc | Trễ 1 phiên [CI 95%] |
 |---|---|---|
-| A01 | 1,21 | 1,06 [0,67; 1,44] |
+| A01 | 1,20 | 1,06 [0,67; 1,44] |
 | M04 | 1,13 | 0,53 [0,06; 0,96] |
 | H10 | 1,19 | 0,21 [−0,26; 0,67] |
 | H04 | 0,72 | 0,25 [−0,18; 0,68] |
@@ -239,8 +239,7 @@ Các kiểm tra dưới đây không đổi quy tắc chọn hay danh sách C01;
 ---
 
 **Tái lập** (từ thư mục `quant/`, dữ liệu `data_v2_20261209`):
-- `bash scripts/run_v2_dev.sh "data_v2_20261209"` chạy script 41 → 42 → 43 → 40 → 44.
-- `python scripts/01_pipeline/46_plot_alpha_model_figures_dev.py` vẽ Hình 1.
-- `python scripts/01_pipeline/47_robustness_dev.py` chạy các kiểm tra ở mục 6.4.
+- `bash scripts/run_v2_dev.sh "data_v2_20261209"` chạy script 41 → 42 → 43 → 40 → 44 → 47 → 46: model, đánh giá, quy tắc chọn, các kiểm tra ở mục 6.4 và Hình 1.
+- Số liệu ở trên lấy từ lần chạy ở commit `fc7cd8f` (ghi trong các `run_stamp.json`).
 
 Số liệu chép tại `docs/reports/v2/d4_tables/`. Phương pháp đầy đủ: `docs/methodology/v2_methodology_lock_proposal.md`.

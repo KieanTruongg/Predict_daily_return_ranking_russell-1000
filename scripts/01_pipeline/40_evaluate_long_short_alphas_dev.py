@@ -230,7 +230,7 @@ def main() -> None:
     ap.add_argument("--out-dir", default=str(OUT_DIR))
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--only", default="", help="Danh sách alpha cách nhau bởi dấu phẩy (mặc định: tất cả).")
-    ap.add_argument("--data-version", default="", help="Phiên bản data Kiên thông báo (mặc định: mtime ma trận nhãn).")
+    ap.add_argument("--data-version", default="", help="Phiên bản data KieanTruongg thông báo (mặc định: mtime ma trận nhãn).")
     args = ap.parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

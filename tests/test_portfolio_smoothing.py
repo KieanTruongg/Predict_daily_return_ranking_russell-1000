@@ -206,3 +206,49 @@ def test_script45_grid_runs_on_synthetic_data():
     assert ema < 0.6 * base
     assert set(pnl.columns) == set(to.columns)
     assert summary.loc[summary.variant == "base", "turnover_vs_base_pct"].abs().max() < 1e-9
+
+
+def _load_s45():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "01_pipeline" / "45_turnover_reduction_dev.py"
+    spec = importlib.util.spec_from_file_location("s45b", path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_selected_alphas_parses_selection_csv(tmp_path):
+    s45 = _load_s45()
+    f = tmp_path / "selection_rank.csv"
+    f.write_bytes(b"alpha,transform,sharpe,selected\r\nA,rank,1.0,True\r\nB,rank,0.9,False\r\nC,rank,0.8,True\r\n")
+    assert s45.selected_alphas(f) == ["A", "C"]
+    g = tmp_path / "selection_raw.csv"
+    g.write_text("alpha,transform,sharpe,selected\nA,raw,1.0,False\n", encoding="utf-8")
+    assert s45.selected_alphas(g) == []
+
+
+def test_script45_combined_spec_base_equals_combined_weights_and_variants_reduce_turnover():
+    s45 = _load_s45()
+    score, elig, fwd = s45.synthetic_inputs(n_days=300, n_names=40)
+    score2 = 0.5 * score + 0.5 * score.shift(1).fillna(0.0)
+
+    def build(tf):
+        return s45.combine_syn([long_short_weights(score, eligible=elig, transform=tf),
+                                long_short_weights(score2, eligible=elig, transform=tf)])
+
+    windows = {"all": (str(score.index[0].date()), str(score.index[-1].date()))}
+    summary, by_year, pnl, to = s45.run_grid({"C01": s45.CombinedSpec(build)}, elig, fwd, score.index[-1], windows, "all", 30)
+    assert len(summary) == len(s45.VARIANTS) * len(s45.TRANSFORMS)
+    # nhãn danh mục gộp có 3 thành phần: alpha|transform|variant
+    assert "C01|rank|base" in pnl.columns and "C01|raw|ema_a0.3" in pnl.columns
+    base = summary[(summary["variant"] == "base") & (summary["transform"] == "rank")]["mean_turnover"].iloc[0]
+    ema = summary[(summary["variant"] == "ema_a0.3") & (summary["transform"] == "rank")]["mean_turnover"].iloc[0]
+    assert ema < 0.6 * base
+    # đường cơ sở của danh mục gộp là đúng trọng số gộp
+    w = build("rank")
+    ref_to = turnover(w)
+    active = w.abs().sum(axis=1) > 0
+    ref_to = ref_to.where(active & active.shift(1, fill_value=False))
+    assert base == pytest.approx(ref_to.mean(), rel=0.03)

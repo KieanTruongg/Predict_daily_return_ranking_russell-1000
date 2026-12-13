@@ -187,9 +187,23 @@ Danh mục C01 rank có Sharpe dương ở 18/19 năm; năm âm duy nhất là 2
 
 ### 6.4 Giảm turnover và chi phí
 
-Turnover của C01 khoảng 1,15/ngày, nên phí hòa vốn chỉ khoảng 3 bps. Phần độ nhạy phí (0/2/5/10 bps) và các cách giảm turnover trên trọng số w (làm mượt score, dải đệm, giữ vị thế k ngày) do LevinDaWiz phụ trách (việc T3/T4). Nếu nhóm đề xuất dùng một cách giảm turnover cho OOS, tham số của nó phải được chọn trên Development, ghi vào mục này và khóa cùng tài liệu.
+Số liệu lấy từ việc T3/T4 của LevinDaWiz (PR #9 và #11, script 45 và 48, chưa merge). NickCT1612yuri đã chạy lại độc lập phần C01 bằng code của PR #11 và ra đúng các số dưới đây.
+- Phí: `net[t+1] = gross[t+1] − c · 10⁻⁴ · turnover[t]`, với turnover = Σ|Δw| (2,0 là thay toàn bộ sổ). Chỉ có phí tỷ lệ với turnover, chưa có tác động thị trường hay phí vay bên short.
+- Cách giảm turnover được chọn trong lưới 15 biến thể khai báo trước (EMA score, dải đệm, giữ k ngày, tranche gối nhau), theo Sharpe ròng cao nhất ở 5 bps trên 2005–2023. Với C01, cả rank và raw đều chọn EMA 0,3 + dải đệm 0,5, áp lên trọng số gộp `w_C`.
 
-*(Chờ kết quả T3/T4.)*
+| C01, 2005–2023 | Turnover/ngày | Sharpe gross | Phí hòa vốn (bps) | Sharpe ròng 2 / 5 / 10 bps | Ròng 5 bps [CI 95%] | Ròng 5 bps, trễ 1 phiên |
+|---|---|---|---|---|---|---|
+| rank, cơ sở | 1,15 | 1,67 | 3,2 | 0,62 / −0,96 / −3,58 | −0,96 [−1,53; −0,47] | −2,01 |
+| rank, EMA 0,3 + đệm 0,5 | 0,42 | 1,30 | 7,5 | 0,95 / 0,44 / −0,43 | 0,44 [0,02; 0,87] | −0,11 |
+| raw, cơ sở | 1,14 | 1,59 | 3,5 | 0,68 / −0,69 / −2,98 | −0,69 [−1,19; −0,23] | −1,67 |
+| raw, EMA 0,3 + đệm 0,5 | 0,40 | 1,24 | 8,1 | 0,94 / 0,48 / −0,29 | 0,48 [0,08; 0,90] | −0,03 |
+
+- **Không làm mượt thì C01 không sống qua phí 5 bps**: Sharpe ròng âm, CI nằm hoàn toàn dưới 0.
+- **EMA 0,3 + đệm 0,5** cắt khoảng 64% turnover, giữ Sharpe gross 1,24–1,30 và nâng phí hòa vốn lên 7,5–8,1 bps. Sharpe ròng ở 5 bps là 0,44 / 0,48, cận dưới CI dương nhưng sát 0. Giai đoạn 2013–2018 vẫn âm ở 5 bps (−0,36 / −0,15).
+- **Trễ 1 phiên** (`w[t] · r[t+2]`, cùng turnover, tính bằng code PR #11): Sharpe gross của bản làm mượt gần như giữ nguyên so với cơ sở trễ (0,78 / 0,76, so với 0,76 / 0,70), nhưng Sharpe ròng ở 5 bps về khoảng 0. Nói cách khác, khi vừa trễ một phiên vừa chịu phí 5 bps, chưa có cấu hình nào cho lợi nhuận ròng dương trên Development.
+- Biến thể được chọn trên chính dữ liệu dùng để báo cáo, trong 15 biến thể (quy tắc L5), nên số ròng ở trên lạc quan.
+
+**Đề xuất khóa (chờ nhóm thống nhất):** kết quả chính trên OOS vẫn là C01 gross theo mục 6.2. Nhóm báo kèm C01 EMA 0,3 + đệm 0,5 với đúng tham số trên, ở 0/2/5/10 bps và với trễ 1 phiên. Không chọn lại biến thể sau khi xem OOS.
 
 ### 6.5 Quy trình mở OOS (một lần duy nhất)
 
@@ -198,6 +212,7 @@ Turnover của C01 khoảng 1,15/ngày, nên phí hòa vốn chỉ khoảng 3 bp
 3. Chạy một lần trên 02/01/2024 → 30/10/2026. Báo cáo **mọi** alpha ở mục 5.3 (cả raw và rank) và danh mục gộp C01, với đúng các chỉ số ở mục 4. Danh sách alpha của C01 giữ nguyên như mục 6.2, không chọn lại trên OOS.
    - Mỗi alpha ghi kèm nhãn "đã từng xem trên OOS" hoặc "chưa" theo mục 1.1.
    - Báo kèm PnL trễ 1 phiên (`w[t] · r[t+2]`) như mục 6.6.
+   - Báo kèm C01 EMA 0,3 + đệm 0,5 ở 0/2/5/10 bps, tham số khóa như mục 6.4.
    - Báo riêng đoạn 01/07/2026 → 30/10/2026.
 4. Không sửa phương pháp sau khi xem OOS. Kết quả xấu vẫn được báo cáo nguyên trạng.
 
@@ -226,7 +241,7 @@ Bản 3 alpha (không có H04) được tái lập bằng cùng script: Sharpe 1
 - **C3 nhạy ở sát ngưỡng.** H09 có t-stat IC 2,90 (thường) và 3,07 (Newey–West), nên kết quả chọn phụ thuộc vào cách tính t.
 - **Siêu tham số của mô hình đã được chọn trên 2019–2023.** Số lá GBDT (7) và α của Ridge được chọn bằng validation 2019–2023 ở v1 (quy tắc L5). Tham số LambdaRank lấy từ code tham khảo, không tinh chỉnh.
 - **Tín hiệu suy giảm rõ theo thời gian.** Sharpe của C01 rank giảm từ 2,80 (2005–2012) xuống 1,25 (2013–2018) và 0,73 (2019–2023). Nhóm kỳ vọng kết quả OOS khiêm tốn.
-- **Chi phí giao dịch có thể xóa sạch lợi nhuận.** Phí hòa vốn của C01 chỉ khoảng 3 bps (mục 6.4).
+- **Chi phí giao dịch có thể xóa sạch lợi nhuận.** Phí hòa vốn của C01 chỉ khoảng 3 bps. Làm mượt nâng mức này lên khoảng 8 bps, nhưng khi trễ một phiên thì Sharpe ròng ở 5 bps về khoảng 0 (mục 6.4).
 - **Lợi suất chưa gồm cổ tức.** Đây là lợi suất giá, chỉ điều chỉnh split.
 
 ## 8. Câu hỏi xin ý kiến thầy

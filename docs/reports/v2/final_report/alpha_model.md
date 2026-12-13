@@ -179,7 +179,7 @@ Danh mục gộp có Sharpe cao hơn mọi thành phần (cao nhất là A01 v�
 
 ### 6.3 Chi phí
 
-Turnover của C01 khoảng 1,15/ngày, ổn định qua các năm (1,12–1,18). Phí hòa vốn, tức mức phí trên mỗi đơn vị giao dịch làm lợi suất bằng 0 (lợi suất/năm ÷ (252 × turnover)), chỉ khoảng 3,2 bps (rank) và 3,5 bps (raw). Như vậy tín hiệu có ý nghĩa thống kê nhưng rất nhạy với chi phí. Độ nhạy theo phí và các cách giảm turnover được trình bày ở phần Turnover/Chi phí.
+Turnover của C01 khoảng 1,15/ngày, ổn định qua các năm (1,12–1,18). Phí hòa vốn, tức mức phí trên mỗi đơn vị giao dịch làm lợi suất bằng 0 (lợi suất/năm ÷ (252 × turnover)), chỉ khoảng 3,2 bps (rank) và 3,5 bps (raw). Như vậy tín hiệu có ý nghĩa thống kê nhưng rất nhạy với chi phí: ở 5 bps, Sharpe ròng của C01 là −0,96 (rank). Làm mượt bằng EMA 0,3 + dải đệm 0,5 đưa turnover về khoảng 0,4 và Sharpe ròng ở 5 bps lên 0,44 (rank) / 0,48 (raw). Khi trễ thêm một phiên, Sharpe ròng này về khoảng 0. Chi tiết ở phần Turnover/Chi phí và mục 6.4 của tài liệu phương pháp.
 
 ### 6.4 Kiểm tra độ bền bổ sung
 

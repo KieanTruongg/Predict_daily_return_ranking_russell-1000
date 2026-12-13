@@ -16,6 +16,10 @@ Lưới tham số (khai báo TRƯỚC khi xem kết quả, không đổi sau khi
     ema0.3+buf0.5                kết hợp EMA alpha 0.3 rồi dải đệm 0.5
 
 Alpha mặc định: A01, A02, M03, M04 (theo phân công); đổi bằng --alphas. Transform: raw và rank.
+Danh mục gộp: --combined thêm C01_equal_weight (trung bình đều trọng số của các alpha `selected` trong
+selection_<transform>.csv của script 44, chuẩn hóa gross = 1); --only-combined chỉ chạy C01. Với C01, đường cơ sở là
+đúng trọng số gộp của script 44; EMA áp lên chính trọng số gộp (coi trọng số như score, transform raw); dải đệm,
+giữ k ngày, tranche gối nhau áp lên trọng số gộp. Nhãn cột: "C01_equal_weight|<transform>|<biến thể>".
 Cửa sổ: wf_2005_2023 (chính, có CI95 block bootstrap) và 3 giai đoạn con 2005–2012, 2013–2018, 2019–2023.
 
 Input   : data/processed (ma trận Development + val_predictions_* từ script 41), bằng đúng cách script 40 nạp.
@@ -28,6 +32,7 @@ Output  : outputs/reports/turnover_dev/
 Không đọc dữ liệu >= 2024 (ma trận nạp bằng dev_only=True; daily_pnl báo lỗi nếu quá 2023-12-29).
 
 Chạy    : python scripts/01_pipeline/45_turnover_reduction_dev.py
+          python scripts/01_pipeline/45_turnover_reduction_dev.py --only-combined --out-dir outputs/reports/turnover_dev_combined
           python scripts/01_pipeline/45_turnover_reduction_dev.py --selftest      (dữ liệu giả, không cần data)
 """
 
@@ -82,6 +87,26 @@ VARIANTS = [
 ]
 
 
+class CombinedSpec:
+    """Danh mục gộp: builder(transform) -> trọng số gộp (gross = 1), hoặc None nếu không có alpha nào được chọn."""
+
+    def __init__(self, builder):
+        self.builder = builder
+
+
+def _load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def selected_alphas(selection_csv: Path) -> list:
+    """Tên các alpha có selected = True trong selection_<transform>.csv của script 44."""
+    sel = pd.read_csv(selection_csv)
+    return sel.loc[sel["selected"].astype(str).str.strip().str.lower() == "true", "alpha"].tolist()
+
+
 def log(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
@@ -109,12 +134,22 @@ def run_grid(scores: dict, eligible: pd.DataFrame, fwd: pd.DataFrame, dev_end: p
              windows: dict, primary: str, n_boot: int):
     rows, year_rows, pnl_cols, to_cols = [], [], {}, {}
     for name, make_score in scores.items():
-        score = make_score().reindex(index=eligible.index, columns=eligible.columns)
+        combined = isinstance(make_score, CombinedSpec)
+        score = None if combined else make_score().reindex(index=eligible.index, columns=eligible.columns)
         for transform in TRANSFORMS:
-            base = long_short_weights(score, eligible=eligible, transform=transform)
+            if combined:
+                base = make_score.builder(transform)
+                if base is None:
+                    log(f"  {name}|{transform}: không có alpha nào được chọn, bỏ qua.")
+                    continue
+                base = base.reindex(index=eligible.index, columns=eligible.columns).fillna(0.0)
+                var_score, var_transform = base, "raw"  # trọng số gộp đóng vai score cho EMA
+            else:
+                base = long_short_weights(score, eligible=eligible, transform=transform)
+                var_score, var_transform = score, transform
             base_stats = {}
             for vname, kind, params in VARIANTS:
-                w = build_weights(kind, params, score, eligible, transform, base)
+                w = build_weights(kind, params, var_score, eligible, var_transform, base)
                 pnl_df = daily_pnl(w, fwd, dev_end=dev_end)
                 active = w.abs().sum(axis=1) > 0
                 if not active.any():
@@ -155,6 +190,15 @@ def run_grid(scores: dict, eligible: pd.DataFrame, fwd: pd.DataFrame, dev_end: p
     return summary, pd.DataFrame(year_rows), pd.DataFrame(pnl_cols), pd.DataFrame(to_cols)
 
 
+def combine_syn(weights: list) -> pd.DataFrame:
+    """Trung bình đều rồi chuẩn hóa gross = 1 theo ngày (cùng công thức `combine_weights` của script 44)."""
+    total = weights[0].copy()
+    for w in weights[1:]:
+        total = total.add(w.reindex_like(total), fill_value=0.0)
+    gross = total.abs().sum(axis=1)
+    return total.div(gross.where(gross > 0), axis=0).fillna(0.0)
+
+
 def synthetic_inputs(seed: int = 0, n_days: int = 700, n_names: int = 60):
     """Dữ liệu giả: score AR(1) bền theo từng mã, lợi suất t+1 tương quan yếu với score, vài mã ra/vào universe."""
     rng = np.random.default_rng(seed)
@@ -176,6 +220,10 @@ def main() -> None:
     ap.add_argument("--alphas", default=DEFAULT_ALPHAS, help="Danh sách alpha cách nhau bởi dấu phẩy.")
     ap.add_argument("--out-dir", default=str(OUT_DIR))
     ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--combined", action="store_true", help="Thêm danh mục gộp C01 của script 44.")
+    ap.add_argument("--only-combined", action="store_true", help="Chỉ chạy danh mục gộp C01 (bỏ các alpha đơn).")
+    ap.add_argument("--selection-dir", default="outputs/reports/long_short_dev/combined",
+                    help="Thư mục chứa selection_<transform>.csv do script 44 ghi.")
     ap.add_argument("--selftest", action="store_true", help="Chạy trên dữ liệu giả, không cần data thật.")
     args = ap.parse_args()
     t0 = time.time()
@@ -184,20 +232,24 @@ def main() -> None:
     if args.selftest:
         score, elig, fwd = synthetic_inputs()
         windows = {"all": (str(score.index[0].date()), str(score.index[-1].date()))}
-        summary, by_year, pnl, to = run_grid({"SYN": lambda: score}, elig, fwd, score.index[-1], windows, "all", 200)
+        score2 = 0.5 * score + 0.5 * score.shift(1).fillna(0.0)
+
+        def build_syn(tf):
+            return combine_syn([long_short_weights(score, eligible=elig, transform=tf),
+                                long_short_weights(score2, eligible=elig, transform=tf)])
+
+        summary, by_year, pnl, to = run_grid({"SYN": lambda: score, "C01_equal_weight": CombinedSpec(build_syn)},
+                                             elig, fwd, score.index[-1], windows, "all", 200)
         # Kiểm tra bất biến: trọng số cân bằng, gross = 1 (đã kiểm trong test), turnover cơ sở > mọi biến thể làm mượt chính.
         base_to = summary[(summary.variant == "base")].groupby("transform")["mean_turnover"].mean()
         print(summary[["alpha", "transform", "variant", "sharpe", "ann_return", "mean_turnover", "turnover_vs_base_pct"]]
               .round(3).to_string(index=False))
-        assert len(summary) == len(VARIANTS) * len(TRANSFORMS), "thiếu biến thể trong kết quả"
+        assert len(summary) == 2 * len(VARIANTS) * len(TRANSFORMS), "thiếu biến thể trong kết quả"
         assert (summary[summary.variant != "base"]["mean_turnover"] < summary[summary.variant == "base"]["mean_turnover"].max()).all()
         log(f"Selftest xong ({time.time() - t0:.1f}s). Turnover cơ sở: {base_to.round(3).to_dict()}")
         return
 
-    mod_path = PROJECT_ROOT / "scripts" / "01_pipeline" / "40_evaluate_long_short_alphas_dev.py"
-    spec = importlib.util.spec_from_file_location("s40", mod_path)
-    s40 = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(s40)
+    s40 = _load_module("s40", PROJECT_ROOT / "scripts" / "01_pipeline" / "40_evaluate_long_short_alphas_dev.py")
     from src.data.matrix_loader import load_matrix
     from src.utils.config import load_config
 
@@ -219,10 +271,31 @@ def main() -> None:
     pool = s40.handcrafted_alphas(s40.CleanBars(adj_close))
     for nm, panel in s40.load_model_scores(adj_close.index, adj_close.columns, dev_end).items():
         pool[nm] = (lambda p=panel: p)
-    missing = [a for a in wanted if a not in pool]
+    missing = [] if args.only_combined else [a for a in wanted if a not in pool]
     if missing:
         raise SystemExit(f"Không có alpha: {missing}. Có: {sorted(pool)}")
-    scores = {a: pool[a] for a in wanted}
+    scores = {} if args.only_combined else {a: pool[a] for a in wanted}
+    if args.combined or args.only_combined:
+        s44 = _load_module("s44", PROJECT_ROOT / "scripts" / "01_pipeline" / "44_select_alphas_and_combine_dev.py")
+        sel_dir = Path(args.selection_dir) if Path(args.selection_dir).is_absolute() else PROJECT_ROOT / args.selection_dir
+
+        def build_c01(tf: str):
+            f = sel_dir / f"selection_{tf}.csv"
+            if not f.exists():
+                raise SystemExit(f"Thiếu {f}: chạy script 44 trước, hoặc chỉ định --selection-dir.")
+            names = selected_alphas(f)
+            if not names:
+                return None
+            log(f"  C01|{tf}: {len(names)} alpha được chọn: {', '.join(names)}")
+            comps = []
+            for nm in names:
+                if nm not in pool:
+                    raise SystemExit(f"Alpha {nm} (selection_{tf}.csv) không có trong danh sách của script 40.")
+                sc = pool[nm]().reindex(index=eligible.index, columns=eligible.columns)
+                comps.append(long_short_weights(sc, eligible=eligible, transform=tf))
+            return s44.combine_weights(comps)
+
+        scores["C01_equal_weight"] = CombinedSpec(build_c01)
 
     summary, by_year, pnl, to = run_grid(scores, eligible, target, dev_end, WINDOWS, PRIMARY_WINDOW, args.n_boot)
     summary.to_csv(out_dir / "summary.csv", index=False)

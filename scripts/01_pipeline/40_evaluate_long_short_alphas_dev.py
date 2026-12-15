@@ -110,6 +110,10 @@ MODEL_PRED_FILES = {
     "M05_ridge_rankfeat_wf_ext": (DATA_DIR / "val_predictions_wf_rankfeat_2005_2023.parquet", "ridge_rank_score"),
     # LightGBM LambdaRank (script 43, việc D3), cùng lịch walk-forward 2005–2023.
     "M06_lambdarank_wf_ext": (DATA_DIR / "val_predictions_wf_lambdarank_2005_2023.parquet", "lambdarank_score"),
+    # 16 feature (việc K3): script 41 --feature-set 16, cùng mô hình/lịch với M03/M04. Khai báo trước khi có kết
+    # quả (13/12/2026); file chưa có thì script bỏ qua.
+    "M07_ridge_16feat_wf_ext": (DATA_DIR / "val_predictions_wf_extended16_2005_2023.parquet", "ridge_score"),
+    "M08_gbdt7_16feat_wf_ext": (DATA_DIR / "val_predictions_wf_extended16_2005_2023.parquet", "gbdt7_score"),
 }
 SUBPERIODS = {
     "sharpe_2005_2012": ("2005-01-01", "2012-12-31"),
@@ -159,14 +163,21 @@ def load_model_scores(index: pd.DatetimeIndex, columns: pd.Index, dev_end: pd.Ti
 
 
 class CleanBars:
-    """Nạp ma trận OHLCV theo nhu cầu, bỏ ô không qua bar quality của đúng field đó (nạp một lần)."""
+    """Nạp ma trận OHLCV theo nhu cầu, bỏ ô không qua bar quality của đúng field đó (nạp một lần).
+
+    `adj_close` truyền vào cũng được lọc theo quality mask của chính nó (trước 13/12/2026 bị bỏ sót: 52 ô).
+    """
 
     def __init__(self, adj_close: pd.DataFrame):
-        self._cache = {"adj_close": adj_close}
+        self._adj_close = adj_close
+        self._cache = {}
 
     def __getitem__(self, field: str) -> pd.DataFrame:
         if field not in self._cache:
-            raw = load_matrix(field, dev_only=True, include_warmup=True)
+            if field == "adj_close" and self._adj_close is not None:
+                raw = self._adj_close
+            else:
+                raw = load_matrix(field, dev_only=True, include_warmup=True)
             ok = load_field_quality_mask(field, dev_only=True, include_warmup=True)
             self._cache[field] = raw.where(ok.reindex_like(raw).fillna(False).astype(bool))
         return self._cache[field]
@@ -230,7 +241,7 @@ def main() -> None:
     ap.add_argument("--out-dir", default=str(OUT_DIR))
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--only", default="", help="Danh sách alpha cách nhau bởi dấu phẩy (mặc định: tất cả).")
-    ap.add_argument("--data-version", default="", help="Phiên bản data Kiên thông báo (mặc định: mtime ma trận nhãn).")
+    ap.add_argument("--data-version", default="", help="Phiên bản data KieanTruongg thông báo (mặc định: mtime ma trận nhãn).")
     args = ap.parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

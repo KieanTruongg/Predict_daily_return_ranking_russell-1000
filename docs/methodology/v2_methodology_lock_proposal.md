@@ -208,7 +208,7 @@ Số liệu lấy từ việc T3/T4 của LevinDaWiz (PR #9 và #11, script 45 v
 ### 6.5 Quy trình mở OOS (một lần duy nhất)
 
 1. Khóa commit code, file cấu hình, phiên bản dữ liệu `data_v2_20261209` và tài liệu này. Các điều chỉnh dữ liệu phát hiện sau phiên bản này (CORR_357–360, PR #12) không được đưa vào, để Development và OOS dùng cùng một bộ dữ liệu.
-2. Huấn luyện lại M03–M06 một lần trên toàn bộ Development (01/07/2000 → 29/12/2023, có purge), với đúng tham số ở mục 5.1. Không refit trong OOS.
+2. Huấn luyện lại M03–M06 một lần trên toàn bộ Development (01/07/2000 → 29/12/2023, có purge), với đúng tham số ở mục 5.1. Nếu thầy không có ý kiến khác, không refit trong OOS.
 3. Chạy một lần trên 02/01/2024 → 30/10/2026. Báo cáo **mọi** alpha ở mục 5.3 (cả raw và rank) và danh mục gộp C01, với đúng các chỉ số ở mục 4. Danh sách alpha của C01 giữ nguyên như mục 6.2, không chọn lại trên OOS.
    - Mỗi alpha ghi kèm nhãn "đã từng xem trên OOS" hoặc "chưa" theo mục 1.1.
    - Báo kèm PnL trễ 1 phiên (`w[t] · r[t+2]`) như mục 6.6.
@@ -246,12 +246,12 @@ Bản 3 alpha (không có H04) được tái lập bằng cùng script: Sharpe 1
 
 ## 8. Các lựa chọn còn mở và cách nhóm chốt
 
-Do sát hạn nộp, nhóm không chờ ý kiến thầy cho từng câu mà tự chốt các điểm dưới đây (16/12). Các lựa chọn này đã được đưa vào quy trình ở mục 6.5 và bản tóm tắt gửi thầy. Câu hỏi gốc được giữ lại để thấy đây là lựa chọn của nhóm.
+Do sát hạn nộp, nhóm tự chốt các điểm dưới đây (16/12) và đưa vào quy trình ở mục 6.5. Ngày 16/12 nhóm đã gửi thầy bản tóm tắt kèm ba câu hỏi: chạy OOS một lần theo quy trình, cách xử lý phần OOS đã xem (câu 7) và huấn luyện một lần hay hằng năm (câu 4). Nếu đến hết thứ Năm 17/12 chưa có góp ý khác, nhóm chạy theo các lựa chọn này.
 
 1. Thầy có đồng ý dùng rank làm biến thể chính (raw báo cáo kèm) không? **Chốt:** rank là biến thể chính, raw báo cáo kèm.
 2. Bốn điều kiện chọn alpha và ngưỡng tương quan 0,7 có hợp lý không? **Chốt:** giữ nguyên.
 3. Thầy có đồng ý gộp bằng trung bình đều không? **Chốt:** gộp trung bình đều.
-4. Trong OOS, nhóm nên fit mô hình một lần trên Development, hay refit đầu mỗi năm 2025/2026 bằng dữ liệu OOS đã trở thành quá khứ? **Chốt:** fit một lần trên Development, không refit trong OOS.
+4. Trong OOS, nhóm nên fit mô hình một lần trên Development, hay refit đầu mỗi năm 2025/2026 bằng dữ liệu OOS đã trở thành quá khứ? **Chốt (mặc định, đã hỏi thầy):** fit một lần trên Development, không refit trong OOS.
 5. Nhóm sẽ báo gross kèm độ nhạy phí 0/2/5/10 bps. Thầy có muốn chỉ số sau phí ở một mức cụ thể làm kết quả chính không? **Chốt:** kết quả chính là Sharpe gross của C01; Sharpe sau phí 5 bps của C01 làm mượt là mốc tham chiếu.
 6. Nhóm giữ nguyên quy tắc dù H04 làm Sharpe gộp trên Development giảm (1,81 → 1,67). Thầy có đồng ý cách xử lý này không? **Chốt:** giữ H04, không sửa quy tắc sau khi thấy kết quả.
 7. Phần lớn ứng viên đã từng được chạy trên OOS (mục 1.1). Thầy muốn nhóm vẫn chạy OOS một lần và báo kèm nhãn như mục 6.5, hay dùng một cách đánh giá cuối khác? **Chốt:** chạy OOS đúng một lần, mỗi alpha ghi nhãn đã xem/chưa xem.

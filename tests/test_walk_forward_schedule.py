@@ -32,7 +32,7 @@ DATASET_FILE = PROJECT_ROOT / "data" / "processed" / "baseline_dataset_v1.parque
 
 EXPECTED_FOLDS_METRICS = {
     1: {
-        "train_clean_rows": 4307308,
+        "train_clean_rows": 4303764,
         "train_clean_sessions": 4652,
         "train_purged_rows": 920,
         "train_purged_sessions": ["2018-12-31"],
@@ -42,27 +42,27 @@ EXPECTED_FOLDS_METRICS = {
         "val_purged_sessions": ["2019-12-31"],
     },
     2: {
-        "train_clean_rows": 4543280,
+        "train_clean_rows": 4539736,
         "train_clean_sessions": 4904,
         "train_purged_rows": 945,
         "train_purged_sessions": ["2019-12-31"],
-        "val_clean_rows": 240034,
+        "val_clean_rows": 239866,
         "val_clean_sessions": 252,
-        "val_purged_rows": 958,
+        "val_purged_rows": 957,
         "val_purged_sessions": ["2020-12-31"],
     },
     3: {
-        "train_clean_rows": 4784259,
+        "train_clean_rows": 4780547,
         "train_clean_sessions": 5157,
-        "train_purged_rows": 958,
+        "train_purged_rows": 957,
         "train_purged_sessions": ["2020-12-31"],
-        "val_clean_rows": 239721,
+        "val_clean_rows": 239656,
         "val_clean_sessions": 251,
         "val_purged_rows": 955,
         "val_purged_sessions": ["2021-12-31"],
     },
     4: {
-        "train_clean_rows": 5024938,
+        "train_clean_rows": 5021160,
         "train_clean_sessions": 5409,
         "train_purged_rows": 955,
         "train_purged_sessions": ["2021-12-31"],
@@ -72,7 +72,7 @@ EXPECTED_FOLDS_METRICS = {
         "val_purged_sessions": ["2022-12-30"],
     },
     5: {
-        "train_clean_rows": 5269864,
+        "train_clean_rows": 5266086,
         "train_clean_sessions": 5660,
         "train_purged_rows": 979,
         "train_purged_sessions": ["2022-12-30"],

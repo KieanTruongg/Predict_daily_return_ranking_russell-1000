@@ -149,9 +149,9 @@ def build_walk_forward_schedule(
         # Kiểm tra tính liên tục ranh giới: phiên kết thúc train < phiên bắt đầu val
         assert pd.Timestamp(train_actual_end) < pd.Timestamp(val_actual_start), f"Fold {f_id} ranh giới bị đảo!"
 
-        # Đối chiếu mốc Fold 1 Train: khớp đúng 4.307.308 dòng
+        # Đối chiếu mốc Fold 1 Train: khớp đúng 4.303.764 dòng (data v2)
         if f_id == 1:
-            assert train_clean_rows == 4307308, f"Fold 1 train clean rows {train_clean_rows} != 4,307,308!"
+            assert train_clean_rows == 4303764, f"Fold 1 train clean rows {train_clean_rows} != 4,303,764!"
             assert train_actual_end == "2018-12-28", f"Fold 1 train actual end {train_actual_end} != 2018-12-28!"
 
         fold_info = {

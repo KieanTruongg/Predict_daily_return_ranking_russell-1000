@@ -27,6 +27,19 @@ Dự án nghiên cứu ứng dụng học máy để dự đoán thứ hạng l�
 
 ## 2. Trạng thái hiện tại
 
+> [!IMPORTANT]
+> **Checkpoint v2 (sau feedback v1 của giảng viên, 12/2026)**
+> - **OOS không còn là blind test.** Report v1 đã xem kết quả OOS 2024–2026 khi phương pháp chưa chốt. Các số OOS bên dưới chỉ còn giá trị lịch sử. Các script OOS (28, 30–33) đã chuyển vào [`scripts/archive/oos_v1_deprecated/`](scripts/archive/oos_v1_deprecated/README.md) và không chạy lại. Mọi thử nghiệm, lựa chọn và tinh chỉnh alpha từ nay chỉ dùng development data (≤ 2023-12-29). OOS chỉ mở ở bước cuối, sau khi nhóm và giảng viên đã chốt phương pháp.
+> - **Alpha long–short cân bằng** ([`src/alpha/`](src/alpha/)): `a = s − mean(s)` trên các mã hợp lệ tại t, `w = a / Σ|a|`. Thay cho danh mục long-only Top 20.
+> - **PnL close-to-close theo đúng horizon dự báo** ([`src/evaluation/pnl.py`](src/evaluation/pnl.py)): `PnL[t+1] = Σ w[i,t]·r[i,t+1]`, lợi suất năm = 252·mean, Sharpe = √252·mean/std. Gross, chưa tính phí. Có chốt chặn từ chối mọi lợi suất sau 2023-12-29.
+> - Script đánh giá: [`scripts/01_pipeline/40_evaluate_long_short_alphas_dev.py`](scripts/01_pipeline/40_evaluate_long_short_alphas_dev.py). Ý tưởng kế thừa: [`docs/research/ideas_from_my_work_new_work.md`](docs/research/ideas_from_my_work_new_work.md).
+> - Walk-forward mở rộng theo năm 2005–2023 ([`scripts/01_pipeline/41_walk_forward_extended_dev.py`](scripts/01_pipeline/41_walk_forward_extended_dev.py)). Trên 2019–2023, dự báo trùng tuyệt đối với kết quả v1.
+> - Model v2 dự đoán trên universe tại t (`strict & valid_data & đủ 13 feature`), không lọc theo nhãn t+1 ([`src/models/walk_forward_v2.py`](src/models/walk_forward_v2.py)). Các script model: 41 Ridge/GBDT, 42 Ridge với feature rank theo ngày, 43 LightGBM LambdaRank. Script 44 áp quy tắc chọn alpha và dựng danh mục gộp trung bình đều. Chạy lại toàn bộ bằng `bash scripts/run_v2_dev.sh`.
+> - **Đề xuất chốt phương pháp (chờ giảng viên duyệt):** [`docs/methodology/v2_methodology_lock_proposal.md`](docs/methodology/v2_methodology_lock_proposal.md).
+> - Simulator Top-20 Open→Close ([`src/backtest/simulator.py`](src/backtest/simulator.py)) không còn là thước đo chính.
+
+*Nội dung từ đây tới hết mục 2 là trạng thái của Report v1.*
+
 Mốc hoàn thành đánh giá ngoài mẫu và backtest danh mục (2026-11-08): **[Báo cáo Kết quả Thực nghiệm Toàn diện](docs/reports/baseline/comprehensive_experimental_results_report.md)** (tổng hợp đầy đủ Rank IC, 4 biểu đồ PNG trực quan và minh họa backtest), [Báo cáo Kiểm thử OOS Backtest](docs/reports/baseline/oos_backtest_primary_report.md) & [Báo cáo Đánh giá OOS Rank IC](docs/reports/baseline/oos_evaluation_report.md).
 
 > [!NOTE]

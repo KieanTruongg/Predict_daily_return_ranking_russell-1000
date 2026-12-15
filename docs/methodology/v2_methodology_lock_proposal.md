@@ -22,14 +22,14 @@ Feedback v1 (mục 2.1) đã nêu: phần OOS đã bị xem nên không còn là
 
 | Ứng viên | Đã có kết quả trên OOS trước v2 | Nguồn |
 |---|---|---|
-| M03, M04 | **Có.** Cùng mô hình (Ridge α = 1, GBDT 7 lá, 13 feature) đã được đánh giá IC theo năm và backtest Top-20 trên 624 phiên OOS (03/01/2024 → 30/06/2026) | Report v1 |
+| M03, M04 | **Có, trên toàn bộ OOS.** Cùng mô hình (Ridge α = 1, GBDT 7 lá, 13 feature) đã được đánh giá IC trên 710 phiên OOS (02/01/2024 → 30/10/2026: 624 phiên chính và 85 phiên mở rộng 07–10/2026) và backtest Top-20 | Report v1, `docs/reports/baseline/oos_evaluation_report.md` |
 | H01–H10 | **Có.** Công việc trước (My_work, Phase 4) đã chạy OOS; số liệu không được chép vào repo | `docs/research/ideas_from_my_work_new_work.md` |
 | M06 | **Một phần.** New_work đã chạy OOS cho bản LambdaMART của họ (khác feature và tham số) | như trên |
 | A01, A02, M05 | Chưa ở dạng v2. Tuy vậy H02 (A01 trễ một phiên) nằm trong My_work | — |
 | C01 | Chưa, nhưng ba trong bốn thành phần (H10, M04, H04) đã từng được xem | — |
 
 - Trong v2, nhóm không dùng số OOS nào để chọn hay loại alpha. Tuy vậy, nhóm không loại trừ được ảnh hưởng gián tiếp, chẳng hạn ý tưởng nào được giữ lại trong My_work. Kết quả OOS sau này vì vậy là bằng chứng yếu hơn một blind test, và được báo cáo kèm nhãn ở bảng trên (mục 6.5).
-- Khoảng 86 phiên cuối (01/07/2026 → 30/10/2026) không được dùng trong Report v1. Đoạn này quá ngắn để kết luận: sai số chuẩn của Sharpe năm hóa khoảng 1,7. Nhóm cũng chưa xác minh được My_work/New_work có dùng đến đoạn này hay không.
+- Không còn đoạn OOS nào chưa bị xem đối với M03/M04: Report v1 đã chấm IC cả đoạn mở rộng 01/07/2026 → 30/10/2026 (85 phiên). Bản 13/12 của tài liệu này ghi nhầm rằng đoạn đó chưa được dùng; đã sửa.
 - Câu hỏi 7 (mục 8) xin thầy cách xử lý.
 
 ## 2. Universe tại ngày t
@@ -213,7 +213,7 @@ Số liệu lấy từ việc T3/T4 của LevinDaWiz (PR #9 và #11, script 45 v
    - Mỗi alpha ghi kèm nhãn "đã từng xem trên OOS" hoặc "chưa" theo mục 1.1.
    - Báo kèm PnL trễ 1 phiên (`w[t] · r[t+2]`) như mục 6.6.
    - Báo kèm C01 EMA 0,3 + đệm 0,5 ở 0/2/5/10 bps, tham số khóa như mục 6.4.
-   - Báo riêng đoạn 01/07/2026 → 30/10/2026.
+   - Báo riêng đoạn 01/07/2026 → 30/10/2026 như Report v1, vì danh sách thành viên của đoạn này dựng từ snapshot tháng 9/2026.
 4. Không sửa phương pháp sau khi xem OOS. Kết quả xấu vẫn được báo cáo nguyên trạng.
 
 ### 6.6 Kiểm tra độ bền (bổ sung sau khi tự rà soát; không đổi quy tắc và danh sách C01)

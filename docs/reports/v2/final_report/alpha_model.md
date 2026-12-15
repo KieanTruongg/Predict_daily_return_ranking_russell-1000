@@ -222,9 +222,9 @@ Các kiểm tra dưới đây không đổi quy tắc chọn hay danh sách C01;
 - Nhóm báo cáo mọi alpha ở mục 4 (cả raw và rank) và danh mục C01 với đúng các chỉ số ở mục 1, kèm PnL trễ 1 phiên, kể cả khi kết quả xấu.
 
 **OOS không còn là phép thử mù.**
-- Report v1 đã đánh giá Ridge và GBDT 7 lá (cùng mô hình với M03, M04) trên 624 phiên OOS (03/01/2024 → 30/06/2026).
+- Report v1 đã đánh giá Ridge và GBDT 7 lá (cùng mô hình với M03, M04) trên toàn bộ OOS: 624 phiên chính (02/01/2024 → 30/06/2026) và 85 phiên mở rộng (01/07/2026 → 30/10/2026).
 - Công việc trước của nhóm đã chạy OOS cho H01–H10 (My_work) và cho một bản LambdaMART (New_work).
-- Kết quả OOS của các alpha này vì vậy được ghi kèm nhãn "đã từng xem". Đoạn 01/07/2026 → 30/10/2026 (khoảng 86 phiên), chưa dùng trong Report v1, được báo riêng.
+- Kết quả OOS của các alpha này vì vậy được ghi kèm nhãn "đã từng xem". Đoạn 01/07/2026 → 30/10/2026 được báo riêng như Report v1, vì danh sách thành viên của đoạn này dựng từ snapshot tháng 9/2026.
 
 ## 8. Hạn chế
 

@@ -30,7 +30,7 @@ Feedback v1 (mục 2.1) đã nêu: phần OOS đã bị xem nên không còn là
 
 - Trong v2, nhóm không dùng số OOS nào để chọn hay loại alpha. Tuy vậy, nhóm không loại trừ được ảnh hưởng gián tiếp, chẳng hạn ý tưởng nào được giữ lại trong My_work. Kết quả OOS sau này vì vậy là bằng chứng yếu hơn một blind test, và được báo cáo kèm nhãn ở bảng trên (mục 6.5).
 - Không còn đoạn OOS nào chưa bị xem đối với M03/M04: Report v1 đã chấm IC cả đoạn mở rộng 01/07/2026 → 30/10/2026 (85 phiên). Bản 13/12 của tài liệu này ghi nhầm rằng đoạn đó chưa được dùng; đã sửa.
-- Câu hỏi 7 (mục 8) xin thầy cách xử lý.
+- Nhóm vẫn chạy OOS đúng một lần và báo kèm nhãn ở bảng trên (mục 8, câu 7).
 
 ## 2. Universe tại ngày t
 
@@ -203,12 +203,12 @@ Số liệu lấy từ việc T3/T4 của LevinDaWiz (PR #9 và #11, script 45 v
 - **Trễ 1 phiên** (`w[t] · r[t+2]`, cùng turnover, tính bằng code PR #11): Sharpe gross của bản làm mượt gần như giữ nguyên so với cơ sở trễ (0,78 / 0,76, so với 0,76 / 0,70), nhưng Sharpe ròng ở 5 bps về khoảng 0. Nói cách khác, khi vừa trễ một phiên vừa chịu phí 5 bps, chưa có cấu hình nào cho lợi nhuận ròng dương trên Development.
 - Biến thể được chọn trên chính dữ liệu dùng để báo cáo, trong 15 biến thể (quy tắc L5), nên số ròng ở trên lạc quan.
 
-**Đề xuất khóa (chờ nhóm thống nhất):** kết quả chính trên OOS vẫn là C01 gross theo mục 6.2. Nhóm báo kèm C01 EMA 0,3 + đệm 0,5 với đúng tham số trên, ở 0/2/5/10 bps và với trễ 1 phiên. Không chọn lại biến thể sau khi xem OOS.
+**Nhóm chốt (16/12):** kết quả chính trên OOS vẫn là C01 gross theo mục 6.2. Nhóm báo kèm C01 EMA 0,3 + đệm 0,5 với đúng tham số trên, ở 0/2/5/10 bps và với trễ 1 phiên. Không chọn lại biến thể sau khi xem OOS.
 
 ### 6.5 Quy trình mở OOS (một lần duy nhất)
 
-1. Khóa commit code, file cấu hình, phiên bản dữ liệu và tài liệu này.
-2. Huấn luyện lại M03–M06 một lần trên toàn bộ Development (01/07/2000 → 29/12/2023, có purge), với đúng tham số ở mục 5.1. Không refit trong OOS, trừ khi thầy chọn phương án refit theo năm (câu hỏi 4).
+1. Khóa commit code, file cấu hình, phiên bản dữ liệu `data_v2_20261209` và tài liệu này. Các điều chỉnh dữ liệu phát hiện sau phiên bản này (CORR_357–360, PR #12) không được đưa vào, để Development và OOS dùng cùng một bộ dữ liệu.
+2. Huấn luyện lại M03–M06 một lần trên toàn bộ Development (01/07/2000 → 29/12/2023, có purge), với đúng tham số ở mục 5.1. Không refit trong OOS.
 3. Chạy một lần trên 02/01/2024 → 30/10/2026. Báo cáo **mọi** alpha ở mục 5.3 (cả raw và rank) và danh mục gộp C01, với đúng các chỉ số ở mục 4. Danh sách alpha của C01 giữ nguyên như mục 6.2, không chọn lại trên OOS.
    - Mỗi alpha ghi kèm nhãn "đã từng xem trên OOS" hoặc "chưa" theo mục 1.1.
    - Báo kèm PnL trễ 1 phiên (`w[t] · r[t+2]`) như mục 6.6.
@@ -244,15 +244,17 @@ Bản 3 alpha (không có H04) được tái lập bằng cùng script: Sharpe 1
 - **Chi phí giao dịch có thể xóa sạch lợi nhuận.** Phí hòa vốn của C01 chỉ khoảng 3 bps. Làm mượt nâng mức này lên khoảng 8 bps, nhưng khi trễ một phiên thì Sharpe ròng ở 5 bps về khoảng 0 (mục 6.4).
 - **Lợi suất chưa gồm cổ tức.** Đây là lợi suất giá, chỉ điều chỉnh split.
 
-## 8. Câu hỏi xin ý kiến thầy
+## 8. Các lựa chọn còn mở và cách nhóm chốt
 
-1. Thầy có đồng ý dùng rank làm biến thể chính (raw báo cáo kèm) không?
-2. Bốn điều kiện chọn alpha và ngưỡng tương quan 0,7 có hợp lý không?
-3. Thầy có đồng ý gộp bằng trung bình đều không?
-4. Trong OOS, nhóm nên fit mô hình một lần trên Development, hay refit đầu mỗi năm 2025/2026 bằng dữ liệu OOS đã trở thành quá khứ?
-5. Nhóm sẽ báo gross kèm độ nhạy phí 0/2/5/10 bps. Thầy có muốn chỉ số sau phí ở một mức cụ thể làm kết quả chính không?
-6. Nhóm giữ nguyên quy tắc dù H04 làm Sharpe gộp trên Development giảm (1,81 → 1,67). Thầy có đồng ý cách xử lý này không?
-7. Phần lớn ứng viên đã từng được chạy trên OOS (mục 1.1). Thầy muốn nhóm vẫn chạy OOS một lần và báo kèm nhãn như mục 6.5, hay dùng một cách đánh giá cuối khác?
+Do sát hạn nộp, nhóm không chờ ý kiến thầy cho từng câu mà tự chốt các điểm dưới đây (16/12). Các lựa chọn này đã được đưa vào quy trình ở mục 6.5 và bản tóm tắt gửi thầy. Câu hỏi gốc được giữ lại để thấy đây là lựa chọn của nhóm.
+
+1. Thầy có đồng ý dùng rank làm biến thể chính (raw báo cáo kèm) không? **Chốt:** rank là biến thể chính, raw báo cáo kèm.
+2. Bốn điều kiện chọn alpha và ngưỡng tương quan 0,7 có hợp lý không? **Chốt:** giữ nguyên.
+3. Thầy có đồng ý gộp bằng trung bình đều không? **Chốt:** gộp trung bình đều.
+4. Trong OOS, nhóm nên fit mô hình một lần trên Development, hay refit đầu mỗi năm 2025/2026 bằng dữ liệu OOS đã trở thành quá khứ? **Chốt:** fit một lần trên Development, không refit trong OOS.
+5. Nhóm sẽ báo gross kèm độ nhạy phí 0/2/5/10 bps. Thầy có muốn chỉ số sau phí ở một mức cụ thể làm kết quả chính không? **Chốt:** kết quả chính là Sharpe gross của C01; Sharpe sau phí 5 bps của C01 làm mượt là mốc tham chiếu.
+6. Nhóm giữ nguyên quy tắc dù H04 làm Sharpe gộp trên Development giảm (1,81 → 1,67). Thầy có đồng ý cách xử lý này không? **Chốt:** giữ H04, không sửa quy tắc sau khi thấy kết quả.
+7. Phần lớn ứng viên đã từng được chạy trên OOS (mục 1.1). Thầy muốn nhóm vẫn chạy OOS một lần và báo kèm nhãn như mục 6.5, hay dùng một cách đánh giá cuối khác? **Chốt:** chạy OOS đúng một lần, mỗi alpha ghi nhãn đã xem/chưa xem.
 
 ---
 

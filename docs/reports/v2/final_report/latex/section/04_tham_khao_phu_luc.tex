@@ -5,8 +5,8 @@
 \begin{thebibliography}{99}
 \small
 \setlength{\itemsep}{2pt}
-\bibitem{russell} FTSE Russell. \emph{Russell US Equity Indexes: Construction and Methodology}. London Stock Exchange Group.
-\bibitem{quantconnect} QuantConnect. \emph{LEAN Algorithmic Trading Engine} và bộ dữ liệu US Equities. \url{https://www.quantconnect.com}.
+\bibitem{russell} FTSE Russell. \emph{Russell US Equity Indexes: Construction and Methodology}. London Stock Exchange Group. \url{https://www.lseg.com/en/ftse-russell} (truy cập 12/2026).
+\bibitem{quantconnect} QuantConnect. \emph{LEAN Algorithmic Trading Engine} và bộ dữ liệu US Equities. \url{https://www.quantconnect.com} (truy cập 12/2026).
 \bibitem{politis1992} D.~N. Politis, J.~P. Romano. A circular block-resampling procedure for stationary data. Trong \emph{Exploring the Limits of Bootstrap}, Wiley, 1992, tr.~263--270.
 \bibitem{grinold2000} R.~C. Grinold, R.~N. Kahn. \emph{Active Portfolio Management}, ấn bản 2. McGraw-Hill, 2000.
 \bibitem{jegadeesh1990} N.~Jegadeesh. Evidence of predictable behavior of security returns. \emph{The Journal of Finance}, 45(3):881--898, 1990.
@@ -54,7 +54,9 @@ Sharpe & Tỷ số lợi nhuận trung bình trên độ biến động, năm h�
 Khoảng tin cậy (CI) 95\% & Khoảng giá trị hợp lý của Sharpe thật, ước lượng bằng bootstrap. Cận dưới trên 0 nghĩa là lợi nhuận dương có ý nghĩa thống kê. \\
 Rank IC & Tương quan Spearman giữa score và lợi suất ngày kế tiếp, tính mỗi ngày rồi lấy trung bình. Đo trực tiếp chất lượng xếp hạng. \\
 Decile spread & Lợi suất trung bình của 10\% mã có score cao nhất trừ 10\% mã thấp nhất. \\
-Max drawdown (DD) & Mức sụt giảm lớn nhất của lợi nhuận cộng dồn tính từ một đỉnh trước đó. \\
+Max drawdown (DD) & Mức sụt giảm lớn nhất của lợi nhuận cộng dồn tính từ một đỉnh trước đó. Lợi nhuận được cộng đơn (không gộp lãi) trên vốn gross bằng 1. \\
+Deflated Sharpe Ratio & Xác suất Sharpe thật lớn hơn mức Sharpe lớn nhất có thể có do may mắn khi thử nhiều cấu hình, có hiệu chỉnh độ lệch và độ nhọn của chuỗi lợi nhuận. \\
+NDCG@$k$ & Normalized Discounted Cumulative Gain: thước đo chất lượng xếp hạng, chỉ tính $k$ vị trí đầu danh sách; LambdaRank tối ưu trực tiếp thước đo này. \\
 Turnover & Tổng giá trị tuyệt đối của thay đổi trọng số mỗi ngày, $\sum_i |w_{i,t} - w_{i,t-1}|$; bằng 2 nghĩa là thay toàn bộ danh mục. \\
 Phí hòa vốn & Mức phí (bps) mà tại đó lợi nhuận ròng trung bình bằng 0. \\
 Walk-forward & Cách đánh giá mô hình: mỗi năm được dự báo bởi mô hình chỉ huấn luyện trên các năm trước đó. \\
@@ -82,7 +84,7 @@ Toàn bộ mã nguồn, tài liệu và các bảng kết quả nằm tại \url
 
 \subsection{Môi trường}
 
-Python 3.11 trở lên; cài thư viện bằng \texttt{pip install -r requirements.txt}. Kiểm tra cài đặt bằng \texttt{pytest -m "not integration"} (167 kiểm thử, không cần dữ liệu thật). Dữ liệu đã xử lý (khoảng 3,2 GB) không đưa lên GitHub; nhóm lưu trên thư mục chung và cung cấp khi được yêu cầu, hoặc có thể dựng lại từ dữ liệu QuantConnect bằng các script ở bước 1 dưới đây.
+Python 3.11 trở lên; cài thư viện bằng \texttt{pip install -r requirements.txt}. Kiểm tra cài đặt bằng \texttt{pytest -m "not integration"} (167 kiểm thử, không cần dữ liệu thật). Dữ liệu đã xử lý (khoảng 3,2 GB) không đưa lên GitHub; nhóm lưu trên thư mục chung và cung cấp khi được yêu cầu, hoặc có thể dựng lại từ dữ liệu QuantConnect: các script 01--05 tải và chuẩn hóa dữ liệu gốc, các script ở bước 1 dưới đây áp sổ điều chỉnh v2 và tạo kho đặc trưng.
 
 \subsection{Các bước chạy lại}
 

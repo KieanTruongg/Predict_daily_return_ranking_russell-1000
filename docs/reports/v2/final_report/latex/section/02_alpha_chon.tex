@@ -19,7 +19,7 @@ Nhóm xét 16 alpha ứng viên, chia làm hai loại: 12 alpha công thức (c�
 Đảo chiều ngắn hạn & A01 & $(C_{t-4} - C_t)/5$ & Công thức mẫu của giảng viên: mã giảm mạnh trong 5 ngày dễ hồi lại\cite{jegadeesh1990,lehmann1990} \\
  & A02 & $-(C_t/C_{t-4} - 1)$ & Cùng ý tưởng, đo bằng lợi suất thay vì chênh lệch giá \\
  & H02 & $(C_{t-5} - C_{t-1})/5$ & A01 trễ một phiên \\
- & H03 & $-r_t/\sigma(21)$, trung bình trượt 3 phiên & Phản ứng thái quá trong một ngày, chuẩn hóa theo biến động \\
+ & H03 & $-r_t/\sigma(21)$, trung bình trượt giảm tuyến tính 3 phiên (trọng số 3:2:1) & Phản ứng thái quá trong một ngày, chuẩn hóa theo biến động \\
  & H07 & $-r^{(21)}_t/\sigma(21)$ & Đảo chiều theo tháng \\
 \addlinespace
 Cấu trúc nến, khối lượng & H04 & $-(C - O)/(H - L)$ & Phiên có thân nến dài so với biên độ dễ đảo chiều \\
@@ -35,12 +35,12 @@ Thanh khoản, biến động & H01 & Trung bình 21 ngày của $|r|$ / giá tr
 \end{tabularx}
 \end{table}
 
-Trong bảng, $V$ là khối lượng, $\mathrm{CLV} = \big((C-L) - (H-C)\big)/(H-L)$ là vị trí của giá đóng cửa trong biên độ ngày, $\sigma_{YZ}$ là ước lượng biến động Yang--Zhang. H01--H10 được chọn lọc từ thư viện alpha mà các thành viên đã xây dựng trước môn học (một phần chuyển thể từ bộ 101 formulaic alphas\cite{kakushadze2016}) và được kiểm tra lại theo các quy tắc chống look-ahead của mục~\ref{sec:du-lieu}.
+Trong bảng, $V$ là khối lượng, $\mathrm{CLV} = \big((C-L) - (H-C)\big)/(H-L)$ là vị trí của giá đóng cửa trong biên độ ngày, $\sigma_{YZ}$ là ước lượng biến động Yang--Zhang; $\Delta_k X_t = X_t - X_{t-k}$ ($\Delta \equiv \Delta_1$), $\operatorname{corr}_{10}$ là tương quan trên 10 phiên gần nhất. Khối lượng $V$ trong H10 cũng được đưa về thang cổ phiếu tại ngày $t$ như giá. H01--H10 được đưa nguyên bộ (không chọn lọc lại, kể cả các alpha có kết quả kém như H05, H06) từ nhánh thử nghiệm cá nhân của một thành viên trong giai đoạn đầu đồ án, trước khi nhóm thống nhất quy trình v2 (một phần chuyển thể từ bộ 101 formulaic alphas\cite{kakushadze2016}); sau đó được tính lại trên dữ liệu v2 và sửa theo các quy tắc chống look-ahead của mục~\ref{sec:du-lieu}.
 
 \subsection{Mô hình học máy}
 
 \begin{itemize}
-  \item \textbf{Đầu vào}: 13 đặc trưng giá/khối lượng tính tại $t$: lợi suất 1, 5, 20, 60 ngày; động lượng 12--1 tháng; biến động thực hiện 20 và 60 ngày; downside deviation; chỉ số Amihud; tỷ lệ khối lượng 5/20 ngày; log giá trị giao dịch; RSI 14 ngày; Bollinger \%b.
+  \item \textbf{Đầu vào}: 13 đặc trưng giá/khối lượng tính tại $t$: lợi suất 1, 5, 20, 60 ngày; động lượng 12--1 tháng; biến động thực hiện 20 và 60 ngày; downside deviation 20 ngày; chỉ số Amihud 20 ngày; tỷ lệ khối lượng 5/20 ngày; log giá trị giao dịch 20 ngày; RSI 14 ngày; Bollinger \%b 20 ngày.
   \item \textbf{Nhãn}: hạng của lợi suất $t+1$ trong ngày, chuẩn hóa về $[0, 1]$. Dùng hạng thay vì lợi suất giúp mô hình tập trung vào thứ tự và bớt nhạy với các ngày biến động cực đoan.
   \item \textbf{Huấn luyện và dự báo}: walk-forward như mục~\ref{sec:phuong-phap}. Khi dự báo, mọi mã thuộc universe tại $t$ có đủ đặc trưng đều được chấm điểm; nhãn $t+1$ chỉ dùng khi huấn luyện.
 \end{itemize}
@@ -57,7 +57,7 @@ Trong bảng, $V$ là khối lượng, $\mathrm{CLV} = \big((C-L) - (H-C)\big)/(
 M03 & Ridge\cite{sklearn} & $\alpha = 1$, chuẩn hóa StandardScaler \\
 M04 & GBDT (HistGradientBoosting\cite{sklearn}) & 7 lá, 100 cây, learning rate 0,05, tối thiểu 100 mẫu mỗi lá \\
 M05 & Ridge trên đặc trưng dạng hạng & Mỗi đặc trưng đổi sang hạng trong ngày trừ 0,5; $\alpha = 1$ \\
-M06 & LightGBM LambdaRank\cite{ke2017,burges2010} & Nhãn decile 0--9 theo ngày, mỗi ngày là một truy vấn; 300 cây, 15 lá, độ sâu 4 \\
+M06 & LightGBM LambdaRank\cite{ke2017,burges2010} & Đặc trưng dạng hạng như M05; nhãn decile 0--9 theo ngày, mỗi ngày là một truy vấn; mục tiêu NDCG@30; 300 cây, 15 lá, độ sâu 4, learning rate 0,05, tối thiểu 200 mẫu mỗi lá, L1 = 1, L2 = 10 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -72,7 +72,7 @@ Số lá của GBDT và hệ số $\alpha$ của Ridge được chọn ở Repor
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{Mười sáu ứng viên trên walk-forward 2005--2023 (4.781 ngày, gross), xếp theo Sharpe rank.}
+\caption{Mười sáu ứng viên trên walk-forward 2005--2023 (gross; 4.781 ngày với alpha công thức, 4.780 ngày với mô hình học máy), xếp theo Sharpe rank.}
 \label{tab:dev-16}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lccccccl}
@@ -106,7 +106,7 @@ Nhận xét:
   \item \textbf{Thanh khoản, nén biến động và động lượng (H01, H06, H08) gần như không có tín hiệu} ở chân trời 1 ngày. Điều này phù hợp với việc các yếu tố này thường được nghiên cứu ở chân trời theo tháng.
   \item \textbf{GBDT (M04) mạnh và bền nhất trong các mô hình}: IC 0,025 ($t = 11{,}2$), spread 9,9 bps/ngày, Sharpe trên 1,3 ở cả 2005--2012 và 2013--2018.
   \item \textbf{IC cao không bảo đảm Sharpe cao.} M03 và M05 có thống kê $t$ của IC là 6,2 và 7,3 nhưng khoảng tin cậy của Sharpe chứa 0. IC tính mỗi ngày với trọng số như nhau, còn lợi nhuận bị chi phối bởi những ngày biến động mạnh, nên một mô hình xếp hạng đúng ``trung bình'' vẫn có thể thua lỗ đúng vào các ngày quan trọng.
-  \item \textbf{LambdaRank (M06)} xếp tốt phần đầu bảng nhưng chân bán khống yếu ($-$3,1\%/năm so với $-$1,2\% của M04), vì hàm mục tiêu NDCG chỉ tập trung vào các mã đứng đầu danh sách.
+  \item \textbf{LambdaRank (M06)} xếp tốt phần đầu bảng nhưng chân bán khống yếu ($-$3,1\%/năm so với $-$1,2\% của M04), vì hàm mục tiêu NDCG@30 (Normalized Discounted Cumulative Gain, chỉ tính 30 vị trí đầu trong khoảng 950 mã mỗi ngày) chỉ tập trung vào các mã đứng đầu danh sách.
 \end{itemize}
 
 \section{Quy tắc chọn alpha và danh mục gộp}
@@ -114,7 +114,7 @@ Nhận xét:
 
 \subsection{Quy tắc chọn}
 
-Để tránh việc ``nhìn kết quả rồi chọn'', quy tắc chọn được khai báo trước khi chạy các ứng viên mới của v2 và được áp dụng máy móc trên walk-forward 2005--2023, riêng cho từng biến thể (rank và raw). Một alpha được chọn khi thỏa cả bốn điều kiện:
+Để hạn chế việc ``nhìn kết quả rồi chọn'', quy tắc chọn và các ngưỡng được cố định trước khi chạy 12 ứng viên mở rộng trên dữ liệu v2, không thay đổi sau đó, và được áp dụng máy móc trên walk-forward 2005--2023, riêng cho từng biến thể (rank và raw). Quy tắc không hoàn toàn ``mù'': lúc đặt ngưỡng, nhóm đã thấy kết quả Development ban đầu của A01, A02, M03, M04 và số in-sample của H01--H10 từ nhánh thử nghiệm cá nhân; chỉ M05 và M06 là hoàn toàn chưa được quan sát. Một alpha được chọn khi thỏa cả bốn điều kiện:
 \begin{enumerate}[label=\textbf{C\arabic*.}, leftmargin=*]
   \item \textbf{Có ý nghĩa thống kê}: cận dưới khoảng tin cậy 95\% của Sharpe lớn hơn 0.
   \item \textbf{Bền theo thời gian}: Sharpe dương ở cả ba giai đoạn 2005--2012, 2013--2018, 2019--2023.
@@ -161,7 +161,7 @@ C01 có Sharpe cao hơn mọi thành phần nhờ đa dạng hóa giữa các t�
 \begin{itemize}
   \item \textbf{Tín hiệu yếu dần}: Sharpe giảm qua ba giai đoạn (2,80 $\to$ 1,25 $\to$ 0,73).
   \item \textbf{Phụ thuộc vào khủng hoảng}: hai năm 2008--2009 đóng góp khoảng 40\% PnL cộng dồn; bỏ hai năm này, Sharpe còn 1,26.
-  \item \textbf{Thiên lệch do chọn trên cùng dữ liệu là nhỏ}: khi mô phỏng việc chọn lại alpha vào đầu mỗi năm chỉ bằng dữ liệu quá khứ, Sharpe 2010--2023 là 1,02, so với 1,08 của danh sách cố định trong cùng giai đoạn. Deflated Sharpe Ratio\cite{bailey2014} với 32 phép thử (16 ứng viên $\times$ 2 biến thể) cho xác suất 0,9998 rằng Sharpe thật dương.
+  \item \textbf{Thiên lệch do chọn trên cùng dữ liệu là nhỏ}: khi mô phỏng việc chọn lại alpha vào đầu mỗi năm chỉ bằng dữ liệu quá khứ, Sharpe 2010--2023 là 1,02, so với 1,08 của danh sách cố định trong cùng giai đoạn. Deflated Sharpe Ratio\cite{bailey2014} (xác suất Sharpe thật vượt mức Sharpe lớn nhất kỳ vọng khi thử nhiều cấu hình chỉ có nhiễu, có hiệu chỉnh độ lệch và độ nhọn của chuỗi lợi nhuận) với 32 phép thử (16 ứng viên $\times$ 2 biến thể) cho kết quả 0,9998. Con số 32 chỉ tính các ứng viên trong báo cáo, chưa tính các hướng đã thử và bỏ trong nhánh thử nghiệm cá nhân.
   \item \textbf{Trung tính với thị trường}: hệ số $\beta$ so với lợi suất bình quân của universe là 0,01.
   \item \textbf{Độ nhạy theo quy tắc}: trước khi có nhóm H01--H05, quy tắc chọn ra \{A01, H10, M04\} với Sharpe gộp 1,81. Khi H04 lọt vào danh sách, Sharpe gộp giảm, nhưng nhóm vẫn giữ nguyên quy tắc, vì sửa quy tắc sau khi thấy kết quả chính là chọn theo dữ liệu.
 \end{itemize}
@@ -206,7 +206,7 @@ với $c = 0, 2, 5, 10$~bps cho mỗi đơn vị giá trị giao dịch (turnove
 
 \subsection{Giảm turnover}
 
-Nhóm khai báo trước một lưới 15 cách giảm turnover: làm mượt score bằng trung bình trượt hàm mũ (EMA, $\alpha = 0{,}5; 0{,}3; 0{,}2; 0{,}1$); dải đệm trên trọng số (chỉ giao dịch khi trọng số mới lệch khỏi trọng số cũ quá 0,25; 0,5 hoặc 1,0 lần trọng số trung bình); giữ vị thế $k$ ngày; chia danh mục thành $k$ phần lập lệch ngày nhau ($k = 2, 3, 5$); và kết hợp EMA~0,3 với dải đệm~0,5. Cách được chọn là cách có Sharpe ròng ở 5~bps cao nhất trên 2005--2023. Với C01, cả rank và raw đều chọn \textbf{EMA 0,3 + dải đệm 0,5}, áp lên trọng số đã gộp.
+Nhóm khai báo trước một lưới 15 cách giảm turnover: làm mượt score bằng trung bình trượt hàm mũ (EMA, $\alpha = 0{,}5; 0{,}3; 0{,}2; 0{,}1$); dải đệm trên trọng số (chỉ giao dịch khi trọng số mới lệch khỏi trọng số cũ quá 0,25; 0,5 hoặc 1,0 lần trọng số trung bình); giữ vị thế $k$ ngày; chia danh mục thành $k$ phần lập lệch ngày nhau ($k = 2, 3, 5$); và kết hợp EMA~0,3 với dải đệm~0,5. Cách được chọn là cách có Sharpe ròng ở 5~bps cao nhất trên 2005--2023. Với C01, cả rank và raw đều chọn \textbf{EMA 0,3 + dải đệm 0,5}, áp lên trọng số đã gộp: trọng số $w^{\mathrm{C01}}_{i,t}$ được làm mượt bằng EMA ($\alpha = 0{,}3$) và chuẩn hóa lại thành danh mục cân bằng; sau đó một mã chỉ được giao dịch khi trọng số mới lệch khỏi trọng số hôm trước quá $0{,}5/n_t$ ($n_t$ là số mã có vị thế), rồi chuẩn hóa lại lần cuối. Mã rời universe được đóng vị thế ngay.
 
 \begin{table}[H]
 \centering

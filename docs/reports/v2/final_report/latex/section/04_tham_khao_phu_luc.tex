@@ -1,0 +1,110 @@
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{russell} FTSE Russell. \emph{Russell US Equity Indexes: Construction and Methodology}. London Stock Exchange Group.
+\bibitem{quantconnect} QuantConnect. \emph{LEAN Algorithmic Trading Engine} và bộ dữ liệu US Equities. \url{https://www.quantconnect.com}.
+\bibitem{politis1992} D.~N. Politis, J.~P. Romano. A circular block-resampling procedure for stationary data. Trong \emph{Exploring the Limits of Bootstrap}, Wiley, 1992, tr.~263--270.
+\bibitem{grinold2000} R.~C. Grinold, R.~N. Kahn. \emph{Active Portfolio Management}, ấn bản 2. McGraw-Hill, 2000.
+\bibitem{jegadeesh1990} N.~Jegadeesh. Evidence of predictable behavior of security returns. \emph{The Journal of Finance}, 45(3):881--898, 1990.
+\bibitem{lehmann1990} B.~N. Lehmann. Fads, martingales, and market efficiency. \emph{The Quarterly Journal of Economics}, 105(1):1--28, 1990.
+\bibitem{kakushadze2016} Z.~Kakushadze. 101 formulaic alphas. \emph{Wilmott}, 2016(84):72--81, 2016.
+\bibitem{amihud2002} Y.~Amihud. Illiquidity and stock returns: cross-section and time-series effects. \emph{Journal of Financial Markets}, 5(1):31--56, 2002.
+\bibitem{yang2000} D.~Yang, Q.~Zhang. Drift-independent volatility estimation based on high, low, open, and close prices. \emph{The Journal of Business}, 73(3):477--491, 2000.
+\bibitem{jegadeesh1993} N.~Jegadeesh, S.~Titman. Returns to buying winners and selling losers: implications for stock market efficiency. \emph{The Journal of Finance}, 48(1):65--91, 1993.
+\bibitem{sklearn} F.~Pedregosa và cộng sự. Scikit-learn: machine learning in Python. \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+\bibitem{ke2017} G.~Ke và cộng sự. LightGBM: a highly efficient gradient boosting decision tree. \emph{Advances in Neural Information Processing Systems 30}, 2017.
+\bibitem{burges2010} C.~J.~C. Burges. From RankNet to LambdaRank to LambdaMART: an overview. Microsoft Research, Technical Report MSR-TR-2010-82, 2010.
+\bibitem{bailey2014} D.~H. Bailey, M.~López de Prado. The deflated Sharpe ratio: correcting for selection bias, backtest overfitting and non-normality. \emph{The Journal of Portfolio Management}, 40(5):94--107, 2014.
+\bibitem{lo2002} A.~W. Lo. The statistics of Sharpe ratios. \emph{Financial Analysts Journal}, 58(4):36--52, 2002.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+
+\section{Thuật ngữ và ký hiệu}
+\label{app:thuat-ngu}
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{38mm}>{\raggedright\arraybackslash}p{112mm}}
+\caption{Các thuật ngữ dùng trong báo cáo.}\label{tab:thuat-ngu}\\
+\toprule
+\textbf{Thuật ngữ} & \textbf{Ý nghĩa} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Thuật ngữ} & \textbf{Ý nghĩa} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Alpha & Một cách tạo score cho mỗi cổ phiếu mỗi ngày: một công thức (A01, H01--H10) hoặc một mô hình học máy (M03--M06). \\
+Point-in-time (PIT) & Chỉ dùng thông tin đúng như tại thời điểm đó, ví dụ thành phần rổ Russell~1000 của chính năm đó chứ không phải danh sách hiện tại. \\
+Look-ahead & Lỗi vô tình dùng thông tin chưa có tại thời điểm dự báo, làm kết quả đẹp giả tạo. \\
+Survivorship bias & Thiên lệch sống sót: chỉ xét các công ty còn tồn tại đến nay, bỏ qua các công ty đã phá sản hay hủy niêm yết. \\
+Long--short & Danh mục mua các mã có score cao và bán khống các mã có score thấp với tổng tiền hai bên bằng nhau. \\
+Raw / rank & Hai cách biến đổi score trước khi tạo trọng số: giữ nguyên giá trị, hoặc thay bằng hạng phần trăm trong ngày. \\
+Gross / net (ròng) & Lợi nhuận trước / sau khi trừ phí giao dịch. \\
+bps & Basis point, $1\,\text{bps} = 0{,}01\% = 10^{-4}$. \\
+Sharpe & Tỷ số lợi nhuận trung bình trên độ biến động, năm hóa: $\sqrt{252}\cdot\overline{\mathrm{PnL}}/\operatorname{std}(\mathrm{PnL})$. Sharpe trên 1 được xem là tốt với một tín hiệu đơn lẻ. \\
+Khoảng tin cậy (CI) 95\% & Khoảng giá trị hợp lý của Sharpe thật, ước lượng bằng bootstrap. Cận dưới trên 0 nghĩa là lợi nhuận dương có ý nghĩa thống kê. \\
+Rank IC & Tương quan Spearman giữa score và lợi suất ngày kế tiếp, tính mỗi ngày rồi lấy trung bình. Đo trực tiếp chất lượng xếp hạng. \\
+Decile spread & Lợi suất trung bình của 10\% mã có score cao nhất trừ 10\% mã thấp nhất. \\
+Max drawdown (DD) & Mức sụt giảm lớn nhất của lợi nhuận cộng dồn tính từ một đỉnh trước đó. \\
+Turnover & Tổng giá trị tuyệt đối của thay đổi trọng số mỗi ngày, $\sum_i |w_{i,t} - w_{i,t-1}|$; bằng 2 nghĩa là thay toàn bộ danh mục. \\
+Phí hòa vốn & Mức phí (bps) mà tại đó lợi nhuận ròng trung bình bằng 0. \\
+Walk-forward & Cách đánh giá mô hình: mỗi năm được dự báo bởi mô hình chỉ huấn luyện trên các năm trước đó. \\
+Purge & Loại các mẫu huấn luyện có nhãn rơi vào giai đoạn được dự báo, để tránh rò rỉ thông tin qua ranh giới. \\
+Development / OOS & Dữ liệu dùng để nghiên cứu và lựa chọn (2000--2023) / dữ liệu ngoài mẫu chỉ dùng một lần để kiểm định cuối (2024--2026). \\
+Trễ một phiên & Kịch bản vị thế lập theo score ngày $t$ chỉ được hưởng lợi suất ngày $t+2$, mô phỏng việc không thể khớp lệnh ngay tại giá đóng cửa $t$. \\
+C01 & Danh mục gộp trung bình đều bốn alpha được chọn (A01, H10, M04, H04). \\
+\end{longtable}
+}
+
+\section{Mã nguồn và hướng dẫn chạy lại}
+\label{app:ma-nguon}
+
+Phụ lục này dành cho người muốn kiểm tra hoặc chạy lại các kết quả trong báo cáo.
+
+\subsection{Mã nguồn}
+
+Toàn bộ mã nguồn, tài liệu và các bảng kết quả nằm tại \url{https://github.com/KieanTruongg/Predict_daily_return_ranking_russell-1000}. Các thư mục chính:
+\begin{itemize}
+  \item \texttt{src/}: thư viện dùng chung: nạp dữ liệu có chặn OOS (\texttt{data}), đặc trưng (\texttt{features}), alpha công thức và danh mục long--short (\texttt{alpha}), mô hình walk-forward (\texttt{models}), tính lợi nhuận và chỉ số (\texttt{evaluation}), làm mượt và chi phí (\texttt{portfolio}).
+  \item \texttt{scripts/01\_pipeline/}: các script đánh số theo thứ tự chạy, từ dựng dữ liệu (01--17) đến đánh giá v2 (40--49).
+  \item \texttt{tests/}: 167 kiểm thử tự động, gồm các kiểm thử chống look-ahead cho từng alpha.
+  \item \texttt{docs/}: mô tả phiên bản dữ liệu (\texttt{data\_versions}), đề xuất chốt phương pháp (\texttt{methodology}), bảng kết quả Development (\texttt{reports/\allowbreak v2/\allowbreak d4\_tables}) và OOS (\texttt{reports/v2/oos\_tables}).
+\end{itemize}
+
+\subsection{Môi trường}
+
+Python 3.11 trở lên; cài thư viện bằng \texttt{pip install -r requirements.txt}. Kiểm tra cài đặt bằng \texttt{pytest -m "not integration"} (167 kiểm thử, không cần dữ liệu thật). Dữ liệu đã xử lý (khoảng 3,2 GB) không đưa lên GitHub; nhóm lưu trên thư mục chung và cung cấp khi được yêu cầu, hoặc có thể dựng lại từ dữ liệu QuantConnect bằng các script ở bước 1 dưới đây.
+
+\subsection{Các bước chạy lại}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các bước tạo ra kết quả trong báo cáo.}
+\label{tab:cac-buoc}
+\begin{tabularx}{\linewidth}{c>{\raggedright\arraybackslash}p{46mm}X}
+\toprule
+\textbf{Bước} & \textbf{Script} & \textbf{Kết quả} \\
+\midrule
+1 & 06 $\to$ 07 $\to$ 12 $\to$ 17 & Dữ liệu \texttt{data\_v2\_20261209}: giá điều chỉnh, ma trận và mask, kho đặc trưng, bộ dữ liệu huấn luyện (mục~\ref{sec:du-lieu}) \\
+2 & 41, 42, 43 & Dự báo walk-forward của M03--M06 (mục~\ref{sec:alpha}) \\
+3 & 40 & Đánh giá 16 ứng viên, \Cref{tab:dev-16} \\
+4 & 44, 47, 46 & Quy tắc chọn, C01, kiểm tra độ bền, hình PnL (mục~\ref{sec:chon}) \\
+5 & 45, 48 & Giảm turnover và độ nhạy theo chi phí (mục~\ref{sec:chi-phi}) \\
+6 & 49 & Kết quả OOS (mục~\ref{sec:oos}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các bước 2--4 được gộp trong một lệnh: \texttt{bash scripts/\allowbreak run\_v2\_dev.sh "data\_v2\_20261209"}. Mọi script ở bước 2--5 chỉ đọc dữ liệu đến 29/12/2023 và báo lỗi nếu gặp ngày thuộc OOS.
+
+Script 49 có hai chế độ: \texttt{-{}-mode pseudo} chạy thử trên Development (huấn luyện đến 2021, đánh giá 2022--2023) và có thể chạy lại bao nhiêu lần tùy ý; \texttt{-{}-mode oos -{}-confirm-run-once} là lần chạy OOS duy nhất, đã thực hiện ngày 18/12/2026. Để giữ cam kết chạy một lần, script từ chối chạy khi kết quả OOS đã tồn tại; các bảng kết quả của lần chạy đó, kèm mã commit và phiên bản dữ liệu, được lưu trong \texttt{docs/\allowbreak reports/\allowbreak v2/\allowbreak oos\_tables/}.

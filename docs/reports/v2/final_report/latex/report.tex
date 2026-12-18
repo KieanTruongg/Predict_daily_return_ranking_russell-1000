@@ -39,20 +39,24 @@
 \usepackage{caption,float}
 \captionsetup[table]{position=top,skip=4pt}
 \usepackage[export]{adjustbox}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,decorations.pathreplacing}
 
 % References
 \usepackage[nameinlink]{cleveref}
+\crefname{table}{Bảng}{Bảng}\Crefname{table}{Bảng}{Bảng}
+\crefname{figure}{Hình}{Hình}\Crefname{figure}{Hình}{Hình}
+\crefname{equation}{}{}\Crefname{equation}{}{}
 \expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-\do\a\do\e\do\i\do\o\do\u\do\n\do\r\do\t}
 
 % Configurations
-\coursename{Đồ án tổng hợp \\ \Large{(CO3101)}}
+\coursename{Đồ án Tổng hợp -- Hướng Trí tuệ Nhân tạo \\ \Large{(CO3101)}}
 \reporttype{BÁO CÁO CUỐI KỲ}
 \title{\textcolor{blue}{\textbf{\Large\textit{DỰ ĐOÁN THỨ HẠNG TỶ SUẤT SINH LỜI HẰNG NGÀY TRONG RỔ RUSSELL 1000}}}}
 \instructor{
 & Phạm An Vinh &
 }
 \class{%
-& Học kỳ 261 &
+& L20 -- Học kỳ 261 &
 }
 \stuname{%
     & Bùi Quang Nhân & 2412399 \\
@@ -64,14 +68,23 @@
 
 \graphicspath{{./}{../}}
 \begin{document}
+\sloppy
 \pagenumbering{gobble}
 \coverpage
 
 \setcounter{page}{1}
 \pagenumbering{roman}
-\tableofcontents
-\listoftables
-\listoffigures
+
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+Đồ án xây dựng và đánh giá các tín hiệu dự đoán thứ hạng tỷ suất sinh lời ngày kế tiếp của cổ phiếu trong rổ Russell~1000, trên dữ liệu point-in-time 2000--2026 (3.711 chứng khoán, kể cả các công ty đã hủy niêm yết). Theo nhận xét của giảng viên cho báo cáo giữa kỳ, mọi tín hiệu được đánh giá bằng một danh mục long--short cân bằng tạo trực tiếp từ score, với lợi nhuận đo từ giá đóng cửa ngày $t$ đến ngày $t+1$, đúng chân trời dự báo.
+
+Nhóm xét 16 alpha ứng viên: 12 alpha công thức (đảo chiều ngắn hạn, cấu trúc nến, thanh khoản, động lượng) và 4 mô hình học máy (Ridge, GBDT, LightGBM LambdaRank). Trên dữ liệu Development 2000--2023, đánh giá theo walk-forward 2005--2023, một quy tắc chọn khai báo trước giữ lại bốn alpha ít tương quan với nhau. Danh mục gộp trung bình đều của chúng đạt Sharpe 1,67 [khoảng tin cậy 95\%: 1,17; 2,16] trước chi phí. Nhóm cũng phát hiện và sửa một nguồn rò rỉ thông tin tương lai qua giá điều chỉnh lùi, và phát hành phiên bản dữ liệu v2 với 356 sự kiện điều chỉnh có bằng chứng.
+
+Sau khi chốt phương pháp, nhóm chạy dữ liệu ngoài mẫu 01/2024 -- 10/2026 đúng một lần bằng một script đã khóa. Danh mục gộp đạt Sharpe 1,20 [0,25; 2,11] và có lãi cả ba năm, cho thấy tín hiệu tồn tại ngoài mẫu dù yếu hơn. Tuy nhiên tín hiệu rất nhạy với chi phí (hòa vốn khoảng 2,5--3~bps) và với độ trễ thực thi, nên đây là kết quả có ý nghĩa thống kê, chưa phải một chiến lược giao dịch có lãi sau chi phí.
+
+\medskip
+\noindent\textbf{Từ khóa:} xếp hạng cắt ngang, alpha, danh mục long--short, walk-forward, kiểm định ngoài mẫu, Russell~1000.
 
 \clearpage
 \section*{Phân công công việc}
@@ -82,19 +95,26 @@
 \toprule
 \textbf{Thành viên} & \textbf{MSSV} & \textbf{Phụ trách} \\
 \midrule
-Bùi Quang Nhân & 2412399 & Alpha A01 (point-in-time), H06–H10, M05; chạy OOS; tổng hợp báo cáo \\
+Bùi Quang Nhân & 2412399 & Alpha A01 (point-in-time), H06--H10, M05; chạy OOS; tổng hợp báo cáo \\
 Phạm Lê Trường Kiên & 2411764 & Dữ liệu, sổ điều chỉnh và phiên bản dữ liệu v2 \\
-Lê Vĩnh Thiện & 2413281 & Alpha H01–H05; turnover và chi phí giao dịch \\
-Dương Minh Nhật & 2452889 & Khung long–short, mô hình học máy, quy tắc chọn alpha, phương pháp \\
+Lê Vĩnh Thiện & 2413281 & Alpha H01--H05; turnover và chi phí giao dịch \\
+Dương Minh Nhật & 2452889 & Khung long--short, mô hình học máy, quy tắc chọn alpha, phương pháp \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \clearpage
-\setcounter{page}{1}
-\pagenumbering{arabic}
-% ======================== %
-\input{section/noi_dung}
+\tableofcontents
+\clearpage
+\listoftables
+\listoffigures
 
 \clearpage
+\setcounter{page}{1}
+\pagenumbering{arabic}
+\input{section/01_gioi_thieu}
+\input{section/02_alpha_chon}
+\input{section/03_oos_ket_luan}
+\input{section/04_tham_khao_phu_luc}
+
 \end{document}

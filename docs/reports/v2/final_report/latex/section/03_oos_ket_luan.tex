@@ -1,0 +1,165 @@
+\section{Kết quả ngoài mẫu (OOS)}
+\label{sec:oos}
+
+\subsection{Quy trình chạy một lần}
+
+Ngày 15--16/12/2026, nhóm gửi giảng viên đề xuất phương pháp cùng quy trình chạy OOS, kèm thông báo rằng nếu đến hết ngày 17/12 không có góp ý khác thì nhóm sẽ chạy theo đúng quy trình này. Ngày 18/12/2026, nhóm chạy OOS \textbf{đúng một lần} theo ba bước:
+
+\begin{enumerate}
+  \item \textbf{Khóa trước khi chạy.} Mã nguồn được cố định ở commit \texttt{9247f95}, dữ liệu ở phiên bản \texttt{data\_v2\_20261209}; danh sách alpha của C01 (A01, H10, M04, H04) và cách làm mượt (EMA~0,3 + đệm~0,5) được đọc từ kết quả trên Development, không nhập tay. Script từ chối chạy nếu thư mục mã nguồn có thay đổi chưa commit, nếu dữ liệu sai phiên bản, hoặc nếu kết quả OOS đã tồn tại.
+  \item \textbf{Huấn luyện một lần.} Các mô hình M03--M06 được huấn luyện trên toàn bộ Development (5.510.546 mẫu, 03/07/2000 -- 28/12/2023, có purge ở ranh giới), với đúng tham số ở \Cref{tab:mo-hinh}, và không huấn luyện lại trong thời gian OOS.
+  \item \textbf{Đánh giá.} Tín hiệu được tính từ 02/01/2024 đến 29/10/2026, lợi suất thực hiện đến 30/10/2026 (709 ngày PnL, trung bình 984 mã mỗi ngày). Nhóm báo cáo cả 16 ứng viên (raw và rank) và C01 với đúng các chỉ số đã dùng trên Development, kể cả những kết quả xấu.
+\end{enumerate}
+
+\textbf{Kiểm tra trước khi tin vào số liệu.} Trước lần chạy thật, script được chạy thử trên một ``OOS giả'' lấy từ Development: huấn luyện đến hết 2021 và đánh giá 2022--2023. Kết quả chạy thử khớp tuyệt đối với quy trình Development: 13 đặc trưng tính lại trùng với kho đặc trưng; score của M03--M06 năm 2022 trùng với lần huấn luyện năm 2022 của walk-forward (sai lệch bằng 0 trên 244.994 dòng); lợi nhuận từng ngày của các alpha trùng với kết quả đánh giá trên Development. Trong lần chạy thật, phần Development của mọi ma trận dữ liệu được đọc cũng trùng tuyệt đối với bản chỉ đọc Development, nghĩa là việc mở dữ liệu OOS không làm thay đổi dữ liệu cũ.
+
+\subsection{Danh mục gộp C01}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Danh mục gộp C01 trên OOS (709 ngày, gross).}
+\label{tab:c01-oos}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccc}
+\toprule
+ & \thead{Sharpe\\{}[CI 95\%]} & \thead{Lợi suất\\/năm} & \thead{Vol\\/năm} & \thead{Max\\DD} & \thead{Turnover\\/ngày} & \thead{Hòa vốn\\(bps)} \\
+\midrule
+\textbf{Rank, cơ sở} & \textbf{1,20 [0,25; 2,11]} & 7,3\% & 6,1\% & $-$4,8\% & 1,17 & 2,5 \\
+Raw, cơ sở & 1,17 [0,24; 2,06] & 8,9\% & 7,6\% & $-$6,2\% & 1,16 & 3,0 \\
+Rank, trễ 1 phiên & 0,70 [$-$0,35; 1,72] & 4,2\% & 6,0\% & $-$6,6\% & 1,17 & 1,4 \\
+Rank, EMA 0,3 + đệm 0,5 & 0,86 [$-$0,13; 1,90] & 5,3\% & 6,1\% & $-$6,4\% & 0,44 & 4,7 \\
+Rank, làm mượt + trễ 1 phiên & 0,42 [$-$0,56; 1,49] & 2,6\% & 6,1\% & $-$8,1\% & 0,44 & 2,3 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Sharpe ròng của C01 rank trên OOS theo mức phí.}
+\label{tab:chi-phi-oos}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\toprule
+ & \textbf{0 bps} & \textbf{2 bps} & \textbf{5 bps} & \textbf{10 bps} \\
+\midrule
+Cơ sở & 1,20 & 0,23 & $-$1,21 & $-$3,62 \\
+Cơ sở, trễ 1 phiên & 0,70 & $-$0,28 & $-$1,75 & $-$4,20 \\
+EMA 0,3 + đệm 0,5 & 0,86 & 0,50 & $-$0,05 & $-$0,97 \\
+EMA 0,3 + đệm 0,5, trễ 1 phiên & 0,42 & 0,05 & $-$0,50 & $-$1,42 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Sharpe gross theo năm trên OOS (biến thể rank).}
+\label{tab:theo-nam-oos}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Giai đoạn} & \textbf{C01} & \thead{C01 trễ\\1 phiên} & \thead{C01\\làm mượt} & \textbf{A01} & \textbf{H10} & \textbf{M04} & \textbf{H04} \\
+\midrule
+2024 & 1,51 & 1,14 & 1,44 & 1,17 & $-$0,15 & 2,09 & 0,95 \\
+2025 & 1,34 & 0,47 & 0,92 & 1,41 & 0,75 & 0,40 & 0,74 \\
+2026 (đến 30/10) & 0,88 & 0,73 & 0,51 & 0,60 & 1,92 & 0,52 & $-$0,39 \\
+07--10/2026 (86 ngày) & 1,57 & 0,73 & 1,34 & 1,64 & 1,96 & 1,44 & $-$0,51 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/cumulative_pnl_oos_2024_2026.png}
+\caption{PnL cộng dồn trên OOS của C01 (rank), C01 trễ một phiên và bốn thành phần, gross. Đường chấm đỏ đánh dấu đầu đoạn 07--10/2026.}
+\label{fig:pnl-oos}
+\end{figure}
+
+Nhận xét:
+\begin{itemize}
+  \item \textbf{Tín hiệu tồn tại ngoài mẫu.} Sharpe 1,20 thấp hơn 1,67 của Development nhưng cận dưới khoảng tin cậy vẫn trên 0, và cả ba năm đều có lãi. Mức 1,20 nằm giữa Sharpe của các giai đoạn 2013--2018 (1,25) và 2019--2023 (0,73), phù hợp với xu hướng suy giảm đã thấy trên Development.
+  \item \textbf{Đa dạng hóa vẫn có tác dụng}: C01 cao hơn mọi thành phần (0,36--0,95). Tương quan lợi nhuận giữa các thành phần trên OOS là 0,20--0,62, tương tự Development.
+  \item \textbf{Chi phí và độ trễ vẫn là điểm yếu chính.} Phí hòa vốn của C01 cơ sở chỉ 2,5~bps; ở 5~bps Sharpe ròng là $-$1,21, cả khoảng tin cậy nằm dưới 0. Bản làm mượt nâng phí hòa vốn lên 4,7~bps nhưng ở 5~bps chỉ còn khoảng 0 ($-$0,05), thấp hơn mức 0,44 trên Development. Trễ một phiên làm Sharpe gross giảm khoảng 40\% (1,20 $\to$ 0,70), cùng mức giảm như trên Development (1,67 $\to$ 0,76).
+  \item \textbf{Đoạn 07--10/2026} (86 ngày cuối) được báo riêng như ở Report~v1, vì danh sách thành viên rổ cho đoạn này được dựng từ dữ liệu chốt tháng 9/2026. Sharpe của đoạn này là 1,57 [0,07; 3,56], nhưng mẫu quá ngắn để kết luận: sai số chuẩn của Sharpe năm hóa trên 86 ngày vào khoảng 1,7\cite{lo2002}.
+\end{itemize}
+
+\subsection{Từng ứng viên}
+
+Một số ứng viên đã từng được chạy trên giai đoạn 2024--2026 trước khi v2 bắt đầu, nên OOS không còn hoàn toàn ``mù'' với chúng. Để người đọc tự đánh giá, cột thứ hai của \Cref{tab:oos-16} ghi rõ tình trạng này: \emph{Có (v1)} là đã được đánh giá trên OOS trong Report~v1; \emph{Có} là đã được chạy trên dữ liệu 2024--2026 trong các dự án trước môn học của thành viên nhóm; \emph{Một phần} là một phiên bản khác của mô hình đã được chạy; \emph{Chưa} là chưa từng chạy.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Mười sáu ứng viên trên OOS (709 ngày, gross). Cột cuối là Sharpe rank trên Development 2005--2023 để so sánh.}
+\label{tab:oos-16}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Alpha} & \thead{Đã chạy trên\\OOS trước v2} & \thead{Sharpe rank\\{}[CI 95\%]} & \thead{Sharpe\\raw} & \thead{IC\\(t)} & \thead{Trễ\\1 phiên} & \thead{Development\\(rank)} \\
+\midrule
+A01 (chọn) & Chưa & 0,95 [0,05; 1,77] & 0,91 & 0,014 (2,5) & 0,84 & 1,20 \\
+H10 (chọn) & Có & 0,93 [$-$0,12; 1,94] & 0,81 & 0,010 (2,4) & $-$0,19 & 1,19 \\
+M04 (chọn) & Có (v1) & 0,86 [$-$0,24; 1,96] & 0,82 & 0,021 (3,8) & 0,91 & 1,13 \\
+H04 (chọn) & Có & 0,36 [$-$0,60; 1,33] & 0,45 & 0,009 (1,6) & 0,51 & 0,72 \\
+\midrule
+M03 & Có (v1) & 1,11 [0,08; 2,22] & 1,20 & 0,024 (3,9) & 0,53 & 0,29 \\
+A02 & Chưa & 1,05 [0,12; 1,82] & 1,22 & 0,017 (2,7) & 0,77 & 0,66 \\
+M06 & Một phần & 1,03 [0,10; 2,03] & 1,05 & 0,027 (4,8) & 0,79 & 0,71 \\
+M05 & Chưa & 0,97 [$-$0,02; 1,99] & 0,94 & 0,027 (4,1) & 0,62 & 0,27 \\
+H02 & Có & 0,82 [$-$0,29; 2,02] & 1,34 & 0,010 (1,8) & 0,23 & 1,06 \\
+H08 & Có & 0,73 [$-$0,18; 1,72] & 0,82 & 0,028 (3,5) & 0,68 & 0,25 \\
+H03 & Có & 0,66 [$-$0,26; 1,57] & 0,66 & 0,015 (2,5) & 0,62 & 0,75 \\
+H09 & Có & 0,52 [$-$0,44; 1,44] & 0,54 & 0,004 (1,3) & 0,73 & 0,48 \\
+H07 & Có & 0,40 [$-$0,38; 1,20] & 0,35 & 0,009 (1,4) & 0,17 & 0,50 \\
+H05 & Có & $-$0,34 [$-$1,51; 0,65] & $-$0,23 & 0,005 (1,5) & 1,05 & 0,04 \\
+H01 & Có & $-$0,49 [$-$1,46; 0,52] & $-$0,14 & $-$0,013 ($-$2,6) & $-$0,42 & 0,20 \\
+H06 & Có & $-$0,95 [$-$2,16; 0,23] & $-$0,89 & $-$0,006 ($-$2,0) & $-$0,67 & 0,14 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Nhận xét:
+\begin{itemize}
+  \item \textbf{A01, công thức mẫu của giảng viên và chưa từng chạy trên OOS, giữ được tín hiệu}: Sharpe 0,95 với cận dưới khoảng tin cậy trên 0, và vẫn đạt 0,84 khi trễ một phiên. Đây là bằng chứng sạch nhất trong báo cáo, vì A01 không chịu ảnh hưởng của việc đã xem OOS.
+  \item \textbf{Quy tắc chọn tách được tín hiệu khỏi nhiễu, nhưng chưa chọn được các alpha tốt nhất.} Các ứng viên bị loại vì không có ý nghĩa thống kê (C1) có Sharpe OOS trung bình 0,17; các ứng viên bị loại chỉ vì trùng lặp (C4) đạt 0,89, ngang với nhóm được chọn (0,78). Tương quan hạng giữa Sharpe Development và Sharpe OOS của 16 ứng viên là 0,43 (rank) và 0,50 (raw): thứ hạng trên Development có giá trị dự báo, nhưng không cao.
+  \item \textbf{Các mô hình tuyến tính tốt hơn kỳ vọng.} M03 và M05 bị loại vì khoảng tin cậy chứa 0 trên Development (Sharpe 0,29 và 0,27), nhưng đạt 1,11 và 0,97 trên OOS. Cả bốn mô hình học máy có thống kê $t$ của IC từ 3,8 trở lên, cao hơn mọi alpha công thức: khả năng xếp hạng của mô hình ổn định, còn lợi nhuận của chúng thay đổi nhiều theo giai đoạn, đúng như nhận xét về IC và Sharpe ở mục~\ref{sec:alpha}.
+  \item \textbf{Alpha dựa trên cấu trúc nến (H10, H04) yếu hơn và nhạy với độ trễ}: H10 lỗ khi trễ một phiên; H04 có khoảng tin cậy chứa 0 và lỗ trong năm 2026.
+  \item \textbf{Alpha thanh khoản và nén biến động (H01, H06) tiếp tục không có tín hiệu}, đúng như trên Development.
+  \item \textbf{Ảnh hưởng của việc đã xem OOS}: các alpha chưa từng chạy trên OOS (A01, A02, M05) đạt Sharpe 0,95--1,05, không kém các alpha đã chạy. Vì vậy không thấy dấu hiệu kết quả OOS bị thổi phồng do đã xem trước, dù nhóm không loại trừ được hoàn toàn ảnh hưởng gián tiếp.
+\end{itemize}
+
+\section{Hạn chế}
+\label{sec:han-che}
+
+\begin{itemize}
+  \item \textbf{OOS không còn là phép thử mù hoàn toàn.} M03 và M04 đã được đánh giá trên OOS ở Report~v1; H01--H10 đã từng được chạy trên giai đoạn này trước môn học. Nhóm không dùng bất kỳ con số OOS nào để chọn alpha trong v2 và đã ghi nhãn cho từng alpha (\Cref{tab:oos-16}), nhưng không thể loại trừ hoàn toàn ảnh hưởng gián tiếp.
+  \item \textbf{Thực thi}: lợi nhuận là lý thuyết, giả định khớp lệnh ở giá đóng cửa $t$. Trễ một phiên làm Sharpe giảm mạnh (mục~\ref{sec:chon}).
+  \item \textbf{Chi phí}: chỉ có phí tỷ lệ với turnover; chưa có tác động giá và phí vay để bán khống. Với mức phí thực tế, tín hiệu khó sinh lời ròng.
+  \item \textbf{Thiên lệch chọn lọc}: kết quả chính được chọn từ 16 ứng viên $\times$ 2 biến thể, và cách làm mượt được chọn từ 15 cách trên cùng dữ liệu. Thiên lệch đo được là nhỏ (mục~\ref{sec:chon}), nhưng khoảng tin cậy trong các bảng chính chưa hiệu chỉnh cho kiểm định bội.
+  \item \textbf{Siêu tham số}: số lá của GBDT và $\alpha$ của Ridge được chọn trên 2019--2023 ở Report~v1, tức là có nhìn vào một phần Development dùng để đánh giá.
+  \item \textbf{Phạm vi đặc trưng}: mô hình chưa dùng các đặc trưng từ giá mở/cao/thấp; ứng viên dùng 16 đặc trưng (M07, M08) đã được khai báo nhưng chưa kịp đánh giá.
+  \item \textbf{Đo lường}: lợi suất là lợi suất giá, chưa gồm cổ tức.
+\end{itemize}
+
+\section{Kết luận}
+\label{sec:ket-luan}
+
+Đồ án xây dựng một quy trình đánh giá tín hiệu xếp hạng lợi suất ngày cho rổ Russell~1000, theo đúng ba yêu cầu sau báo cáo giữa kỳ: danh mục long--short cân bằng, lợi nhuận close-to-close khớp với chân trời dự báo, và dữ liệu ngoài mẫu chỉ được mở một lần sau khi đã chốt phương pháp. Những kết quả chính:
+
+\begin{enumerate}
+  \item \textbf{Chất lượng dữ liệu và việc chống look-ahead quyết định độ tin cậy của mọi kết quả.} Nhóm phát hành phiên bản dữ liệu v2 với 356 sự kiện điều chỉnh có bằng chứng, và phát hiện rằng giá điều chỉnh lùi làm rò rỉ thông tin về các lần chia tách trong tương lai; nếu không sửa, chính công thức mẫu A01 sẽ cho một tín hiệu giả.
+  \item \textbf{Trên Development, một quy tắc chọn khai báo trước giữ lại 4 trong 16 ứng viên} (A01, H10, M04, H04). Danh mục gộp trung bình đều đạt Sharpe gross 1,67, trung tính với thị trường, nhưng yếu dần theo thời gian.
+  \item \textbf{Trên OOS 2024--2026, danh mục gộp giữ được tín hiệu với Sharpe gross 1,20 [0,25; 2,11]} và có lãi cả ba năm. Công thức mẫu A01, chưa từng chạy trên OOS, đạt 0,95 với khoảng tin cậy trên 0.
+  \item \textbf{Tín hiệu có ý nghĩa thống kê nhưng chưa phải là một chiến lược giao dịch}: phí hòa vốn chỉ 2,5--3~bps và trễ thực thi một phiên làm Sharpe giảm khoảng 40\%. Làm mượt trọng số nâng phí hòa vốn lên gần 5~bps trên OOS, vẫn chưa đủ cho mức phí thực tế.
+\end{enumerate}
+
+\textbf{Hướng phát triển.} (i) Đưa chi phí và độ trễ vào ngay mục tiêu huấn luyện, ví dụ dự báo lợi suất $t+2$ hoặc tối ưu trọng số có phạt turnover. (ii) Bổ sung các đặc trưng từ giá mở/cao/thấp vào mô hình học máy, vì các mô hình (kể cả M03, M05) cho khả năng xếp hạng ổn định nhất trên OOS. (iii) Thay quy tắc chọn cứng bằng cách gộp có trọng số được ước lượng theo walk-forward, để không bỏ sót các alpha tốt bị loại vì trùng lặp hoặc vì khoảng tin cậy rộng.

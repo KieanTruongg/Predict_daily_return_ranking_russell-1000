@@ -1,0 +1,100 @@
+% Báo cáo cuối kỳ – theo template HCMUT (Template_REPORT_2 trên Overleaf).
+% Biên dịch: pdflatex -shell-escape report.tex (chạy 2 lần để có mục lục).
+\documentclass[twoside,final]{hcmut-report}
+\usepackage{codespace}
+\usepackage[table]{xcolor}
+\usepackage{amsmath} % For math formulas
+\usepackage{url}     % For URL formatting
+\usepackage[most]{tcolorbox}
+\raggedbottom
+\usepackage{float}
+
+% Encodings
+\usepackage{gensymb,textcomp}
+\usepackage{newunicodechar}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{Σ}{\ensuremath{\Sigma}}
+\newunicodechar{·}{\ensuremath{\cdot}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{β}{\ensuremath{\beta}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{⁻}{\textsuperscript{\ensuremath{-}}}
+\newunicodechar{¹}{\textsuperscript{1}}
+\newunicodechar{⁴}{\textsuperscript{4}}
+\newunicodechar{⁶}{\textsuperscript{6}}
+
+% Better tables
+\usepackage{array,longtable,multicol,multirow,tabularx,makecell}
+\renewcommand\theadfont{\bfseries}
+
+% Better enum
+\usepackage{enumitem}
+\setlistdepth{6}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% Graphics
+\usepackage{caption,float}
+\captionsetup[table]{position=top,skip=4pt}
+\usepackage[export]{adjustbox}
+
+% References
+\usepackage[nameinlink]{cleveref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-\do\a\do\e\do\i\do\o\do\u\do\n\do\r\do\t}
+
+% Configurations
+\coursename{Đồ án tổng hợp \\ \Large{(CO3101)}}
+\reporttype{BÁO CÁO CUỐI KỲ}
+\title{\textcolor{blue}{\textbf{\Large\textit{DỰ ĐOÁN THỨ HẠNG TỶ SUẤT SINH LỜI HẰNG NGÀY TRONG RỔ RUSSELL 1000}}}}
+\instructor{
+& Phạm An Vinh &
+}
+\class{%
+& Học kỳ 261 &
+}
+\stuname{%
+    & Bùi Quang Nhân & 2412399 \\
+    & Phạm Lê Trường Kiên & 2411764 \\
+    & Lê Vĩnh Thiện & 2413281 \\
+    & Dương Minh Nhật & 2452889 \\
+}
+\reporttime{THÁNG 12 NĂM 2026}
+
+\graphicspath{{./}{../}}
+\begin{document}
+\pagenumbering{gobble}
+\coverpage
+
+\setcounter{page}{1}
+\pagenumbering{roman}
+\tableofcontents
+\listoftables
+\listoffigures
+
+\clearpage
+\section*{Phân công công việc}
+\addcontentsline{toc}{section}{Phân công công việc}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{lcX}
+\toprule
+\textbf{Thành viên} & \textbf{MSSV} & \textbf{Phụ trách} \\
+\midrule
+Bùi Quang Nhân & 2412399 & Alpha A01 (point-in-time), H06–H10, M05; chạy OOS; tổng hợp báo cáo \\
+Phạm Lê Trường Kiên & 2411764 & Dữ liệu, sổ điều chỉnh và phiên bản dữ liệu v2 \\
+Lê Vĩnh Thiện & 2413281 & Alpha H01–H05; turnover và chi phí giao dịch \\
+Dương Minh Nhật & 2452889 & Khung long–short, mô hình học máy, quy tắc chọn alpha, phương pháp \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\setcounter{page}{1}
+\pagenumbering{arabic}
+% ======================== %
+\input{section/noi_dung}
+
+\clearpage
+\end{document}

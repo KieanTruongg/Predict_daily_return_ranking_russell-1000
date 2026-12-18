@@ -1,0 +1,26 @@
+{
+  "features_cells_diff_vs_store": {
+    "ret_1d": 0,
+    "ret_5d": 0,
+    "ret_20d": 0,
+    "ret_60d": 0,
+    "mom_12m_skip_1m": 0,
+    "vol_realized_20d": 0,
+    "vol_realized_60d": 0,
+    "downside_deviation_20d": 0,
+    "amihud_illiq_20d": 0,
+    "volume_ratio_5_20": 0,
+    "log_dollar_volume_20d": 0,
+    "rsi_14d": 0,
+    "bollinger_pct_b_20d": 0
+  },
+  "models_vs_walk_forward": {
+    "rows_ref": 244994,
+    "rows_ours": 244994,
+    "rows_not_in_both": 0,
+    "M03_ridge_wf_ext_max_abs_diff": 0.0,
+    "M04_gbdt7_wf_ext_max_abs_diff": 0.0,
+    "M05_ridge_rankfeat_wf_ext_max_abs_diff": 0.0,
+    "M06_lambdarank_wf_ext_max_abs_diff": 0.0
+  }
+}

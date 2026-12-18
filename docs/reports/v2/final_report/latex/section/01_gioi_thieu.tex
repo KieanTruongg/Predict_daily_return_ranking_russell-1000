@@ -18,7 +18,7 @@ Báo cáo giữa kỳ (Report~v1, tháng 11/2026) đã xây xong quy trình dữ
 \begin{enumerate}
   \item \textbf{Đánh giá dự báo bằng danh mục long--short cân bằng} tạo trực tiếp từ score, thay cho backtest Top-20. Cách làm này dùng toàn bộ bảng xếp hạng thay vì chỉ 20 mã đầu, và cho phép so sánh mọi alpha theo cùng một thước đo (mục~\ref{sec:phuong-phap}).
   \item \textbf{Đo lợi nhuận close-to-close khớp với chân trời dự báo}: vị thế lập theo score ngày $t$ được tính lãi lỗ bằng lợi suất từ đóng cửa $t$ đến đóng cửa $t+1$, đúng với thứ mà mô hình được huấn luyện để dự báo.
-  \item \textbf{Không mở dữ liệu ngoài mẫu (OOS) cho đến khi chốt phương pháp.} Mọi lựa chọn (alpha nào, quy tắc chọn, cách gộp, cách giảm turnover) chỉ được làm trên dữ liệu Development 2000--2023. Dữ liệu 2024--2026 chỉ được chạy đúng một lần ở cuối, bằng một script đã khóa (mục~\ref{sec:oos}).
+  \item \textbf{Không mở dữ liệu ngoài mẫu (OOS) cho đến khi chốt phương pháp.} Mọi lựa chọn (alpha nào, quy tắc chọn, cách gộp, cách giảm turnover) chỉ được làm trên dữ liệu Development 2000--2023. Dữ liệu 2024--2026 chỉ được chạy đúng một lần ở cuối, bằng một script đã khóa, sau khi chốt phương pháp và gửi đề xuất xin ý kiến giảng viên (mục~\ref{sec:oos} nêu rõ việc nhóm chưa nhận được phản hồi trước khi chạy).
 \end{enumerate}
 
 \subsection{Quy trình tổng thể}
@@ -54,7 +54,7 @@ Báo cáo giữa kỳ (Report~v1, tháng 11/2026) đã xây xong quy trình dữ
   \end{scope}
 \end{tikzpicture}
 \end{adjustbox}
-\caption{Quy trình của phiên bản v2. Mọi lựa chọn nằm trong khung nét đứt, chỉ dùng dữ liệu đến 29/12/2023.}
+\caption{Quy trình của phiên bản v2. Mọi lựa chọn nằm trong khung nét đứt, chỉ dùng dữ liệu đến 29/12/2023 (trừ ảnh hưởng gián tiếp của việc một số alpha từng được xem trên OOS, nêu ở mục~\ref{sec:oos-tung-ung-vien}).}
 \label{fig:quy-trinh}
 \end{figure}
 
@@ -63,7 +63,7 @@ Báo cáo giữa kỳ (Report~v1, tháng 11/2026) đã xây xong quy trình dữ
 \begin{itemize}
   \item Từ 16 alpha ứng viên, một quy tắc chọn cố định giữ lại 4 alpha: A01 (đảo chiều giá 5 ngày, công thức mẫu của giảng viên), H10 (áp lực mua/bán trong phiên), M04 (mô hình GBDT) và H04 (cấu trúc nến trong ngày).
   \item Danh mục gộp trung bình đều C01 đạt Sharpe gross \textbf{1,67} [khoảng tin cậy 95\%: 1,17; 2,16] trên walk-forward 2005--2023, nhưng tín hiệu yếu dần theo thời gian và rất nhạy với chi phí giao dịch (hòa vốn ở khoảng 3~bps) và với độ trễ thực thi.
-  \item Trên dữ liệu ngoài mẫu 02/01/2024 -- 30/10/2026, chạy một lần với phương pháp giữ nguyên, C01 đạt Sharpe gross \textbf{1,19} [0,25; 2,11] và dương ở cả ba năm 2024, 2025, 2026. Ba trong bốn thành phần của C01 từng được chạy trên giai đoạn này trước v2; A01, thành phần chưa từng chạy, đạt 0,95 [0,05; 1,77]. Tín hiệu vẫn tồn tại ngoài mẫu nhưng yếu hơn trên Development, và giống như trên Development, không chịu được phí 5~bps hay trễ thực thi một phiên.
+  \item Trên dữ liệu ngoài mẫu 02/01/2024 -- 30/10/2026, chạy một lần với phương pháp giữ nguyên, C01 đạt Sharpe gross \textbf{1,19} [0,25; 2,11] và dương ở cả ba năm 2024, 2025, 2026. Ba trong bốn thành phần của C01 từng được chạy trên giai đoạn này trước v2; A01, công thức mẫu của giảng viên (bản thân chưa từng chạy trên OOS, xem mục~\ref{sec:oos-tung-ung-vien}), đạt 0,95 [0,05; 1,77]. Tín hiệu vẫn tồn tại ngoài mẫu nhưng yếu hơn so với trên Development, và giống như trên Development, không chịu được phí 5~bps hay trễ thực thi một phiên.
 \end{itemize}
 
 \subsection{Cấu trúc báo cáo}
@@ -142,7 +142,7 @@ Giá được điều chỉnh lùi theo các lần chia tách cổ phiếu; lợ
 \midrule
 Sự kiện trong sổ điều chỉnh & 19 & 356 & Mỗi sự kiện có bằng chứng (SEC 8-K hoặc dữ liệu gốc); gồm bốn nhóm dưới đây \\
 Bổ sung hệ số chia tách/gộp & 5 & 5 & Gộp cổ phiếu (reverse split) bị thiếu hệ số trong dữ liệu gốc (CHK, CRC, ADCT, AA, DYN) \\
-Spin-off, gián đoạn doanh nghiệp & 4 & 20 & 16 ca mới (F, TYC, MOT, UTX, \dots); 2 ca giữ nguyên vì là biến động thật \\
+Spin-off, gián đoạn doanh nghiệp & 4 & 20 & 16 ca mới (F, TYC, MOT, UTX, \dots); ngoài ra 2 ca CHK, AMC được giữ nguyên vì là biến động thật \\
 Cách ly toàn bộ nến ngày & 6 & 8 & Lỗi ngay ở giá đóng cửa \\
 Cách ly riêng trường O/H/L & 4 & 323 & Chỉ loại Open/High/Low lỗi, giữ giá đóng cửa \\
 Số dòng của bộ dữ liệu huấn luyện & 5.514.324 & 5.510.546 & Cửa sổ trượt đi qua ô mới bị cách ly trở thành NaN \\
@@ -170,7 +170,7 @@ Mỗi ngày $t$, score $s_{i,t}$ của mọi mã trong universe được biến 
   w_{i,t} = \frac{a_{i,t}}{\sum_{j \in U_t} |a_{j,t}|}.
   \label{eq:weights}
 \end{equation}
-Nếu ngày $t$ có ít hơn 2 mã hợp lệ hoặc mẫu số bằng 0, mọi trọng số của ngày đó bằng 0. Mã có score trên trung bình được mua ($w > 0$), mã dưới trung bình bị bán khống ($w < 0$). Danh mục luôn trung tính về tiền ($\sum_i w_{i,t} = 0$) với tổng giá trị tuyệt đối (gross) bằng 1, mỗi chân 0,5. Mọi alpha, kể cả score của mô hình học máy, đi qua cùng một công thức này nên so sánh được trực tiếp với nhau. Công thức raw đúng với ví dụ trong nhận xét của giảng viên; nhóm chọn \textbf{rank} làm biến thể chính vì nó không phụ thuộc thang đo của score và không bị vài giá trị ngoại lai chi phối. Trên Development, ảnh hưởng này rõ nhất ở các alpha nhân với mức thanh khoản hoặc khối lượng: H01 raw có độ biến động 29,4\%/năm và max drawdown $-$83\%, so với 5,1\% và $-$18\% ở rank; H10 raw chỉ đạt Sharpe 0,65 so với 1,19 ở rank. Kết quả raw được báo kèm ở mọi bảng, và quy tắc chọn ở mục~\ref{sec:chon} cho cùng bốn alpha với cả hai biến thể.
+Nếu ngày $t$ có ít hơn 2 mã hợp lệ hoặc mẫu số bằng 0, mọi trọng số của ngày đó bằng 0. Mã có score trên trung bình được mua ($w > 0$), mã dưới trung bình bị bán khống ($w < 0$). Danh mục luôn trung tính về tiền ($\sum_i w_{i,t} = 0$) với tổng giá trị tuyệt đối (gross) bằng 1, mỗi chân 0,5. Mọi alpha, kể cả score của mô hình học máy, đi qua cùng một công thức này nên so sánh được trực tiếp với nhau. Công thức raw đúng với ví dụ trong nhận xét của giảng viên; nhóm đề xuất \textbf{rank} làm biến thể chính từ trước, vì lý do nguyên tắc: nó không phụ thuộc thang đo của score và không bị vài giá trị ngoại lai chi phối. Các con số dưới đây chỉ để minh họa, và không phải alpha nào cũng tốt hơn ở rank (ví dụ M04: raw 1,34, rank 1,13). Trên Development, ảnh hưởng của giá trị ngoại lai rõ nhất ở các alpha nhân với mức thanh khoản hoặc khối lượng: H01 raw có độ biến động 29,4\%/năm và max drawdown $-$83\%, so với 5,1\% và $-$18\% ở rank; H10 raw chỉ đạt Sharpe 0,65 so với 1,19 ở rank. Kết quả raw được báo kèm ở mọi bảng, và quy tắc chọn ở mục~\ref{sec:chon} cho cùng bốn alpha với cả hai biến thể.
 
 \subsection{Lợi nhuận và các chỉ số}
 
@@ -184,7 +184,7 @@ Lợi nhuận (PnL) của danh mục trong ngày $t+1$ và các chỉ số năm 
   \label{eq:pnl}
 \end{equation}
 
-PnL ở đây là \emph{gross} (chưa trừ phí giao dịch) và là một \emph{đánh giá tín hiệu lý thuyết}: score chỉ có sau khi đóng cửa ngày $t$, nên trên thực tế không thể khớp lệnh ngay tại giá đóng cửa $t$. Vì vậy, nhóm báo thêm kịch bản \textbf{trễ một phiên}, trong đó trọng số $w_t$ được hưởng lợi suất $r_{t+2}$. Vị thế không có lợi suất $t+1$ (do hủy niêm yết hoặc ngừng giao dịch) được tính lợi suất 0; phần này trung bình chỉ chiếm khoảng 0,02\% gross mỗi ngày.
+PnL ở đây là \emph{gross} (chưa trừ phí giao dịch) và là một \emph{đánh giá tín hiệu lý thuyết}: score chỉ có sau khi đóng cửa ngày $t$, nên trên thực tế không thể khớp lệnh ngay tại giá đóng cửa $t$. Vì vậy, nhóm báo thêm kịch bản \textbf{trễ một phiên}, trong đó trọng số $w_t$ được hưởng lợi suất $r_{t+2}$. Vị thế không có lợi suất $t+1$ (do hủy niêm yết hoặc ngừng giao dịch) được tính lợi suất 0; phần này trung bình chỉ chiếm khoảng 0,01--0,03\% gross mỗi ngày (riêng H01 raw là 0,13\%).
 
 Các chỉ số được báo cáo cho mọi alpha và mọi biến thể (định nghĩa chi tiết ở phụ lục~\ref{app:thuat-ngu}):
 \begin{itemize}

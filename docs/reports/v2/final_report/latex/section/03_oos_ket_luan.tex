@@ -3,7 +3,7 @@
 
 \subsection{Quy trình chạy một lần}
 
-Feedback v1 yêu cầu chỉ mở OOS ở bước cuối, sau khi nhóm và giảng viên đã thống nhất phương pháp. Sau khi hoàn tất mọi thử nghiệm trên Development, nhóm gửi giảng viên bản đề xuất chốt phương pháp kèm ba câu hỏi: có đồng ý quy trình chạy một lần hay không, có đồng ý cách ghi nhãn các alpha từng được xem trên OOS hay không, và nên huấn luyện mô hình một lần hay huấn luyện lại đầu mỗi năm 2025, 2026. Vì hạn nộp báo cáo là 20/12/2026, trong thư gửi giảng viên nhóm xin phép được chạy theo quy trình đã gửi nếu đến hết ngày 17/12 chưa nhận được góp ý khác. Đến ngày 18/12 vẫn chưa có phản hồi, nhóm áp dụng nguyên phương án đã nêu trong đề xuất, chọn phương án thận trọng hơn cho câu hỏi thứ ba (huấn luyện một lần, không huấn luyện lại), và chạy OOS \textbf{đúng một lần} vào ngày 18/12/2026 theo ba bước:
+Feedback v1 yêu cầu chỉ mở OOS ở bước cuối, sau khi nhóm và giảng viên đã thống nhất phương pháp. Sau khi hoàn tất mọi thử nghiệm trên Development, nhóm gửi giảng viên bản đề xuất chốt phương pháp kèm ba câu hỏi: có đồng ý quy trình chạy một lần hay không, có đồng ý cách ghi nhãn các alpha từng được xem trên OOS hay không, và nên huấn luyện mô hình một lần hay huấn luyện lại đầu mỗi năm 2025, 2026. Vì hạn nộp báo cáo là 20/12/2026, trong thư gửi giảng viên nhóm xin phép được chạy theo quy trình đã gửi nếu đến hết ngày 17/12 chưa nhận được góp ý khác. Đến ngày 18/12 nhóm vẫn chưa nhận được phản hồi. Như vậy điều kiện ``đã thống nhất với giảng viên'' trong feedback v1 chưa được đáp ứng trọn vẹn: nhóm đã xin ý kiến nhưng chưa có xác nhận. Vì hạn nộp, nhóm chạy OOS \textbf{đúng một lần} vào ngày 18/12/2026, theo nguyên quy trình đã gửi và theo phương án mặc định đã ghi sẵn trong đề xuất cho câu hỏi thứ ba (huấn luyện một lần, không huấn luyện lại). Các kết quả trên Development (mục~\ref{sec:alpha}--\ref{sec:chi-phi}) được chốt trước và không phụ thuộc vào lần chạy này; nếu giảng viên đánh giá việc mở OOS là chưa phù hợp, các kết luận trên Development vẫn giữ nguyên. Quy trình gồm ba bước:
 
 \begin{enumerate}
   \item \textbf{Khóa trước khi chạy.} Mã nguồn được cố định ở commit \texttt{9247f95}, dữ liệu ở phiên bản \texttt{data\_v2\_20261209}; danh sách alpha của C01 (A01, H10, M04, H04) và cách làm mượt (EMA~0,3 + đệm~0,5) được đọc từ kết quả trên Development, không nhập tay. Script từ chối chạy nếu thư mục mã nguồn có thay đổi chưa commit, nếu dữ liệu sai phiên bản, hoặc nếu kết quả OOS đã tồn tại.
@@ -15,7 +15,7 @@ Feedback v1 yêu cầu chỉ mở OOS ở bước cuối, sau khi nhóm và gi�
 
 \subsection{Danh mục gộp C01}
 
-Bản thân C01 chưa từng được chạy trên OOS, nhưng ba trong bốn thành phần của nó đã từng tiếp xúc với dữ liệu 2024--2026: M04 ở Report~v1, H10 và H04 trong nhánh thử nghiệm cá nhân trước v2 (chi tiết ở mục~\ref{sec:oos-tung-ung-vien}). Vì vậy kết quả dưới đây nên được đọc cùng với kết quả của A01, thành phần chưa từng chạy trên OOS.
+Bản thân C01 chưa từng được chạy trên OOS, nhưng ba trong bốn thành phần của nó đã từng tiếp xúc với dữ liệu 2024--2026: M04 ở Report~v1, H10 và H04 trong nhánh thử nghiệm cá nhân trước v2 (chi tiết ở mục~\ref{sec:oos-tung-ung-vien}). Vì vậy kết quả dưới đây nên được đọc cùng với kết quả của A01, công thức mẫu do giảng viên cho trước (bản thân A01 chưa từng chạy trên OOS, nhưng biến thể trễ một phiên H02 đã từng chạy; xem mục~\ref{sec:oos-tung-ung-vien}).
 
 \begin{table}[H]
 \centering
@@ -86,16 +86,16 @@ EMA 0,3 + đệm 0,5, trễ 1 phiên & 0,42 & 0,05 & $-$0,50 & $-$1,41 \\
 
 Nhận xét:
 \begin{itemize}
-  \item \textbf{Tín hiệu tồn tại ngoài mẫu.} Sharpe 1,19 thấp hơn 1,67 của Development nhưng cận dưới khoảng tin cậy vẫn trên 0, và cả ba năm đều có lãi. Mức 1,19 nằm giữa Sharpe của các giai đoạn 2013--2018 (1,25) và 2019--2023 (0,73), phù hợp với xu hướng suy giảm đã thấy trên Development.
+  \item \textbf{Tín hiệu tồn tại ngoài mẫu.} Sharpe 1,19 thấp hơn 1,67 của Development nhưng cận dưới khoảng tin cậy bootstrap vẫn trên 0, và cả ba năm đều có lãi. Theo kiểm định $t$ thông thường, C01 vừa đạt ngưỡng 5\% ($t = 2{,}0$) còn A01 chưa đạt ($t = 1{,}6$); khoảng tin cậy bootstrap trên OOS hẹp hơn xấp xỉ chuẩn, nên kết luận về ý nghĩa thống kê ở đây cần đọc thận trọng. Mức 1,19 nằm giữa Sharpe của các giai đoạn 2013--2018 (1,25) và 2019--2023 (0,73), phù hợp với xu hướng suy giảm đã thấy trên Development.
   \item \textbf{Đa dạng hóa vẫn có tác dụng}: C01 cao hơn mọi thành phần (0,36--0,95). Tương quan lợi nhuận ngày giữa các thành phần trên OOS là 0,20--0,62 (rank; tệp \texttt{component\_correlation\_oos.csv}), tương tự Development (0,13--0,59).
   \item \textbf{Chi phí và độ trễ vẫn là điểm yếu chính.} Phí hòa vốn của C01 cơ sở chỉ 2,5~bps; ở 5~bps Sharpe ròng là $-$1,21, cả khoảng tin cậy nằm dưới 0. Bản làm mượt nâng phí hòa vốn lên 4,7~bps nhưng ở 5~bps chỉ còn khoảng 0 ($-$0,05), thấp hơn mức 0,44 trên Development. Trễ một phiên làm Sharpe gross giảm 41\% (1,19 $\to$ 0,70), nhẹ hơn mức giảm 54\% trên Development (1,67 $\to$ 0,76) nhưng cùng chiều.
-  \item \textbf{Đoạn 07--10/2026} (86 ngày cuối) được báo riêng vì hai lý do: đây là giai đoạn chưa từng xuất hiện trong Report~v1 (Report~v1 dừng ở 06/2026), và danh sách thành viên rổ cho đoạn này được dựng từ bản chụp ngày 15/09/2026 rồi áp từ 01/07/2026 (mục~\ref{sec:du-lieu}), nên có thể chứa một chút thông tin nhìn trước về thành viên. Sharpe của đoạn này là 1,56 [0,06; 3,56], nhưng mẫu quá ngắn để kết luận: sai số chuẩn của Sharpe năm hóa trên 86 ngày vào khoảng 1,7\cite{lo2002}. Hai năm 2024 và 2025, dùng danh sách chốt cuối tháng 6 đúng quy ước, C01 đạt 1,51 và 1,34.
+  \item \textbf{Đoạn 07--10/2026} (86 ngày cuối) được báo riêng vì danh sách thành viên rổ cho đoạn này được dựng từ bản chụp ngày 15/09/2026 rồi áp từ 01/07/2026 (mục~\ref{sec:du-lieu}), nên có thể chứa một chút thông tin nhìn trước về thành viên. Đoạn này nằm ngoài phạm vi chính của Report~v1 (624 phiên đến 30/06/2026), nhưng IC của M03, M04 trên đoạn này đã được tính trong phần mở rộng của lần đánh giá v1. Sharpe của C01 trên đoạn này là 1,56, nhưng mẫu quá ngắn để kết luận: sai số chuẩn của Sharpe năm hóa trên 86 ngày vào khoảng 1,7\cite{lo2002}. Hai năm 2024 và 2025, dùng danh sách chốt cuối tháng 6 đúng quy ước, C01 đạt 1,51 và 1,34.
 \end{itemize}
 
 \subsection{Từng ứng viên}
 \label{sec:oos-tung-ung-vien}
 
-Một số ứng viên đã từng được chạy trên giai đoạn 2024--2026 trước khi v2 bắt đầu, nên OOS không còn hoàn toàn ``mù'' với chúng. Để người đọc tự đánh giá, cột thứ hai của \Cref{tab:oos-16} ghi rõ tình trạng này: \emph{Có (v1)} là đã được đánh giá trên OOS trong Report~v1 (khi đó chỉ đo Rank IC và danh mục long-only Top 20 open-to-close trên dữ liệu v1, chưa đo PnL long--short close-to-close); \emph{Có} là công thức đã được chạy trên dữ liệu 2024--2026 trong nhánh thử nghiệm cá nhân của thành viên nhóm, trên bộ dữ liệu sơ bộ riêng, trước khi nhóm thống nhất quy trình v2 (các số OOS cũ đã bị xóa và không dùng để chọn alpha); \emph{Một phần} là một phiên bản khác của mô hình đã được chạy; \emph{Chưa} là chưa từng chạy.
+Một số ứng viên đã từng được chạy trên giai đoạn 2024--2026 trước khi v2 bắt đầu, nên OOS không còn hoàn toàn ``mù'' với chúng. Để người đọc tự đánh giá, cột thứ hai của \Cref{tab:oos-16} ghi rõ tình trạng này: \emph{Có (v1)} là đã được đánh giá trên OOS trong Report~v1 (khi đó chỉ đo Rank IC và danh mục long-only Top 20 open-to-close trên dữ liệu v1, chưa đo PnL long--short close-to-close); \emph{Có} là công thức đã được chạy trên dữ liệu 2024--2026 trong nhánh thử nghiệm cá nhân của thành viên nhóm, trên bộ dữ liệu sơ bộ riêng, trước khi nhóm thống nhất quy trình v2 (các số OOS cũ đã bị xóa và không dùng để chọn alpha); \emph{Một phần} là một phiên bản khác của mô hình đã được chạy; \emph{Chưa} là chưa từng chạy. A01 và A02 mang nhãn \emph{Chưa}, nhưng là biến thể gần của H02 (A01 trễ một phiên, tương quan PnL với A01 là 0,78 trên Development), vốn đã từng chạy trên giai đoạn này.
 
 \begin{table}[H]
 \centering
@@ -132,12 +132,12 @@ H06 & Có & $-$0,95 [$-$2,16; 0,23] & $-$0,89 & $-$0,006 ($-$2,0) & $-$0,67 & 0,
 
 Nhận xét:
 \begin{itemize}
-  \item \textbf{A01, công thức mẫu của giảng viên và chưa từng chạy trên OOS, giữ được tín hiệu}: Sharpe 0,95 với cận dưới khoảng tin cậy trên 0, và vẫn đạt 0,84 khi trễ một phiên. Đây là bằng chứng sạch nhất trong báo cáo, vì A01 không chịu ảnh hưởng của việc đã xem OOS.
-  \item \textbf{Quy tắc chọn tách được tín hiệu khỏi nhiễu, nhưng chưa chọn được các alpha tốt nhất.} Các ứng viên bị loại vì không có ý nghĩa thống kê (C1) có Sharpe OOS trung bình 0,17; các ứng viên bị loại chỉ vì trùng lặp (C4) đạt 0,89, ngang với nhóm được chọn (0,78). Tương quan hạng giữa Sharpe Development và Sharpe OOS của 16 ứng viên là 0,43 (rank) và 0,50 (raw): thứ hạng trên Development có giá trị dự báo, nhưng không cao.
+  \item \textbf{A01, công thức mẫu của giảng viên, giữ được tín hiệu}: Sharpe 0,95 với cận dưới khoảng tin cậy bootstrap trên 0 (thống kê $t$ thông thường là 1,6), và vẫn đạt 0,84 khi trễ một phiên. A01 do giảng viên cho trước nên không bị chọn theo kết quả. Bản thân A01 chưa từng chạy trên OOS, nhưng H02 (A01 trễ một phiên) đã từng chạy, nên đây là bằng chứng ít chịu ảnh hưởng của việc đã xem OOS nhất trong báo cáo, chứ không hoàn toàn mù.
+  \item \textbf{Quy tắc chọn loại được các alpha yếu nhất, nhưng chưa chọn được các alpha tốt nhất.} Các ứng viên bị loại vì không có ý nghĩa thống kê (C1) có Sharpe OOS trung bình 0,17: điều kiện này loại được ba alpha yếu nhất trên OOS (H01, H05, H06), nhưng cũng loại hai mô hình tuyến tính có kết quả OOS tốt (M03, M05); các ứng viên bị loại chỉ vì trùng lặp (C4) đạt 0,89, ngang với nhóm được chọn (0,78). Tương quan hạng giữa Sharpe Development và Sharpe OOS của 16 ứng viên là 0,43 (rank) và 0,50 (raw): thứ hạng trên Development có giá trị dự báo, nhưng không cao.
   \item \textbf{Các mô hình tuyến tính tốt hơn kỳ vọng.} M03 và M05 bị loại vì khoảng tin cậy chứa 0 trên Development (Sharpe 0,29 và 0,27), nhưng đạt 1,11 và 0,97 trên OOS. Cả bốn mô hình học máy có thống kê $t$ của IC từ 3,8 trở lên, cao hơn mọi alpha công thức: khả năng xếp hạng của mô hình ổn định, còn lợi nhuận của chúng thay đổi nhiều theo giai đoạn, đúng như nhận xét về IC và Sharpe ở mục~\ref{sec:alpha}.
   \item \textbf{Alpha dựa trên cấu trúc nến (H10, H04) yếu hơn và nhạy với độ trễ}: H10 lỗ khi trễ một phiên; H04 có khoảng tin cậy chứa 0 và lỗ trong năm 2026.
-  \item \textbf{Alpha thanh khoản và nén biến động (H01, H06) tiếp tục không có tín hiệu}, đúng như trên Development.
-  \item \textbf{Ảnh hưởng của việc đã xem OOS}: các alpha chưa từng chạy trên OOS (A01, A02, M05) đạt Sharpe 0,95--1,05, không kém các alpha đã chạy. Vì vậy không thấy dấu hiệu kết quả OOS bị thổi phồng do đã xem trước, dù nhóm không loại trừ được hoàn toàn ảnh hưởng gián tiếp.
+  \item \textbf{Alpha thanh khoản và nén biến động (H01, H06) tiếp tục không sinh lời}, đúng như trên Development; IC của chúng trên OOS thậm chí âm ($t = -2{,}6$ và $-2{,}0$).
+  \item \textbf{Ảnh hưởng của việc đã xem OOS}: các alpha mang nhãn \emph{Chưa} (A01, A02, M05) đạt Sharpe 0,95--1,05, không kém các alpha đã chạy. Phép so sánh này không hoàn toàn sạch vì A01, A02 là biến thể gần của H02. Vì vậy không thấy dấu hiệu kết quả OOS bị thổi phồng do đã xem trước, dù nhóm không loại trừ được hoàn toàn ảnh hưởng gián tiếp.
 \end{itemize}
 
 \section{Hạn chế}
@@ -148,23 +148,23 @@ Nhận xét:
   \item \textbf{Thực thi}: lợi nhuận là lý thuyết, giả định khớp lệnh ở giá đóng cửa $t$. Trễ một phiên làm Sharpe giảm mạnh (mục~\ref{sec:chon}).
   \item \textbf{Chi phí}: chỉ có phí tỷ lệ với turnover; chưa có tác động giá và phí vay để bán khống. Với mức phí thực tế, tín hiệu khó sinh lời ròng.
   \item \textbf{Quy tắc chọn không hoàn toàn ``mù''}: quy tắc C1--C4 được viết sau khi nhóm đã xem kết quả Development của A01, A02, M03, M04 và đã có số in-sample của H01--H10 từ nhánh thử nghiệm cá nhân; chỉ M05 và M06 được chạy sau khi quy tắc đã cố định. Ngoài ra H09 ($t = 2{,}90$) nằm sát ngưỡng C3 và sẽ qua ngưỡng ($t = 3{,}07$) nếu dùng sai số chuẩn Newey--West.
-  \item \textbf{Thiên lệch chọn lọc}: kết quả chính được chọn từ 16 ứng viên $\times$ 2 biến thể, và cách làm mượt được chọn từ 15 cách trên cùng dữ liệu. Thiên lệch đo được là nhỏ (mục~\ref{sec:chon}), nhưng khoảng tin cậy trong các bảng chính chưa hiệu chỉnh cho kiểm định bội.
+  \item \textbf{Thiên lệch chọn lọc}: kết quả chính được chọn từ 16 ứng viên $\times$ 2 biến thể, và cách làm mượt được chọn từ 15 biến thể trên cùng dữ liệu. Thiên lệch đo được là nhỏ (mục~\ref{sec:chon}), nhưng khoảng tin cậy trong các bảng chính chưa hiệu chỉnh cho kiểm định bội.
   \item \textbf{Siêu tham số}: số lá của GBDT và $\alpha$ của Ridge được chọn trên 2019--2023 ở Report~v1, tức là có nhìn vào một phần Development dùng để đánh giá. Tuy vậy, Sharpe của M04 ở 2005--2012 và 2013--2018 (1,49 và 1,35), hai giai đoạn không dùng để chọn siêu tham số, cao hơn hẳn ở 2019--2023 (0,58), nên kết quả của M04 không đến từ việc khớp siêu tham số với 2019--2023.
   \item \textbf{Phạm vi đặc trưng}: mô hình chưa dùng các đặc trưng từ giá mở/cao/thấp; ứng viên dùng 16 đặc trưng (M07, M08) đã được khai báo nhưng chưa kịp đánh giá.
-  \item \textbf{Thành phần rổ}: danh sách Russell~1000 được xấp xỉ bằng bản chốt hằng năm, chưa phản ánh các thay đổi giữa niên độ; đoạn 07--10/2026 dùng bản chụp ngày 15/09/2026.
+  \item \textbf{Thành phần rổ}: danh sách Russell~1000 được xấp xỉ bằng bản chốt hằng năm, chưa phản ánh các thay đổi giữa niên độ; đoạn 07--10/2026 dùng bản chụp ngày 15/09/2026. Bốn điều chỉnh dữ liệu phát hiện sau phiên bản v2 (CORR\_357--360) không được đưa vào, để Development và OOS dùng cùng một bộ dữ liệu.
   \item \textbf{Đo lường}: lợi suất là lợi suất giá, chưa gồm cổ tức.
 \end{itemize}
 
 \section{Kết luận}
 \label{sec:ket-luan}
 
-Đồ án xây dựng một quy trình đánh giá tín hiệu xếp hạng lợi suất ngày cho rổ Russell~1000, theo đúng ba yêu cầu sau báo cáo giữa kỳ: danh mục long--short cân bằng, lợi nhuận close-to-close khớp với chân trời dự báo, và dữ liệu ngoài mẫu chỉ được mở một lần sau khi đã chốt phương pháp. Những kết quả chính:
+Đồ án xây dựng một quy trình đánh giá tín hiệu xếp hạng lợi suất ngày cho rổ Russell~1000, theo đúng ba yêu cầu sau báo cáo giữa kỳ: danh mục long--short cân bằng, lợi nhuận close-to-close khớp với chân trời dự báo, và dữ liệu ngoài mẫu chỉ được mở một lần sau khi đã chốt phương pháp. Với yêu cầu thứ ba, nhóm đã gửi đề xuất và xin ý kiến giảng viên nhưng chưa nhận được phản hồi trước khi chạy (mục~\ref{sec:oos}). Những kết quả chính:
 
 \begin{enumerate}
   \item \textbf{Chất lượng dữ liệu và việc chống look-ahead quyết định độ tin cậy của mọi kết quả.} Nhóm phát hành phiên bản dữ liệu v2 với 356 sự kiện điều chỉnh có bằng chứng, và phát hiện rằng giá điều chỉnh lùi làm rò rỉ thông tin về các lần chia tách trong tương lai; nếu không sửa, chính công thức mẫu A01 sẽ cho một tín hiệu giả.
   \item \textbf{Trên Development, một quy tắc chọn cố định (ngưỡng không đổi trong suốt v2) giữ lại 4 trong 16 ứng viên} (A01, H10, M04, H04). Danh mục gộp trung bình đều đạt Sharpe gross 1,67, trung tính với thị trường, nhưng yếu dần theo thời gian.
-  \item \textbf{Trên OOS 2024--2026, danh mục gộp giữ được tín hiệu với Sharpe gross 1,19 [0,25; 2,11]} và có lãi cả ba năm. Công thức mẫu A01, chưa từng chạy trên OOS, đạt 0,95 với khoảng tin cậy trên 0.
-  \item \textbf{Tín hiệu có ý nghĩa thống kê nhưng chưa phải là một chiến lược giao dịch}: phí hòa vốn chỉ 2,5--3~bps và trễ thực thi một phiên làm Sharpe giảm 41--54\%. Làm mượt trọng số nâng phí hòa vốn lên gần 5~bps trên OOS, vẫn chưa đủ cho mức phí thực tế.
+  \item \textbf{Trên OOS 2024--2026, danh mục gộp giữ được tín hiệu với Sharpe gross 1,19 [0,25; 2,11]} và có lãi cả ba năm. Công thức mẫu A01 của giảng viên đạt 0,95, với khoảng tin cậy bootstrap trên 0 nhưng thống kê $t$ thông thường chỉ 1,6.
+  \item \textbf{Tín hiệu dương, ở ngưỡng có ý nghĩa thống kê, nhưng chưa phải là một chiến lược giao dịch}: phí hòa vốn chỉ 2,5--3~bps và trễ thực thi một phiên làm Sharpe giảm 41--54\%. Làm mượt trọng số nâng phí hòa vốn lên gần 5~bps trên OOS, vẫn chưa đủ cho mức phí thực tế.
 \end{enumerate}
 
 \textbf{Hướng phát triển.} (i) Đưa chi phí và độ trễ vào ngay mục tiêu huấn luyện, ví dụ dự báo lợi suất $t+2$ hoặc tối ưu trọng số có phạt turnover. (ii) Bổ sung các đặc trưng từ giá mở/cao/thấp vào mô hình học máy, vì các mô hình (kể cả M03, M05) cho khả năng xếp hạng ổn định nhất trên OOS. (iii) Thay quy tắc chọn cứng bằng cách gộp có trọng số được ước lượng theo walk-forward, để không bỏ sót các alpha tốt bị loại vì trùng lặp hoặc vì khoảng tin cậy rộng.

@@ -1,7 +1,7 @@
 \section{Alpha ứng viên và mô hình học máy}
 \label{sec:alpha}
 
-Nhóm xét 16 alpha ứng viên, chia làm hai loại: 12 alpha công thức (có dạng tường minh, không học từ dữ liệu) và 4 mô hình học máy. Danh sách ứng viên được cố định trước khi chạy đánh giá.
+Nhóm xét 16 alpha ứng viên, chia làm hai loại: 12 alpha công thức (có dạng tường minh, không học từ dữ liệu) và 4 mô hình học máy. Danh sách 16 ứng viên được hình thành qua hai đợt (4 ứng viên ban đầu A01, A02, M03, M04, rồi thêm 12 ứng viên; mục~\ref{sec:chon}) và được cố định trước khi chạy đánh giá trên dữ liệu v2.
 
 \subsection{Alpha công thức}
 
@@ -72,7 +72,7 @@ Số lá của GBDT và hệ số $\alpha$ của Ridge được chọn ở Repor
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{Mười sáu ứng viên trên walk-forward 2005--2023 (gross; 4.781 ngày với alpha công thức, 4.780 ngày với mô hình học máy), xếp theo Sharpe rank.}
+\caption{Mười sáu ứng viên trên walk-forward 2005--2023 (gross; 4.781 ngày với alpha công thức, 4.780 ngày với mô hình học máy), xếp theo Sharpe rank. Cột ``Kết quả'' theo biến thể rank; với raw, quy tắc chọn cùng bốn alpha nhưng lý do loại của H01, H03, H06 hơi khác.}
 \label{tab:dev-16}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lccccccl}
@@ -103,7 +103,7 @@ H05 & 0,04 [$-$0,40; 0,46] & 0,04 / 0,26 / $-$0,12 & $-$10,7\% & $-$0,19 & 0,004
 Nhận xét:
 \begin{itemize}
   \item \textbf{Đảo chiều ngắn hạn là nguồn tín hiệu ổn định nhất trong các alpha công thức.} A01, A02, H02, H03 đều có khoảng tin cậy của Sharpe nằm trên 0. Tuy nhiên lợi nhuận hằng ngày của chúng tương quan với nhau từ 0,48 đến 0,86, nên giữ cả bốn gần như không thêm thông tin; quy tắc chọn chỉ giữ A01.
-  \item \textbf{Thanh khoản, nén biến động và động lượng (H01, H06, H08) gần như không có tín hiệu} ở chân trời 1 ngày. Điều này phù hợp với việc các yếu tố này thường được nghiên cứu ở chân trời theo tháng.
+  \item \textbf{Thanh khoản và nén biến động (H01, H06) gần như không có tín hiệu} ở chân trời 1 ngày, phù hợp với việc các yếu tố này thường được nghiên cứu ở chân trời theo tháng. \textbf{Động lượng H08} có IC dương rõ ($t = 5{,}6$) nhưng Sharpe thấp, giống trường hợp M03, M05 nêu dưới đây.
   \item \textbf{GBDT (M04) mạnh và bền nhất trong các mô hình}: IC 0,025 ($t = 11{,}2$), spread 9,9 bps/ngày, Sharpe trên 1,3 ở cả 2005--2012 và 2013--2018.
   \item \textbf{IC cao không bảo đảm Sharpe cao.} M03 và M05 có thống kê $t$ của IC là 6,2 và 7,3 nhưng khoảng tin cậy của Sharpe chứa 0. IC tính mỗi ngày với trọng số như nhau, còn lợi nhuận bị chi phối bởi những ngày biến động mạnh, nên một mô hình xếp hạng đúng ``trung bình'' vẫn có thể thua lỗ đúng vào các ngày quan trọng.
   \item \textbf{LambdaRank (M06)} xếp tốt phần đầu bảng nhưng chân bán khống yếu ($-$3,1\%/năm so với $-$1,2\% của M04), vì hàm mục tiêu NDCG@30 (Normalized Discounted Cumulative Gain, chỉ tính 30 vị trí đầu trong khoảng 950 mã mỗi ngày) chỉ tập trung vào các mã đứng đầu danh sách.
@@ -202,11 +202,11 @@ Lợi nhuận ròng được tính bằng
   \mathrm{net}_{t+1} = \mathrm{gross}_{t+1} - c \cdot 10^{-4} \cdot \mathrm{turnover}_t,
   \qquad \mathrm{turnover}_t = \sum_i |w_{i,t} - w_{i,t-1}|,
 \]
-với $c = 0, 2, 5, 10$~bps cho mỗi đơn vị giá trị giao dịch (turnover bằng 2 nghĩa là thay toàn bộ danh mục). Phí hòa vốn là mức $c$ làm lợi nhuận ròng trung bình bằng 0: $c^\ast = 10^4 \cdot \overline{\mathrm{gross}} / \overline{\mathrm{turnover}}$. Mô hình chỉ gồm phí tỷ lệ với khối lượng giao dịch; chưa tính tác động giá, phí vay cổ phiếu để bán khống hay giới hạn thanh khoản.
+với $c = 0, 2, 5, 10$~bps cho mỗi đơn vị giá trị giao dịch (turnover bằng 2 nghĩa là thay toàn bộ danh mục). Theo quy ước này, giả định 20~bps cho mỗi vòng mua--bán ở Report~v1 tương ứng $c = 10$~bps. Phí hòa vốn là mức $c$ làm lợi nhuận ròng trung bình bằng 0: $c^\ast = 10^4 \cdot \overline{\mathrm{gross}} / \overline{\mathrm{turnover}}$. Mô hình chỉ gồm phí tỷ lệ với khối lượng giao dịch; chưa tính tác động giá, phí vay cổ phiếu để bán khống hay giới hạn thanh khoản.
 
 \subsection{Giảm turnover}
 
-Nhóm cố định trước một lưới gồm 15 cách giảm turnover: làm mượt score bằng trung bình trượt hàm mũ (EMA, $\alpha = 0{,}5; 0{,}3; 0{,}2; 0{,}1$); dải đệm trên trọng số (chỉ giao dịch khi trọng số mới lệch khỏi trọng số cũ quá 0,25; 0,5 hoặc 1,0 lần trọng số trung bình); giữ vị thế $k$ ngày; chia danh mục thành $k$ phần lập lệch ngày nhau ($k = 2, 3, 5$); và kết hợp EMA~0,3 với dải đệm~0,5. Cách được chọn là cách có Sharpe ròng ở 5~bps cao nhất trên 2005--2023. Với C01, cả rank và raw đều chọn \textbf{EMA 0,3 + dải đệm 0,5}, áp lên trọng số đã gộp: trọng số $w^{\mathrm{C01}}_{i,t}$ được làm mượt bằng EMA ($\alpha = 0{,}3$) và chuẩn hóa lại thành danh mục cân bằng; sau đó một mã chỉ được giao dịch khi trọng số mới lệch khỏi trọng số hôm trước quá $0{,}5/n_t$ ($n_t$ là số mã có vị thế), rồi chuẩn hóa lại lần cuối. Mã rời universe được đóng vị thế ngay.
+Nhóm cố định trước một lưới gồm 14 cách giảm turnover (cùng phương án cơ sở là 15 biến thể): làm mượt score bằng trung bình trượt hàm mũ (EMA, $\alpha = 0{,}5; 0{,}3; 0{,}2; 0{,}1$); dải đệm trên trọng số (chỉ giao dịch khi trọng số mới lệch khỏi trọng số cũ quá 0,25; 0,5 hoặc 1,0 lần trọng số trung bình); giữ vị thế $k$ ngày; chia danh mục thành $k$ phần lập lệch ngày nhau ($k = 2, 3, 5$); và kết hợp EMA~0,3 với dải đệm~0,5. Cách được chọn là cách có Sharpe ròng ở 5~bps cao nhất trên 2005--2023. Với C01, cả rank và raw đều chọn \textbf{EMA 0,3 + dải đệm 0,5}, áp lên trọng số đã gộp: trọng số $w^{\mathrm{C01}}_{i,t}$ được làm mượt bằng EMA ($\alpha = 0{,}3$) và chuẩn hóa lại thành danh mục cân bằng; sau đó một mã chỉ được giao dịch khi trọng số mới lệch khỏi trọng số hôm trước quá $0{,}5/n_t$ ($n_t$ là số mã có vị thế), rồi chuẩn hóa lại lần cuối. Mã rời universe được đóng vị thế ngay.
 
 \begin{table}[H]
 \centering
@@ -233,5 +233,5 @@ Nhận xét:
   \item \textbf{Không làm mượt thì C01 không chịu được phí 5~bps}: Sharpe ròng âm và cả khoảng tin cậy nằm dưới 0. Nguyên nhân chính là H10 và H04 có turnover trên 1,2 mỗi ngày.
   \item \textbf{EMA 0,3 + đệm 0,5 cắt khoảng 64\% turnover}, giữ Sharpe gross ở 1,24--1,30 và nâng phí hòa vốn lên 7,5--8,1~bps. Sharpe ròng ở 5~bps là 0,44 (rank) và 0,48 (raw), cận dưới khoảng tin cậy dương nhưng sát 0; riêng giai đoạn 2013--2018 vẫn âm ở 5~bps.
   \item \textbf{Khi vừa trễ một phiên vừa chịu phí 5~bps, chưa có cấu hình nào có lợi nhuận ròng dương} trên Development.
-  \item Cách làm mượt được chọn trong 15 cách trên chính dữ liệu báo cáo, nên các con số ròng ở trên có phần lạc quan.
+  \item Cách làm mượt được chọn trong 15 biến thể trên chính dữ liệu báo cáo, nên các con số ròng ở trên có phần lạc quan.
 \end{itemize}

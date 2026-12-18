@@ -1,0 +1,13 @@
+transform,alpha_1,alpha_2,pnl_corr,n_days
+rank,A01_reversal_5d_teacher,H10_clv_pressure_delta9,0.196717,710
+rank,A01_reversal_5d_teacher,M04_gbdt7_wf_ext,0.355521,710
+rank,A01_reversal_5d_teacher,H04_intraday_range_rev,0.401342,710
+rank,H10_clv_pressure_delta9,M04_gbdt7_wf_ext,0.352762,710
+rank,H10_clv_pressure_delta9,H04_intraday_range_rev,0.621185,710
+rank,M04_gbdt7_wf_ext,H04_intraday_range_rev,0.522889,710
+raw,A01_reversal_5d_teacher,H10_clv_pressure_delta9,0.105201,710
+raw,A01_reversal_5d_teacher,M04_gbdt7_wf_ext,0.527446,710
+raw,A01_reversal_5d_teacher,H04_intraday_range_rev,0.371933,710
+raw,H10_clv_pressure_delta9,M04_gbdt7_wf_ext,0.237838,710
+raw,H10_clv_pressure_delta9,H04_intraday_range_rev,0.4616,710
+raw,M04_gbdt7_wf_ext,H04_intraday_range_rev,0.522838,710

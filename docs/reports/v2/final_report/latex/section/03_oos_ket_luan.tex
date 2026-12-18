@@ -3,12 +3,12 @@
 
 \subsection{Quy trình chạy một lần}
 
-Feedback v1 yêu cầu chỉ mở OOS ở bước cuối, sau khi nhóm và giảng viên đã thống nhất phương pháp. Sau khi hoàn tất mọi thử nghiệm trên Development, nhóm gửi giảng viên bản đề xuất chốt phương pháp kèm ba câu hỏi: có đồng ý quy trình chạy một lần hay không, có đồng ý cách ghi nhãn các alpha từng được xem trên OOS hay không, và nên huấn luyện mô hình một lần hay huấn luyện lại đầu mỗi năm 2025, 2026. Vì hạn nộp báo cáo là 20/12/2026 và đến ngày 18/12 nhóm chưa nhận được phản hồi, nhóm áp dụng nguyên phương án đã nêu trong đề xuất, chọn phương án thận trọng hơn cho câu hỏi thứ ba (huấn luyện một lần, không huấn luyện lại), và chạy OOS \textbf{đúng một lần} vào ngày 18/12/2026 theo ba bước:
+Feedback v1 yêu cầu chỉ mở OOS ở bước cuối, sau khi nhóm và giảng viên đã thống nhất phương pháp. Sau khi hoàn tất mọi thử nghiệm trên Development, nhóm gửi giảng viên bản đề xuất chốt phương pháp kèm ba câu hỏi: có đồng ý quy trình chạy một lần hay không, có đồng ý cách ghi nhãn các alpha từng được xem trên OOS hay không, và nên huấn luyện mô hình một lần hay huấn luyện lại đầu mỗi năm 2025, 2026. Vì hạn nộp báo cáo là 20/12/2026, trong thư gửi giảng viên nhóm xin phép được chạy theo quy trình đã gửi nếu đến hết ngày 17/12 chưa nhận được góp ý khác. Đến ngày 18/12 vẫn chưa có phản hồi, nhóm áp dụng nguyên phương án đã nêu trong đề xuất, chọn phương án thận trọng hơn cho câu hỏi thứ ba (huấn luyện một lần, không huấn luyện lại), và chạy OOS \textbf{đúng một lần} vào ngày 18/12/2026 theo ba bước:
 
 \begin{enumerate}
   \item \textbf{Khóa trước khi chạy.} Mã nguồn được cố định ở commit \texttt{9247f95}, dữ liệu ở phiên bản \texttt{data\_v2\_20261209}; danh sách alpha của C01 (A01, H10, M04, H04) và cách làm mượt (EMA~0,3 + đệm~0,5) được đọc từ kết quả trên Development, không nhập tay. Script từ chối chạy nếu thư mục mã nguồn có thay đổi chưa commit, nếu dữ liệu sai phiên bản, hoặc nếu kết quả OOS đã tồn tại.
   \item \textbf{Huấn luyện một lần.} Các mô hình M03--M06 được huấn luyện trên toàn bộ Development (5.510.546 mẫu, 03/07/2000 -- 28/12/2023, có purge ở ranh giới), với đúng tham số ở \Cref{tab:mo-hinh}, và không huấn luyện lại trong thời gian OOS.
-  \item \textbf{Đánh giá.} Tín hiệu được tính từ 02/01/2024 đến 29/10/2026, lợi suất thực hiện từ 03/01/2024 đến 30/10/2026 (710 ngày PnL, trung bình 984 mã mỗi ngày). Riêng các bảng của C01 có tính chi phí (\Cref{tab:c01-oos} và~\ref{tab:chi-phi-oos}) dùng 709 ngày, vì ngày đầu tiên chưa có turnover (chưa có vị thế hôm trước); kịch bản trễ một phiên còn 708 ngày. Nhóm báo cáo cả 16 ứng viên (raw và rank) và C01 với đúng các chỉ số đã dùng trên Development, kể cả những kết quả xấu.
+  \item \textbf{Đánh giá.} Tín hiệu được tính từ 02/01/2024 đến 29/10/2026, lợi suất thực hiện từ 03/01/2024 đến 30/10/2026 (710 ngày PnL, trung bình 984 mã mỗi ngày). Riêng hai bảng tổng hợp của C01 gắn với turnover và chi phí (\Cref{tab:c01-oos} và~\ref{tab:chi-phi-oos}) dùng 709 ngày, vì ngày đầu tiên chưa có turnover (chưa có vị thế hôm trước); kịch bản trễ một phiên còn 708 ngày. Nhóm báo cáo cả 16 ứng viên (raw và rank) và C01 với đúng các chỉ số đã dùng trên Development, kể cả những kết quả xấu.
 \end{enumerate}
 
 \textbf{Kiểm tra trước khi tin vào số liệu.} Trước lần chạy thật, script được chạy thử trên một ``OOS giả'' lấy từ Development: huấn luyện đến hết 2021 và đánh giá 2022--2023. Kết quả chạy thử khớp tuyệt đối với quy trình Development: 13 đặc trưng tính lại trùng với kho đặc trưng; score của M03--M06 năm 2022 trùng với lần huấn luyện năm 2022 của walk-forward (sai lệch bằng 0 trên 244.994 dòng); lợi nhuận từng ngày của các alpha trùng với kết quả đánh giá trên Development. Trong lần chạy thật, phần Development của mọi ma trận dữ liệu được đọc cũng trùng tuyệt đối với bản chỉ đọc Development, nghĩa là việc mở dữ liệu OOS không làm thay đổi dữ liệu cũ.
@@ -61,7 +61,7 @@ EMA 0,3 + đệm 0,5, trễ 1 phiên & 0,42 & 0,05 & $-$0,50 & $-$1,41 \\
 \centering
 \small
 \setlength{\tabcolsep}{4.5pt}
-\caption{Sharpe gross theo năm trên OOS (biến thể rank; 2024: 251 ngày, 2025: 250 ngày, 2026: 209 ngày).}
+\caption{Sharpe gross theo năm trên OOS (biến thể rank; 2024: 251 ngày, 2025: 250 ngày, 2026: 209 ngày; riêng cột trễ 1 phiên năm 2024 có 250 ngày).}
 \label{tab:theo-nam-oos}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lccccccc}
@@ -87,9 +87,9 @@ EMA 0,3 + đệm 0,5, trễ 1 phiên & 0,42 & 0,05 & $-$0,50 & $-$1,41 \\
 Nhận xét:
 \begin{itemize}
   \item \textbf{Tín hiệu tồn tại ngoài mẫu.} Sharpe 1,19 thấp hơn 1,67 của Development nhưng cận dưới khoảng tin cậy vẫn trên 0, và cả ba năm đều có lãi. Mức 1,19 nằm giữa Sharpe của các giai đoạn 2013--2018 (1,25) và 2019--2023 (0,73), phù hợp với xu hướng suy giảm đã thấy trên Development.
-  \item \textbf{Đa dạng hóa vẫn có tác dụng}: C01 cao hơn mọi thành phần (0,36--0,95). Tương quan lợi nhuận giữa các thành phần trên OOS là 0,20--0,62, tương tự Development.
+  \item \textbf{Đa dạng hóa vẫn có tác dụng}: C01 cao hơn mọi thành phần (0,36--0,95). Tương quan lợi nhuận ngày giữa các thành phần trên OOS là 0,20--0,62 (rank; tệp \texttt{component\_correlation\_oos.csv}), tương tự Development (0,13--0,59).
   \item \textbf{Chi phí và độ trễ vẫn là điểm yếu chính.} Phí hòa vốn của C01 cơ sở chỉ 2,5~bps; ở 5~bps Sharpe ròng là $-$1,21, cả khoảng tin cậy nằm dưới 0. Bản làm mượt nâng phí hòa vốn lên 4,7~bps nhưng ở 5~bps chỉ còn khoảng 0 ($-$0,05), thấp hơn mức 0,44 trên Development. Trễ một phiên làm Sharpe gross giảm 41\% (1,19 $\to$ 0,70), nhẹ hơn mức giảm 54\% trên Development (1,67 $\to$ 0,76) nhưng cùng chiều.
-  \item \textbf{Đoạn 07--10/2026} (86 ngày cuối) được báo riêng như ở Report~v1, vì danh sách thành viên rổ cho đoạn này được dựng từ bản chụp ngày 15/09/2026 rồi áp từ 01/07/2026 (mục~\ref{sec:du-lieu}), nên có thể chứa một chút thông tin nhìn trước về thành viên. Sharpe của đoạn này là 1,56 [0,06; 3,56], nhưng mẫu quá ngắn để kết luận: sai số chuẩn của Sharpe năm hóa trên 86 ngày vào khoảng 1,7\cite{lo2002}. Hai năm 2024 và 2025, dùng danh sách chốt cuối tháng 6 đúng quy ước, C01 đạt 1,51 và 1,34.
+  \item \textbf{Đoạn 07--10/2026} (86 ngày cuối) được báo riêng vì hai lý do: đây là giai đoạn chưa từng xuất hiện trong Report~v1 (Report~v1 dừng ở 06/2026), và danh sách thành viên rổ cho đoạn này được dựng từ bản chụp ngày 15/09/2026 rồi áp từ 01/07/2026 (mục~\ref{sec:du-lieu}), nên có thể chứa một chút thông tin nhìn trước về thành viên. Sharpe của đoạn này là 1,56 [0,06; 3,56], nhưng mẫu quá ngắn để kết luận: sai số chuẩn của Sharpe năm hóa trên 86 ngày vào khoảng 1,7\cite{lo2002}. Hai năm 2024 và 2025, dùng danh sách chốt cuối tháng 6 đúng quy ước, C01 đạt 1,51 và 1,34.
 \end{itemize}
 
 \subsection{Từng ứng viên}
@@ -151,6 +151,7 @@ Nhận xét:
   \item \textbf{Thiên lệch chọn lọc}: kết quả chính được chọn từ 16 ứng viên $\times$ 2 biến thể, và cách làm mượt được chọn từ 15 cách trên cùng dữ liệu. Thiên lệch đo được là nhỏ (mục~\ref{sec:chon}), nhưng khoảng tin cậy trong các bảng chính chưa hiệu chỉnh cho kiểm định bội.
   \item \textbf{Siêu tham số}: số lá của GBDT và $\alpha$ của Ridge được chọn trên 2019--2023 ở Report~v1, tức là có nhìn vào một phần Development dùng để đánh giá. Tuy vậy, Sharpe của M04 ở 2005--2012 và 2013--2018 (1,49 và 1,35), hai giai đoạn không dùng để chọn siêu tham số, cao hơn hẳn ở 2019--2023 (0,58), nên kết quả của M04 không đến từ việc khớp siêu tham số với 2019--2023.
   \item \textbf{Phạm vi đặc trưng}: mô hình chưa dùng các đặc trưng từ giá mở/cao/thấp; ứng viên dùng 16 đặc trưng (M07, M08) đã được khai báo nhưng chưa kịp đánh giá.
+  \item \textbf{Thành phần rổ}: danh sách Russell~1000 được xấp xỉ bằng bản chốt hằng năm, chưa phản ánh các thay đổi giữa niên độ; đoạn 07--10/2026 dùng bản chụp ngày 15/09/2026.
   \item \textbf{Đo lường}: lợi suất là lợi suất giá, chưa gồm cổ tức.
 \end{itemize}
 

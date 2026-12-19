@@ -1,0 +1,200 @@
+\section{Giới thiệu}
+\label{sec:gioi-thieu}
+
+\subsection{Bài toán}
+
+Đề tài thuộc Problem~2 của môn học: \emph{dự đoán thứ hạng tỷ suất sinh lời hằng ngày} của các cổ phiếu trong rổ Russell~1000. Tại mỗi ngày giao dịch $t$, sau khi thị trường đóng cửa, ta có tập cổ phiếu hợp lệ $U_t$ (khoảng 950--1.000 mã). Với mỗi mã $i \in U_t$, hệ thống tạo một điểm số (score) $s_{i,t}$ chỉ từ thông tin đã biết đến hết ngày $t$. Mục tiêu là thứ tự của các score trùng càng nhiều càng tốt với thứ tự của lợi suất ngày kế tiếp
+\[
+  r_{i,t+1} = \frac{C_{i,t+1}}{C_{i,t}} - 1,
+\]
+trong đó $C$ là giá đóng cửa đã điều chỉnh theo chia tách cổ phiếu. Đây là bài toán \emph{xếp hạng cắt ngang} (cross-sectional ranking): ta không cần đoán đúng mức lợi suất của từng mã, chỉ cần biết mã nào sẽ tốt hơn mã nào trong cùng một ngày.
+
+Một score xếp hạng tốt có thể biến thành một danh mục \emph{long--short}: mua các mã có score cao, bán khống các mã có score thấp với số tiền bằng nhau. Danh mục này không phụ thuộc vào việc cả thị trường tăng hay giảm, nên lợi nhuận của nó đo trực tiếp chất lượng xếp hạng. Trong báo cáo, mỗi cách tạo score (một công thức hoặc một mô hình học máy) được gọi là một \emph{alpha}.
+
+\subsection{Thay đổi so với báo cáo giữa kỳ}
+
+Báo cáo giữa kỳ (Report~v1, tháng 11/2026) đã xây xong quy trình dữ liệu point-in-time, kho đặc trưng, hai mô hình cơ sở (Ridge, GBDT) và đánh giá chúng bằng một backtest mua Top-20 cổ phiếu. Nhận xét của giảng viên cho Report~v1 yêu cầu ba thay đổi về phương pháp, và báo cáo cuối kỳ này (v2) được xây dựng xoay quanh đúng ba yêu cầu đó:
+
+\begin{enumerate}
+  \item \textbf{Đánh giá dự báo bằng danh mục long--short cân bằng} tạo trực tiếp từ score, thay cho backtest Top-20. Cách làm này dùng toàn bộ bảng xếp hạng thay vì chỉ 20 mã đầu, và cho phép so sánh mọi alpha theo cùng một thước đo (mục~\ref{sec:phuong-phap}).
+  \item \textbf{Đo lợi nhuận close-to-close khớp với chân trời dự báo}: vị thế lập theo score ngày $t$ được tính lãi lỗ bằng lợi suất từ đóng cửa $t$ đến đóng cửa $t+1$, đúng với thứ mà mô hình được huấn luyện để dự báo.
+  \item \textbf{Không mở dữ liệu ngoài mẫu (OOS) cho đến khi chốt phương pháp.} Mọi lựa chọn (alpha nào, quy tắc chọn, cách gộp, cách giảm turnover) chỉ được làm trên dữ liệu Development 2000--2023. Dữ liệu 2024--2026 chỉ được chạy đúng một lần ở cuối, bằng một script đã khóa, sau khi chốt phương pháp và gửi đề xuất xin ý kiến giảng viên (mục~\ref{sec:oos} nêu rõ việc nhóm chưa nhận được phản hồi trước khi chạy).
+\end{enumerate}
+
+\subsection{Quy trình tổng thể}
+
+\Cref{fig:quy-trinh} tóm tắt quy trình của v2. Mọi bước trong khung nét đứt chỉ dùng dữ liệu Development; chỉ sau bước ``khóa phương pháp'' nhóm mới chạy dữ liệu OOS.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[
+  node distance=5mm and 7mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=11mm, text width=33mm, fill=blue!4},
+  lock/.style={box, fill=orange!12},
+  oos/.style={box, fill=green!10},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+  \node[box] (data) {Dữ liệu point-in-time\\ Russell 1000, 1998--2026\\ (data v2)};
+  \node[box, right=of data] (sig) {16 alpha ứng viên\\ 12 công thức\\ + 4 mô hình học máy};
+  \node[box, right=of sig] (ls) {Danh mục long--short\\ cân bằng, PnL\\ close-to-close};
+  \node[box, below=of ls] (wf) {Đánh giá walk-forward\\ 2005--2023};
+  \node[box, left=of wf] (sel) {Quy tắc chọn C1--C4\\ cố định};
+  \node[box, left=of sel] (c01) {Danh mục gộp C01\\ + giảm turnover,\\ chi phí, độ trễ};
+  \node[lock, below=of c01] (lk) {Khóa phương pháp\\ (commit, dữ liệu,\\ danh sách alpha)};
+  \node[oos, right=of lk, text width=78mm] (oos) {Chạy OOS 02/01/2024 -- 30/10/2026 \textbf{đúng một lần}\\ báo cáo toàn bộ 16 ứng viên và C01};
+  \draw[arr] (data) -- (sig);
+  \draw[arr] (sig) -- (ls);
+  \draw[arr] (ls) -- (wf);
+  \draw[arr] (wf) -- (sel);
+  \draw[arr] (sel) -- (c01);
+  \draw[arr] (c01) -- (lk);
+  \draw[arr] (lk) -- (oos);
+  \begin{scope}[on background layer]
+    \node[draw=gray, dashed, rounded corners, fit=(data)(sig)(ls)(wf)(sel)(c01), inner sep=3mm, label={[font=\footnotesize\itshape, gray]above:Development 2000--2023}] {};
+  \end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Quy trình của phiên bản v2. Mọi lựa chọn nằm trong khung nét đứt, chỉ dùng dữ liệu đến 29/12/2023 (trừ ảnh hưởng gián tiếp của việc một số alpha từng được xem trên OOS, nêu ở mục~\ref{sec:oos-tung-ung-vien}).}
+\label{fig:quy-trinh}
+\end{figure}
+
+\subsection{Kết quả chính}
+
+\begin{itemize}
+  \item Từ 16 alpha ứng viên, một quy tắc chọn cố định giữ lại 4 alpha: A01 (đảo chiều giá 5 ngày, công thức mẫu của giảng viên), H10 (áp lực mua/bán trong phiên), M04 (mô hình GBDT) và H04 (cấu trúc nến trong ngày).
+  \item Danh mục gộp trung bình đều C01 đạt Sharpe gross \textbf{1,67} [khoảng tin cậy 95\%: 1,17; 2,16] trên walk-forward 2005--2023, nhưng tín hiệu yếu dần theo thời gian và rất nhạy với chi phí giao dịch (hòa vốn ở khoảng 3~bps) và với độ trễ thực thi.
+  \item Trên dữ liệu ngoài mẫu 02/01/2024 -- 30/10/2026, chạy một lần với phương pháp giữ nguyên, C01 đạt Sharpe gross \textbf{1,19} [0,25; 2,11] và dương ở cả ba năm 2024, 2025, 2026. Ba trong bốn thành phần của C01 từng được chạy trên giai đoạn này trước v2; A01, công thức mẫu của giảng viên (bản thân chưa từng chạy trên OOS, xem mục~\ref{sec:oos-tung-ung-vien}), đạt 0,95 [0,05; 1,77]. Tín hiệu vẫn tồn tại ngoài mẫu nhưng yếu hơn so với trên Development, và giống như trên Development, không chịu được phí 5~bps hay trễ thực thi một phiên.
+\end{itemize}
+
+\subsection{Cấu trúc báo cáo}
+
+Mục~\ref{sec:du-lieu} mô tả dữ liệu và các biện pháp chống dùng thông tin tương lai. Mục~\ref{sec:phuong-phap} trình bày cách biến score thành danh mục và các chỉ số đánh giá. Mục~\ref{sec:alpha} giới thiệu 16 alpha ứng viên và kết quả của chúng trên Development. Mục~\ref{sec:chon} trình bày quy tắc chọn alpha và danh mục gộp, mục~\ref{sec:chi-phi} phân tích turnover và chi phí. Mục~\ref{sec:oos} báo cáo kết quả ngoài mẫu. Mục~\ref{sec:han-che} và~\ref{sec:ket-luan} nêu hạn chế và kết luận. Phụ lục~\ref{app:thuat-ngu} giải thích thuật ngữ; phụ lục~\ref{app:ma-nguon} mô tả mã nguồn và cách chạy lại toàn bộ kết quả.
+
+\section{Dữ liệu}
+\label{sec:du-lieu}
+
+\subsection{Nguồn dữ liệu và universe point-in-time}
+
+\begin{itemize}
+  \item \textbf{Thành phần rổ Russell~1000 theo từng năm 2000--2026}, tổng hợp từ FTSE Russell\cite{russell}, quỹ iShares IWB và Wayback Machine. Danh sách chốt cuối tháng 6 năm $Y$ được áp dụng cho niên độ 01/07/$Y$ -- 30/06/$(Y+1)$, theo lịch tái cơ cấu hằng năm của rổ. Vì dùng thành phần \emph{tại từng thời điểm} (point-in-time), dữ liệu giữ lại cả những công ty về sau đã phá sản, bị sáp nhập hay hủy niêm yết, nhờ đó giảm đáng kể thiên lệch sống sót (survivorship bias). Có hai ngoại lệ: danh sách theo năm chưa cập nhật các mã được thêm vào giữa niên độ; và với niên độ bắt đầu 01/07/2026, nhóm không có bản chốt cuối tháng 6 nên dùng bản chụp danh mục iShares IWB ngày 15/09/2026, vì vậy đoạn 07--10/2026 được báo riêng khi phân tích OOS (mục~\ref{sec:oos}).
+  \item \textbf{Giá và sự kiện doanh nghiệp} (giá mở, cao, thấp, đóng cửa, khối lượng; chia tách; cổ tức) lấy từ QuantConnect Lean\cite{quantconnect} cho 3.711 chứng khoán. Nhóm lấy toàn bộ lịch sử 1998--2026 của mỗi mã, kể cả giai đoạn trước khi mã vào rổ, để các cửa sổ trượt dài (đến 252 phiên) có đủ dữ liệu.
+  \item \textbf{Định danh}: mỗi chứng khoán có một mã định danh chuẩn hóa (SID); 3.711 SID được dựng từ 4.737 dòng ánh xạ, xử lý các trường hợp đổi mã và một mã được tái sử dụng cho công ty khác. Một số mã tạm thời của QuantConnect được nối vào SID chính bằng quy tắc khoảng cách ngày (không quá 10 ngày).
+  \item \textbf{Lưu trữ}: mọi trường được căn về cùng một lưới ma trận ngày $\times$ SID kích thước $7.252 \times 3.711$.
+\end{itemize}
+
+Dữ liệu được chia theo thời gian như \Cref{tab:chia-du-lieu} và \Cref{fig:timeline}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Phân chia dữ liệu theo thời gian.}
+\label{tab:chia-du-lieu}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrl}
+\toprule
+\textbf{Giai đoạn} & \textbf{Thời gian} & \textbf{Số phiên} & \textbf{Dùng để} \\
+\midrule
+Warm-up & 02/01/1998 -- 30/06/2000 & 630 & Chỉ để tính đặc trưng (cửa sổ nhìn lại) \\
+Development & 01/07/2000 -- 29/12/2023 & 5.911 & Mọi thử nghiệm, lựa chọn, tinh chỉnh \\
+OOS (đóng băng) & 02/01/2024 -- 30/10/2026 & 711 & Chạy một lần sau khi chốt phương pháp \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.52cm, font=\footnotesize]
+  \fill[gray!25] (0,0) rectangle (2.5,0.6);
+  \fill[blue!12] (2.5,0) rectangle (7,0.6);
+  \fill[blue!30] (7,0) rectangle (26,0.6);
+  \fill[green!35] (26,0) rectangle (28.83,0.6);
+  \draw (0,0) rectangle (28.83,0.6);
+  \foreach \y/\lab in {0/1998,2/2000,7/2005,12/2010,17/2015,22/2020,26/2024} {
+    \draw (\y,0) -- (\y,-0.12) node[below] {\lab};
+  }
+  \node at (1.25,0.3) {\scriptsize warm-up};
+  \node at (4.75,0.3) {train};
+  \node at (16.5,0.3) {walk-forward: dự báo từng năm 2005--2023};
+  \node at (27.4,0.3) {OOS};
+  \draw[decorate, decoration={brace, amplitude=4pt}] (2.5,0.75) -- (26,0.75) node[midway, above=4pt] {Development (mọi lựa chọn)};
+\end{tikzpicture}
+\caption{Trục thời gian của dữ liệu. Phần walk-forward là nơi đo hiệu quả trên Development: mỗi năm được dự báo bởi mô hình chỉ huấn luyện trên các năm trước đó.}
+\label{fig:timeline}
+\end{figure}
+
+Hàm nạp dữ liệu chặn mọi truy cập sau 29/12/2023 trừ khi bật cờ \texttt{allow\_oos} một cách tường minh, và hàm tính lợi nhuận báo lỗi nếu có ngày nằm ngoài cửa sổ cho phép. Nhờ vậy, việc vô tình dùng dữ liệu OOS trong quá trình nghiên cứu bị chặn ngay ở mức mã nguồn.
+
+\textbf{Universe tại ngày $t$} gồm các mã thỏa đồng thời ba điều kiện: là thành viên Russell~1000 tại $t$, có dữ liệu giá và khối lượng hợp lệ tại $t$, và có score hữu hạn. Trung bình có khoảng 950 mã mỗi ngày trên Development. Mọi điều kiện chỉ dùng thông tin có tại $t$: việc một mã có hay không có lợi suất ở phiên $t+1$ không được dùng để loại mã.
+
+\subsection{Điều chỉnh và chất lượng dữ liệu}
+
+Giá được điều chỉnh lùi theo các lần chia tách cổ phiếu; lợi suất là lợi suất giá, chưa gồm cổ tức. Điểm dữ liệu lỗi được đặt là giá trị thiếu (NaN) thay vì nội suy. Sau Report~v1, nhóm rà soát lại toàn bộ các bước nhảy giá bất thường, đối chiếu từng trường hợp với hồ sơ công bố thông tin (SEC 8-K) hoặc dữ liệu gốc, rồi phát hành phiên bản dữ liệu \texttt{data\_v2\_20261209} dùng cho toàn bộ báo cáo này (\Cref{tab:data-v2}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Thay đổi của phiên bản dữ liệu v2 so với v1.}
+\label{tab:data-v2}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{44mm}rr>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Hạng mục} & \textbf{v1} & \textbf{v2} & \textbf{Ghi chú} \\
+\midrule
+Sự kiện trong sổ điều chỉnh & 19 & 356 & Mỗi sự kiện có bằng chứng (SEC 8-K hoặc dữ liệu gốc); gồm bốn nhóm dưới đây \\
+Bổ sung hệ số chia tách/gộp & 5 & 5 & Gộp cổ phiếu (reverse split) bị thiếu hệ số trong dữ liệu gốc (CHK, CRC, ADCT, AA, DYN) \\
+Spin-off, gián đoạn doanh nghiệp & 4 & 20 & 16 ca mới (F, TYC, MOT, UTX, \dots); ngoài ra 2 ca CHK, AMC được giữ nguyên vì là biến động thật \\
+Cách ly toàn bộ nến ngày & 6 & 8 & Lỗi ngay ở giá đóng cửa \\
+Cách ly riêng trường O/H/L & 4 & 323 & Chỉ loại Open/High/Low lỗi, giữ giá đóng cửa \\
+Số dòng của bộ dữ liệu huấn luyện & 5.514.324 & 5.510.546 & Cửa sổ trượt đi qua ô mới bị cách ly trở thành NaN \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mỗi lần chạy đều ghi lại phiên bản dữ liệu và mã commit vào tệp \texttt{run\_stamp.json}. Lợi suất $t+1$ dùng để tính lợi nhuận được đối chiếu lại với $\text{adj\_close}_{t+1}/\text{adj\_close}_t - 1$; sai lệch tối đa là $4 \cdot 10^{-16}$, tức chỉ là sai số làm tròn.
+
+\subsection{Chống dùng thông tin tương lai (look-ahead)}
+
+Ngoài việc dùng thành phần rổ point-in-time và loại bỏ (purge) các mẫu nằm sát ranh giới huấn luyện như ở v1, v2 phát hiện và sửa một nguồn rò rỉ thông tin tương lai khó thấy: \textbf{giá điều chỉnh lùi chứa thông tin về các lần chia tách trong tương lai}. Giá điều chỉnh tại ngày $t$ đã được chia cho hệ số của mọi lần chia tách xảy ra \emph{sau} $t$. Vì vậy, bất kỳ đại lượng nào tính theo \emph{mức} giá (ví dụ chênh lệch giá tính bằng đô la như công thức A01) hay mức khối lượng đều ngầm biết trước cổ phiếu sẽ chia tách. Kiểm tra trên Development cho thấy chỉ xếp hạng theo mức giá điều chỉnh đã cho Sharpe long--short 0,96, trong khi cùng cách xếp hạng theo mức giá thực tại ngày $t$ chỉ cho 0,19: phần chênh lệch là tín hiệu hoàn toàn giả.
+
+Nhóm sửa bằng cách đổi mọi mức giá và khối lượng về đúng thang mà nhà đầu tư nhìn thấy tại ngày $t$ (nhân với $C^{\text{gốc}}_t / C^{\text{đ/c}}_t$ hoặc tỷ lệ tương ứng của khối lượng). Mỗi alpha có hai kiểm thử tự động: (i) chèn một lần chia tách giả sau ngày $t$ và kiểm tra giá trị alpha tại $t$ không đổi; (ii) thay đổi dữ liệu sau $t$ và kiểm tra giá trị tại $t$ không đổi.
+
+\section{Phương pháp đánh giá}
+\label{sec:phuong-phap}
+
+\subsection{Từ score đến danh mục long--short}
+
+Mỗi ngày $t$, score $s_{i,t}$ của mọi mã trong universe được biến đổi theo một trong hai cách: \textbf{raw} (giữ nguyên giá trị) hoặc \textbf{rank} (thay bằng hạng phần trăm trong ngày, từ $1/|U_t|$ đến 1). Gọi score sau biến đổi là $\tilde{s}_{i,t}$, trọng số danh mục là
+\begin{equation}
+  a_{i,t} = \tilde{s}_{i,t} - \frac{1}{|U_t|}\sum_{j \in U_t} \tilde{s}_{j,t},
+  \qquad
+  w_{i,t} = \frac{a_{i,t}}{\sum_{j \in U_t} |a_{j,t}|}.
+  \label{eq:weights}
+\end{equation}
+Nếu ngày $t$ có ít hơn 2 mã hợp lệ hoặc mẫu số bằng 0, mọi trọng số của ngày đó bằng 0. Mã có score trên trung bình được mua ($w > 0$), mã dưới trung bình bị bán khống ($w < 0$). Danh mục luôn trung tính về tiền ($\sum_i w_{i,t} = 0$) với tổng giá trị tuyệt đối (gross) bằng 1, mỗi chân 0,5. Mọi alpha, kể cả score của mô hình học máy, đi qua cùng một công thức này nên so sánh được trực tiếp với nhau. Công thức raw đúng với ví dụ trong nhận xét của giảng viên; nhóm đề xuất \textbf{rank} làm biến thể chính từ trước, vì lý do nguyên tắc: nó không phụ thuộc thang đo của score và không bị vài giá trị ngoại lai chi phối. Các con số dưới đây chỉ để minh họa, và không phải alpha nào cũng tốt hơn ở rank (ví dụ M04: raw 1,34, rank 1,13). Trên Development, ảnh hưởng của giá trị ngoại lai rõ nhất ở các alpha nhân với mức thanh khoản hoặc khối lượng: H01 raw có độ biến động 29,4\%/năm và max drawdown $-$83\%, so với 5,1\% và $-$18\% ở rank; H10 raw chỉ đạt Sharpe 0,65 so với 1,19 ở rank. Kết quả raw được báo kèm ở mọi bảng, và quy tắc chọn ở mục~\ref{sec:chon} cho cùng bốn alpha với cả hai biến thể.
+
+\subsection{Lợi nhuận và các chỉ số}
+
+Lợi nhuận (PnL) của danh mục trong ngày $t+1$ và các chỉ số năm hóa được tính như sau:
+\begin{equation}
+  \mathrm{PnL}_{t+1} = \sum_{i} w_{i,t}\, r_{i,t+1},
+  \qquad
+  \text{lợi suất/năm} = 252 \cdot \overline{\mathrm{PnL}},
+  \qquad
+  \text{Sharpe} = \sqrt{252}\;\frac{\overline{\mathrm{PnL}}}{\operatorname{std}(\mathrm{PnL})}.
+  \label{eq:pnl}
+\end{equation}
+
+PnL ở đây là \emph{gross} (chưa trừ phí giao dịch) và là một \emph{đánh giá tín hiệu lý thuyết}: score chỉ có sau khi đóng cửa ngày $t$, nên trên thực tế không thể khớp lệnh ngay tại giá đóng cửa $t$. Vì vậy, nhóm báo thêm kịch bản \textbf{trễ một phiên}, trong đó trọng số $w_t$ được hưởng lợi suất $r_{t+2}$. Vị thế không có lợi suất $t+1$ (do hủy niêm yết hoặc ngừng giao dịch) được tính lợi suất 0; phần này trung bình chỉ chiếm khoảng 0,01--0,03\% gross mỗi ngày (riêng H01 raw là 0,13\%).
+
+Các chỉ số được báo cáo cho mọi alpha và mọi biến thể (định nghĩa chi tiết ở phụ lục~\ref{app:thuat-ngu}):
+\begin{itemize}
+  \item \textbf{Sharpe} kèm khoảng tin cậy 95\%, ước lượng bằng circular block bootstrap\cite{politis1992} (khối 20 ngày, 2.000 lần lấy mẫu; riêng các bảng chi phí ở mục~\ref{sec:chi-phi} dùng 500--1.000 lần theo mặc định của script) để tính đến tự tương quan của chuỗi lợi nhuận;
+  \item lợi suất và độ biến động năm hóa, \textbf{max drawdown} (mức sụt giảm lớn nhất của PnL cộng dồn; PnL được cộng đơn theo ngày trên vốn gross cố định bằng 1, không gộp lãi, nên drawdown tính theo đơn vị vốn gross), tỷ lệ ngày có lãi, \textbf{turnover} $\sum_i |w_{i,t} - w_{i,t-1}|$ mỗi ngày;
+  \item \textbf{rank IC} theo ngày\cite{grinold2000}: hệ số tương quan Spearman giữa score và lợi suất $t+1$, báo trung bình và thống kê $t$;
+  \item \textbf{decile spread}: lợi suất $t+1$ của 10\% mã có score cao nhất trừ 10\% thấp nhất, tính bằng bps (1~bps $= 0{,}01\%$);
+  \item Sharpe theo ba giai đoạn 2005--2012, 2013--2018, 2019--2023 và theo từng năm, để kiểm tra tín hiệu có ổn định theo thời gian hay không.
+\end{itemize}
+
+\subsection{Walk-forward}
+
+Các alpha công thức không có tham số học từ dữ liệu, nên được tính trực tiếp trên toàn bộ giai đoạn. Các mô hình học máy được đánh giá bằng \textbf{walk-forward theo năm, cửa sổ mở rộng}: để dự báo năm $Y$ ($Y = 2005, \dots, 2023$, tổng cộng 19 lần huấn luyện), mô hình chỉ học trên dữ liệu từ 01/07/2000 đến 31/12/$(Y-1)$. Những mẫu huấn luyện có nhãn (lợi suất $t+1$) rơi vào năm $Y$ bị loại bỏ (purge), và mọi bước chuẩn hóa chỉ được ước lượng trên phần huấn luyện. Nhờ vậy, mọi dự báo trên Development đều là dự báo ``ngoài mẫu theo thời gian'', và mọi alpha đều được so sánh trên cùng cửa sổ 2005--2023 (4.781 ngày với alpha công thức; 4.780 ngày với mô hình học máy, vì dự báo đầu tiên của năm 2005 được lập ngày 03/01/2005).

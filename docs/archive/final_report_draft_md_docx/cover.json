@@ -1,0 +1,15 @@
+{
+  "kind": "BÁO CÁO CUỐI KỲ",
+  "title1": "DỰ ĐOÁN THỨ HẠNG TỶ SUẤT",
+  "title2": "SINH LỜI HẰNG NGÀY (RUSSELL 1000)",
+  "course": "Môn CO3101 – Học kỳ 261",
+  "teacher": "Phạm An Vinh",
+  "members": [
+    ["Bùi Quang Nhân", "2412399", "Alpha A01 (PIT), H06–H10, M05; chạy OOS; báo cáo"],
+    ["Phạm Lê Trường Kiên", "2411764", "Dữ liệu, sổ điều chỉnh data v2"],
+    ["Lê Vĩnh Thiện", "2413281", "Alpha H01–H05; turnover và chi phí"],
+    ["Dương Minh Nhật", "2452889", "Khung long–short, mô hình, chọn alpha, phương pháp"]
+  ],
+  "place": "Thành phố Hồ Chí Minh, tháng 12 năm 2026",
+  "header": "Dự đoán thứ hạng tỷ suất sinh lời hằng ngày (Russell 1000)"
+}

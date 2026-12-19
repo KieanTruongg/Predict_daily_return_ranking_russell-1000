@@ -1,0 +1,23 @@
+{
+  "dev_rows_unchanged_cells_diff": {
+    "adj_close": 0,
+    "close": 0,
+    "volume": 0,
+    "target_next_return": 0
+  },
+  "features_cells_diff_vs_store": {
+    "ret_1d": 0,
+    "ret_5d": 0,
+    "ret_20d": 0,
+    "ret_60d": 0,
+    "mom_12m_skip_1m": 0,
+    "vol_realized_20d": 0,
+    "vol_realized_60d": 0,
+    "downside_deviation_20d": 0,
+    "amihud_illiq_20d": 0,
+    "volume_ratio_5_20": 0,
+    "log_dollar_volume_20d": 0,
+    "rsi_14d": 0,
+    "bollinger_pct_b_20d": 0
+  }
+}

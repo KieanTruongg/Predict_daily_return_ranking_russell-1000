@@ -1,9 +1,154 @@
+\section{Từ score đến position}
+\label{sec:position}
+
+\subsection{Mục đích và cách làm}
+
+Các mục trước dùng một cách duy nhất để đổi score thành trọng số: lấy hạng trong ngày rồi trừ trung bình (công thức~\ref{eq:weights}). Trong phản hồi ngày 19/12/2026, giảng viên yêu cầu giữ cố định bốn alpha đã chọn và tập trung vào bước này, với một trong hai mục tiêu: tăng hiệu quả hoặc giảm turnover. Mục này so sánh chín cách tạo position trên cùng bốn alpha (A01, H10, M04, H04) và cùng cách gộp C01.
+
+Ví dụ của giảng viên\cite{pham2026} dựa trên một nhận xét: giữa hai mức giá $P_H > P_L$, lợi suất khi giá đi lên, $(P_H - P_L)/P_L$, lớn hơn về độ lớn so với lợi suất khi giá đi xuống, $(P_H - P_L)/P_H$. Vì vậy thay vì trừ trung bình, ta giữ nguyên dấu của tín hiệu và chuẩn hóa riêng từng chân (\emph{sign-split}). Gọi $x_{i,t}$ là score trừ điểm trung tính của alpha, trọng số là
+\begin{equation}
+  w_{i,t} =
+  \begin{cases}
+    \dfrac{1}{2}\,\dfrac{x_{i,t}}{\sum_{j:\,x_{j,t}>0} x_{j,t}}, & x_{i,t} > 0,\\[4mm]
+    \dfrac{1}{2}\,\dfrac{x_{i,t}}{\sum_{j:\,x_{j,t}<0} |x_{j,t}|}, & x_{i,t} < 0.
+  \end{cases}
+  \label{eq:sign-split}
+\end{equation}
+Danh mục vẫn có 0,5 long và 0,5 short; nếu một chân trống thì ngày đó không giữ vị thế. Với đảo chiều 5 ngày trên S\&P~500, ví dụ này tăng lợi suất gross từ 68,97\% lên 87,87\% mỗi năm. Điểm trung tính là 0 với A01, H10, H04 (dấu của score đã có ý nghĩa) và 0,5 với M04 (mô hình dự báo hạng trong $[0, 1]$).
+
+\Cref{tab:cach-position} liệt kê chín cách. Độ biến động ở P8 và P9 là độ lệch chuẩn của lợi suất 60 phiên gần nhất tính đến ngày $t$. Mỗi cách được chạy hai bản: không làm mượt, và làm mượt bằng EMA~0,3 + đệm~0,5 đã chọn ở mục~\ref{sec:chi-phi}, không dò lại tham số.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Chín cách tạo position. ``Cân hai chân'' là chuẩn hóa riêng từng chân như công thức~(\ref{eq:sign-split}).}
+\label{tab:cach-position}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}p{44mm}>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Mã} & \textbf{Cách tạo} & \textbf{Ý tưởng} \\
+\midrule
+P1 & Hạng trong ngày, trừ trung bình & Cách đang dùng (C01 rank), làm cơ sở so sánh \\
+P2 & Score gốc, trừ trung bình & Công thức cơ bản trong nhận xét của giảng viên (C01 raw) \\
+P3 & Score gốc, sign-split & Ví dụ cải tiến của giảng viên \\
+P4 & Như P2, chặn score ở phân vị 5\% và 95\% & Giữ độ lớn của score nhưng bớt ảnh hưởng của ngoại lai \\
+P5 & Như P3, chặn $|x|$ ở phân vị 95\% & Như trên, với sign-split \\
+P6 & 20\% mã đầu và 20\% mã cuối, trọng số đều & Chỉ giao dịch nơi tín hiệu mạnh \\
+P7 & 10\% mã đầu và 10\% mã cuối, trọng số đều & Như trên, tập trung hơn \\
+P8 & P1 chia độ biến động, cân hai chân & Để mỗi mã đóng góp rủi ro đều hơn \\
+P9 & P3 chia độ biến động, cân hai chân & Như trên, với sign-split \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Quy tắc chọn} được ghi và commit (\texttt{0525e27}) trước khi chạy, chỉ dùng walk-forward 2005--2023:
+\begin{itemize}
+  \item \emph{Tăng hiệu quả}: trong chín bản không làm mượt, lấy bản có Sharpe gross cao nhất và so với P1.
+  \item \emph{Giảm turnover}: trong cả 18 bản, lấy bản có Sharpe ròng ở 5~bps cao nhất và so với P1 có làm mượt. Mức 5~bps bằng mức phí trong ví dụ của giảng viên.
+  \item Bản được lấy phải có Sharpe dương ở cả ba giai đoạn, và chỉ thay P1 nếu khoảng tin cậy 95\% của \emph{chênh lệch} Sharpe nằm trên 0. Khoảng này được ước lượng bằng bootstrap theo khối 20 ngày, lấy mẫu cùng các ngày cho hai danh mục.
+\end{itemize}
+
+\subsection{Kết quả}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Chín cách tạo position của C01, chưa làm mượt (gross, 2005--2023, 4.781 ngày). Cột cuối là tỷ trọng lớn nhất mà một mã từng chiếm trong tổng giá trị vị thế của một ngày.}
+\label{tab:position-gross}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccccccc}
+\toprule
+ & \thead{Sharpe\\{}[CI 95\%]} & \thead{Chênh lệch với P1\\{}[CI 95\%]} & \thead{Lợi suất\\/năm} & \thead{Vol\\/năm} & \thead{Max\\DD} & \thead{Turnover\\/ngày} & \thead{Tỷ trọng\\một mã} \\
+\midrule
+\textbf{P1 rank (cơ sở)} & \textbf{1,67 [1,17; 2,16]} & & 9,2\% & 5,5\% & $-$10,7\% & 1,15 & 0,5\% \\
+P2 raw & 1,59 [1,15; 2,03] & $-$0,08 [$-$0,30; 0,13] & 10,0\% & 6,3\% & $-$9,4\% & 1,14 & 13,2\% \\
+P3 sign-split & 1,50 [1,04; 1,95] & $-$0,17 [$-$0,51; 0,13] & 11,1\% & 7,5\% & $-$14,0\% & 1,19 & 16,8\% \\
+P4 chặn cực trị & 1,70 [1,21; 2,17] & 0,03 [$-$0,03; 0,08] & 9,7\% & 5,7\% & $-$10,4\% & 1,14 & 0,6\% \\
+P5 chặn, sign-split & 1,62 [1,15; 2,08] & $-$0,05 [$-$0,27; 0,16] & 10,7\% & 6,6\% & $-$13,1\% & 1,18 & 16,9\% \\
+P6 hai đầu 20\% & 1,60 [1,11; 2,09] & $-$0,07 [$-$0,12; $-$0,01] & 9,0\% & 5,6\% & $-$11,5\% & 1,20 & 0,5\% \\
+P7 hai đầu 10\% & 1,53 [1,04; 2,02] & $-$0,14 [$-$0,25; $-$0,03] & 9,5\% & 6,2\% & $-$12,4\% & 1,25 & 0,8\% \\
+P8 rank / biến động & 1,61 [1,11; 2,11] & $-$0,06 [$-$0,15; 0,04] & 7,9\% & 4,9\% & $-$9,7\% & 1,15 & 0,7\% \\
+P9 sign-split / biến động & 1,61 [1,17; 2,07] & $-$0,06 [$-$0,28; 0,16] & 9,6\% & 6,0\% & $-$10,3\% & 1,19 & 16,5\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/position_methods_dev.png}
+\caption{Trái: chênh lệch Sharpe so với P1. Phải: PnL cộng dồn của P1, P2, P3. C01, gross, chưa làm mượt, 2005--2023.}
+\label{fig:position}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Chín cách tạo position của C01 khi làm mượt EMA 0,3 + đệm 0,5 (2005--2023).}
+\label{tab:position-net}
+\begin{tabular}{lcccccc}
+\toprule
+ & \thead{Sharpe\\gross} & \thead{Turnover\\/ngày} & \thead{Hòa vốn\\(bps)} & \thead{Ròng\\2 bps} & \thead{Ròng\\5 bps} & \thead{Ròng\\10 bps} \\
+\midrule
+\textbf{P1 rank (cơ sở)} & 1,30 & 0,42 & 7,5 & 0,96 & \textbf{0,44} & $-$0,43 \\
+P2 raw & 1,25 & 0,40 & 8,1 & 0,94 & 0,48 & $-$0,29 \\
+P3 sign-split & 1,29 & 0,42 & 8,8 & 1,00 & \textbf{0,55} & $-$0,18 \\
+P4 chặn cực trị & 1,29 & 0,41 & 7,8 & 0,96 & 0,47 & $-$0,35 \\
+P5 chặn, sign-split & 1,35 & 0,42 & 8,4 & 1,03 & 0,55 & $-$0,25 \\
+P6 hai đầu 20\% & 1,25 & 0,43 & 7,0 & 0,89 & 0,35 & $-$0,54 \\
+P7 hai đầu 10\% & 1,19 & 0,44 & 6,5 & 0,82 & 0,27 & $-$0,65 \\
+P8 rank / biến động & 1,20 & 0,42 & 6,2 & 0,81 & 0,23 & $-$0,75 \\
+P9 sign-split / biến động & 1,29 & 0,42 & 7,1 & 0,93 & 0,39 & $-$0,52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Áp quy tắc chọn.}
+\begin{itemize}
+  \item \emph{Tăng hiệu quả}: P4 đứng đầu với Sharpe 1,70, nhưng chỉ hơn P1 0,03 và khoảng tin cậy của chênh lệch là [$-$0,03; 0,08]. Giữ P1.
+  \item \emph{Giảm turnover}: bản đứng đầu là P3 có làm mượt, Sharpe ròng ở 5~bps là 0,55 so với 0,44 của P1 có làm mượt. Khoảng tin cậy của chênh lệch là [$-$0,11; 0,34], cũng chứa 0. Giữ P1 có làm mượt.
+\end{itemize}
+
+\textbf{Position cuối cùng vì vậy là P1}: hạng trong ngày, trừ trung bình, gộp đều bốn alpha; khi tính đến chi phí thì thêm EMA~0,3 + đệm~0,5.
+
+\subsection{Nhận xét}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Sharpe gross của từng alpha theo cách tạo position (2005--2023, chưa làm mượt). Bảng này dùng để giải thích, không dùng để chọn.}
+\label{tab:position-alpha}
+\begin{tabular}{lccccccccc}
+\toprule
+ & \textbf{P1} & \textbf{P2} & \textbf{P3} & \textbf{P4} & \textbf{P5} & \textbf{P6} & \textbf{P7} & \textbf{P8} & \textbf{P9} \\
+\midrule
+A01 & 1,20 & 1,23 & 1,18 & 1,12 & 1,13 & 1,13 & 1,11 & 1,11 & 1,26 \\
+H10 & 1,19 & 0,65 & 0,76 & 1,21 & 1,11 & 1,21 & 1,20 & 1,27 & 1,00 \\
+M04 & 1,13 & 1,34 & 1,41 & 1,24 & 1,38 & 1,21 & 1,26 & 1,13 & 1,36 \\
+H04 & 0,72 & 0,71 & 0,65 & 0,70 & 0,65 & 0,59 & 0,49 & 0,69 & 0,62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Sign-split tăng lợi suất nhưng tăng rủi ro nhiều hơn.} So với P2, P3 tăng lợi suất từ 10,0\% lên 11,1\% mỗi năm, cùng chiều với ví dụ của giảng viên. Độ biến động tăng từ 6,3\% lên 7,5\%, nên Sharpe giảm từ 1,59 xuống 1,50.
+  \item \textbf{Rủi ro tăng đi cùng với việc dồn vốn vào ít mã.} Vào ngày hầu hết cổ phiếu cùng tăng hoặc cùng giảm, một chân chỉ còn vài mã nhưng vẫn phải nhận đủ 0,5 vốn. Ví dụ, ngày 24/08/2015 chân short của A01 theo P3 chỉ có 6 mã trong tổng số 986, và một mã chiếm 43,5\% danh mục của alpha này. Tính trên C01, ở P3 có ngày một mã chiếm 16,8\% tổng vị thế của C01, trong khi ở P1 mức cao nhất là 0,5\%. Chặn cực trị (P5) không khắc phục được, vì số mã trong chân đó không đổi.
+  \item \textbf{Hiệu quả phụ thuộc vào alpha.} Độ lớn của score M04 mang thông tin: Sharpe tăng từ 1,13 (P1) lên 1,41 (P3). Với H10, score tỷ lệ với khối lượng nên bị vài mã lớn chi phối: Sharpe giảm từ 1,19 xuống 0,76. Dùng cách riêng cho từng alpha có thể tốt hơn, nhưng nhận xét này chỉ có sau khi xem kết quả, nên nhóm không dùng nó để đổi position.
+  \item \textbf{Phần giữa bảng xếp hạng vẫn có ích.} Bỏ phần giữa (P6, P7) làm Sharpe của C01 giảm, khoảng tin cậy của chênh lệch nằm dưới 0.
+  \item \textbf{Làm mượt quan trọng hơn cách tạo position.} Với P1, làm mượt giảm turnover từ 1,15 xuống 0,42 và nâng phí hòa vốn từ 3,2 lên 7,5~bps, trong khi giữa chín cách cùng làm mượt, phí hòa vốn chỉ thay đổi từ 6,2 đến 8,8~bps.
+\end{itemize}
+
+\textbf{Quan hệ với OOS.} Phần này được làm sau lần chạy OOS ngày 18/12/2026, khi nhóm đã biết kết quả OOS của P1 và P2, nên lựa chọn ở đây không hoàn toàn độc lập với OOS. Nhóm không chạy OOS cho P3--P9. Vì P1 được giữ lại, kết quả ở mục~\ref{sec:oos} cũng chính là kết quả OOS của position cuối cùng, và không cần mở OOS thêm lần nào.
+
 \section{Kết quả ngoài mẫu (OOS)}
 \label{sec:oos}
 
 \subsection{Quy trình chạy một lần}
+\label{sec:oos-quy-trinh}
 
-Feedback v1 yêu cầu chỉ mở OOS ở bước cuối, sau khi nhóm và giảng viên đã thống nhất phương pháp. Sau khi hoàn tất mọi thử nghiệm trên Development, nhóm gửi giảng viên bản đề xuất chốt phương pháp kèm ba câu hỏi: có đồng ý quy trình chạy một lần hay không, có đồng ý cách ghi nhãn các alpha từng được xem trên OOS hay không, và nên huấn luyện mô hình một lần hay huấn luyện lại đầu mỗi năm 2025, 2026. Vì hạn nộp báo cáo là 20/12/2026, trong thư gửi giảng viên nhóm xin phép được chạy theo quy trình đã gửi nếu đến hết ngày 17/12 chưa nhận được góp ý khác. Đến ngày 18/12 nhóm vẫn chưa nhận được phản hồi. Như vậy điều kiện ``đã thống nhất với giảng viên'' trong feedback v1 chưa được đáp ứng trọn vẹn: nhóm đã xin ý kiến nhưng chưa có xác nhận. Vì hạn nộp, nhóm chạy OOS \textbf{đúng một lần} vào ngày 18/12/2026, theo nguyên quy trình đã gửi và theo phương án mặc định đã ghi sẵn trong đề xuất cho câu hỏi thứ ba (huấn luyện một lần, không huấn luyện lại). Các kết quả trên Development (mục~\ref{sec:alpha}--\ref{sec:chi-phi}) được chốt trước và không phụ thuộc vào lần chạy này; nếu giảng viên đánh giá việc mở OOS là chưa phù hợp, các kết luận trên Development vẫn giữ nguyên. Quy trình gồm ba bước:
+Feedback v1 yêu cầu chỉ mở OOS ở bước cuối, sau khi nhóm và giảng viên đã thống nhất phương pháp. Sau khi hoàn tất mọi thử nghiệm trên Development, nhóm gửi giảng viên bản đề xuất chốt phương pháp kèm ba câu hỏi: có đồng ý quy trình chạy một lần hay không, có đồng ý cách ghi nhãn các alpha từng được xem trên OOS hay không, và nên huấn luyện mô hình một lần hay huấn luyện lại đầu mỗi năm 2025, 2026. Vì hạn nộp báo cáo khi đó là 20/12/2026, trong thư gửi giảng viên nhóm xin phép được chạy theo quy trình đã gửi nếu đến hết ngày 17/12 chưa nhận được góp ý khác. Đến ngày 18/12 nhóm vẫn chưa nhận được phản hồi. Như vậy điều kiện ``đã thống nhất với giảng viên'' trong feedback v1 chưa được đáp ứng trọn vẹn: nhóm đã xin ý kiến nhưng chưa có xác nhận. Vì hạn nộp, nhóm chạy OOS \textbf{đúng một lần} vào ngày 18/12/2026, theo nguyên quy trình đã gửi và theo phương án mặc định đã ghi sẵn trong đề xuất cho câu hỏi thứ ba (huấn luyện một lần, không huấn luyện lại). Các kết quả trên Development (mục~\ref{sec:alpha}--\ref{sec:chi-phi}) được chốt trước và không phụ thuộc vào lần chạy này.
+
+Ngày 19/12/2026, giảng viên trả lời rằng việc đã mở OOS là chấp nhận được, với hệ quả là danh sách alpha không được thay đổi nữa: nhóm cố định bốn alpha đã nêu trong đề xuất (A01, H10, M04, H04). Hạn nộp được dời sang tháng 1/2027 và phần việc bổ sung là cách tạo position (mục~\ref{sec:position}). Quy trình chạy OOS gồm ba bước:
 
 \begin{enumerate}
   \item \textbf{Khóa trước khi chạy.} Mã nguồn được cố định ở commit \texttt{9247f95}, dữ liệu ở phiên bản \texttt{data\_v2\_20261209}; danh sách alpha của C01 (A01, H10, M04, H04) và cách làm mượt (EMA~0,3 + đệm~0,5) được đọc từ kết quả trên Development, không nhập tay. Script từ chối chạy nếu thư mục mã nguồn có thay đổi chưa commit, nếu dữ liệu sai phiên bản, hoặc nếu kết quả OOS đã tồn tại.
@@ -149,6 +294,7 @@ Nhận xét:
   \item \textbf{Chi phí}: chỉ có phí tỷ lệ với turnover; chưa có tác động giá và phí vay để bán khống. Với mức phí thực tế, tín hiệu khó sinh lời ròng.
   \item \textbf{Quy tắc chọn không hoàn toàn ``mù''}: quy tắc C1--C4 được viết sau khi nhóm đã xem kết quả Development của A01, A02, M03, M04 và đã có số in-sample của H01--H10 từ nhánh thử nghiệm cá nhân; chỉ M05 và M06 được chạy sau khi quy tắc đã cố định. Ngoài ra H09 ($t = 2{,}90$) nằm sát ngưỡng C3 và sẽ qua ngưỡng ($t = 3{,}07$) nếu dùng sai số chuẩn Newey--West.
   \item \textbf{Thiên lệch chọn lọc}: kết quả chính được chọn từ 16 ứng viên $\times$ 2 biến thể, và cách làm mượt được chọn từ 15 biến thể trên cùng dữ liệu. Thiên lệch đo được là nhỏ (mục~\ref{sec:chon}), nhưng khoảng tin cậy trong các bảng chính chưa hiệu chỉnh cho kiểm định bội.
+  \item \textbf{Cách tạo position được so sánh sau khi đã xem OOS} của hai trong chín cách (P1, P2). Cả bốn alpha dùng chung một cách; việc chọn cách riêng cho từng alpha chưa được thử.
   \item \textbf{Siêu tham số}: số lá của GBDT và $\alpha$ của Ridge được chọn trên 2019--2023 ở Report~v1, tức là có nhìn vào một phần Development dùng để đánh giá. Tuy vậy, Sharpe của M04 ở 2005--2012 và 2013--2018 (1,49 và 1,35), hai giai đoạn không dùng để chọn siêu tham số, cao hơn hẳn ở 2019--2023 (0,58), nên kết quả của M04 không đến từ việc khớp siêu tham số với 2019--2023.
   \item \textbf{Phạm vi đặc trưng}: mô hình chưa dùng các đặc trưng từ giá mở/cao/thấp; ứng viên dùng 16 đặc trưng (M07, M08) đã được khai báo nhưng chưa kịp đánh giá.
   \item \textbf{Thành phần rổ}: danh sách Russell~1000 được xấp xỉ bằng bản chốt hằng năm, chưa phản ánh các thay đổi giữa niên độ; đoạn 07--10/2026 dùng bản chụp ngày 15/09/2026. Bốn điều chỉnh dữ liệu phát hiện sau phiên bản v2 (CORR\_357--360) không được đưa vào, để Development và OOS dùng cùng một bộ dữ liệu.
@@ -158,13 +304,14 @@ Nhận xét:
 \section{Kết luận}
 \label{sec:ket-luan}
 
-Đồ án xây dựng một quy trình đánh giá tín hiệu xếp hạng lợi suất ngày cho rổ Russell~1000, theo đúng ba yêu cầu sau báo cáo giữa kỳ: danh mục long--short cân bằng, lợi nhuận close-to-close khớp với chân trời dự báo, và dữ liệu ngoài mẫu chỉ được mở một lần sau khi đã chốt phương pháp. Với yêu cầu thứ ba, nhóm đã gửi đề xuất và xin ý kiến giảng viên nhưng chưa nhận được phản hồi trước khi chạy (mục~\ref{sec:oos}). Những kết quả chính:
+Đồ án xây dựng một quy trình đánh giá tín hiệu xếp hạng lợi suất ngày cho rổ Russell~1000, theo đúng ba yêu cầu sau báo cáo giữa kỳ: danh mục long--short cân bằng, lợi nhuận close-to-close khớp với chân trời dự báo, và dữ liệu ngoài mẫu chỉ được mở một lần sau khi đã chốt phương pháp. Với yêu cầu thứ ba, nhóm đã gửi đề xuất và xin ý kiến giảng viên nhưng chưa nhận được phản hồi trước khi chạy (mục~\ref{sec:oos-quy-trinh}). Những kết quả chính:
 
 \begin{enumerate}
-  \item \textbf{Chất lượng dữ liệu và việc chống look-ahead quyết định độ tin cậy của mọi kết quả.} Nhóm phát hành phiên bản dữ liệu v2 với 356 sự kiện điều chỉnh có bằng chứng, và phát hiện rằng giá điều chỉnh lùi làm rò rỉ thông tin về các lần chia tách trong tương lai; nếu không sửa, chính công thức mẫu A01 sẽ cho một tín hiệu giả.
+  \item \textbf{Chất lượng dữ liệu và việc chống look-ahead quyết định độ tin cậy của mọi kết quả.} Nhóm phát hành phiên bản dữ liệu v2 với 356 sự kiện điều chỉnh có bằng chứng, và phát hiện rằng giá điều chỉnh lùi làm rò rỉ thông tin về các lần chia tách trong tương lai; nếu không sửa, chính công thức mẫu A01 sẽ cho tín hiệu giả.
   \item \textbf{Trên Development, một quy tắc chọn cố định (ngưỡng không đổi trong suốt v2) giữ lại 4 trong 16 ứng viên} (A01, H10, M04, H04). Danh mục gộp trung bình đều đạt Sharpe gross 1,67, trung tính với thị trường, nhưng yếu dần theo thời gian.
   \item \textbf{Trên OOS 2024--2026, danh mục gộp giữ được tín hiệu với Sharpe gross 1,19 [0,25; 2,11]} và có lãi cả ba năm. Công thức mẫu A01 của giảng viên đạt 0,95, với khoảng tin cậy bootstrap trên 0 nhưng thống kê $t$ thông thường chỉ 1,6.
   \item \textbf{Tín hiệu dương, ở ngưỡng có ý nghĩa thống kê, nhưng chưa phải là một chiến lược giao dịch}: phí hòa vốn chỉ 2,5--3~bps và trễ thực thi một phiên làm Sharpe giảm 41--54\%. Làm mượt trọng số nâng phí hòa vốn lên gần 5~bps trên OOS, vẫn chưa đủ cho mức phí thực tế.
+  \item \textbf{Trong chín cách tạo position, không cách nào hơn rõ cách dùng hạng}, nên position cuối cùng vẫn dùng hạng trong ngày.
 \end{enumerate}
 
-\textbf{Hướng phát triển.} (i) Đưa chi phí và độ trễ vào ngay mục tiêu huấn luyện, ví dụ dự báo lợi suất $t+2$ hoặc tối ưu trọng số có phạt turnover. (ii) Bổ sung các đặc trưng từ giá mở/cao/thấp vào mô hình học máy, vì các mô hình (kể cả M03, M05) cho khả năng xếp hạng ổn định nhất trên OOS. (iii) Thay quy tắc chọn cứng bằng cách gộp có trọng số được ước lượng theo walk-forward, để không bỏ sót các alpha tốt bị loại vì trùng lặp hoặc vì khoảng tin cậy rộng.
+\textbf{Hướng phát triển.} (i) Đưa chi phí và độ trễ vào ngay mục tiêu huấn luyện, ví dụ dự báo lợi suất $t+2$ hoặc tối ưu trọng số có phạt turnover. (ii) Bổ sung các đặc trưng từ giá mở/cao/thấp vào mô hình học máy, vì các mô hình (kể cả M03, M05) cho khả năng xếp hạng ổn định nhất trên OOS. (iii) Ước lượng theo walk-forward trọng số gộp và cách tạo position riêng cho từng alpha, thay cho quy tắc chọn cứng và một cách chung.

@@ -13,9 +13,9 @@ Script 50 tính lại đúng C01 của báo cáo (rank 1,67; raw 1,59).
 | P8 rank_invvol | 1,61 | 7,9% | 4,9% | −9,7% | 1,15 | [−0,15; 0,04] |
 | P9 split_invvol | 1,61 | 9,6% | 6,0% | −10,3% | 1,19 | [−0,28; 0,16] |
 | P6 tail20 | 1,60 | 9,0% | 5,6% | −11,5% | 1,20 | [−0,12; −0,01] |
-| P2 raw_demean | 1,59 | 10,0% | 6,3% | −9,4% | 1,14 | [−0,31; 0,13] |
+| P2 raw_demean | 1,59 | 10,0% | 6,3% | −9,4% | 1,14 | [−0,30; 0,13] |
 | P7 tail10 | 1,53 | 9,5% | 6,2% | −12,4% | 1,25 | [−0,25; −0,03] |
-| P3 raw_split | 1,49 | 11,1% | 7,5% | −14,0% | 1,19 | [−0,51; 0,13] |
+| P3 raw_split | 1,50 | 11,1% | 7,5% | −14,0% | 1,19 | [−0,51; 0,13] |
 
 ## Áp quy tắc chọn
 
@@ -24,7 +24,7 @@ Script 50 tính lại đúng C01 của báo cáo (rank 1,67; raw 1,59).
 
 ## Nhận xét
 
-- Cân riêng hai chân làm lợi suất tăng như ví dụ của giảng viên (raw: 10,0% lên 11,1%), nhưng biến động tăng nhiều hơn (6,3% lên 7,5%), nên Sharpe giảm từ 1,59 xuống 1,49.
+- Cân riêng hai chân làm lợi suất tăng như ví dụ của giảng viên (raw: 10,0% lên 11,1%), nhưng biến động tăng nhiều hơn (6,3% lên 7,5%), nên Sharpe giảm từ 1,59 xuống 1,50.
 - Các cách giữ độ lớn của score dễ dồn vào vài mã: ở P3, có ngày một mã chiếm 17% tổng giá trị vị thế của C01, còn ở P1 mức cao nhất là 0,5%.
 - Tác dụng khác nhau theo alpha. Với M04, P3 tăng Sharpe từ 1,13 (P1) lên 1,41. Với H10, P3 giảm từ 1,19 xuống 0,76. Đây là quan sát sau khi xem kết quả, không dùng để chọn.
 - Chỉ giữ hai đầu bảng xếp hạng (P6, P7) kém P1, khoảng tin cậy nằm dưới 0: phần giữa bảng vẫn góp vào việc giảm rủi ro.

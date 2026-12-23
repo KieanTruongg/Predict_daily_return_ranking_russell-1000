@@ -1,6 +1,8 @@
 # Đề xuất chốt phương pháp v2 (sau feedback v1)
 
-*Trạng thái: **bản đề xuất, chờ thầy duyệt** (checkpoint 2, 13/12/2026). OOS (từ 02/01/2024) vẫn đóng. Sau khi thầy duyệt, nhóm khóa tài liệu này cùng commit code tương ứng và chỉ mở OOS **một lần**.*
+*Trạng thái (cập nhật 23/12/2026): **đã áp dụng**. Nhóm gửi giảng viên ngày 16/12 và chạy OOS một lần ngày 18/12 từ commit `9247f95`, khi chưa nhận được phản hồi. Ngày 19/12 giảng viên trả lời: việc đã mở OOS là chấp nhận được và danh sách bốn alpha (A01, H10, M04, H04) được giữ cố định. Kết quả OOS ở `docs/reports/v2/oos_tables/`; phần chọn cách tạo position làm sau đó ở `docs/reports/v2/position/`.*
+
+*Nội dung bên dưới giữ nguyên như khi viết, trước lần chạy OOS, nên vẫn dùng thì tương lai cho các bước đã xong.*
 
 *Bản này thay bản 07/12: thêm 12 ứng viên (H01–H10, M05, M06), sửa lỗi look-ahead của A01, chạy trên dữ liệu `data_v2_20261209`, ghi kết quả áp quy tắc chọn, công khai mức độ đã xem OOS của từng ứng viên (mục 1.1) và bổ sung kiểm tra độ bền (mục 6.6). Mọi số liệu dưới đây chỉ dùng Development.*
 

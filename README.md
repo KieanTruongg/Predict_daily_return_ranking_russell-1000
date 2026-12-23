@@ -2,60 +2,65 @@
 
 Dự án nghiên cứu ứng dụng học máy để dự đoán thứ hạng lợi suất ngày tiếp theo giữa các chứng khoán thuộc universe (danh mục thành phần) Russell 1000 theo từng thời kỳ. Dữ liệu được tổ chức theo cấu trúc tọa độ 2D (ngày giao dịch × định danh chứng khoán), kết hợp chuỗi giá lịch sử, sự kiện doanh nghiệp và danh sách thành viên rổ chỉ số theo năm.
 
-Đây là đề tài phục vụ đồ án môn học CO3101 (Đồ án tổng hợp - Trí tuệ nhân tạo). Dự án tập trung vào phương pháp luận xử lý dữ liệu định lượng, bảo vệ tính trung thực lịch sử và thiết kế mô hình; nội dung chưa được kiểm chứng hay chứng minh là một hệ thống đầu tư có khả năng sinh lời trong thực tế.
+Đây là đồ án môn CO3101 (Đồ án Tổng hợp - Hướng Trí tuệ Nhân tạo), HK261, HCMUT. Báo cáo đầy đủ: **[Bao_cao_cuoi_ky_Nhom_Problem2.pdf](docs/reports/v2/final_report/Bao_cao_cuoi_ky_Nhom_Problem2.pdf)**.
+
+| Thành viên | Phụ trách |
+|---|---|
+| Bùi Quang Nhân | Alpha A01, H06–H10, M05; chạy OOS; tổng hợp báo cáo |
+| Phạm Lê Trường Kiên | Dữ liệu, sổ điều chỉnh, phiên bản dữ liệu v2 |
+| Lê Vĩnh Thiện | Alpha H01–H05; turnover và chi phí giao dịch |
+| Dương Minh Nhật | Khung long–short, mô hình học máy, quy tắc chọn alpha |
 
 ---
 
 ## 1. Bài toán và phạm vi nghiên cứu
 
-- **Bản chất bài toán:** Tại mỗi ngày giao dịch $t$, thị trường có một tập hợp nhiều chứng khoán đang lưu hành. Mô hình sử dụng các thông tin đã biết tính đến thời điểm dự đoán để dự báo thứ hạng tương đối của lợi suất ở phiên tiếp theo ($t+1$).
-- **Dạng học máy:** Đây là bài toán xếp hạng chéo trên dữ liệu chuỗi thời gian (*cross-sectional ranking on time-series data*), không nhằm dự đoán mức giá tuyệt đối của từng cổ phiếu.
-- **Đầu vào dự kiến:** Các đặc trưng (*features*) được trích xuất từ dữ liệu giá lịch sử, lợi suất nhiều kỳ lookback, khối lượng giao dịch, độ biến động và các chỉ số thanh khoản.
-- **Đầu ra dự kiến:** Điểm số dự đoán (*predicted score/rank*) để xếp hạng các chứng khoán đủ điều kiện trong ngày từ thấp đến cao (thường chuẩn hóa về khoảng $[0, 1]$).
-- **Phân biệt ranh giới nghiên cứu:**
-  - *Điểm dự đoán (Prediction score):* Giá trị đầu ra thuần túy của thuật toán học máy.
-  - *Tín hiệu alpha (Alpha signal):* Tín hiệu định lượng thể hiện kỳ vọng tương đối (có thể giữ nguyên hoặc áp dụng thêm các bước xử lý rủi ro như trung hòa ngành hay trung hòa thị trường tùy thuộc vào thiết kế chiến lược cụ thể; đây là bước xử lý tùy chọn, không bắt buộc của mọi mô hình).
-  - *Danh mục giao dịch (Trading portfolio):* Vị thế thực tế sau khi tính đến chi phí giao dịch, phí vay cổ phiếu để bán khống, trượt giá (*slippage*) và hạn mức thanh khoản.
-  - Khả năng dự đoán thứ hạng tốt (*Rank IC dương*) là điều kiện cần nhưng chưa đồng nghĩa với việc tạo ra lợi nhuận dương sau chi phí trong thực tế.
-- **Quy ước thời điểm (Timing & Horizon):**
-  - Features dùng thông tin đến hết T, dự đoán sau đóng cửa. Target v1 là rank lợi suất giá Close T → Close T+1, điều chỉnh split và chưa gồm cổ tức. Lịch khớp lệnh/backtest chưa chốt; không giả định vào lệnh tại Close T sau khi đã biết đủ dữ liệu T. Xem [đặc tả target/timing](docs/specifications/target_and_timing_v1.md).
-- **Các giả định cần lưu ý:**
-  - Phép xếp hạng chéo (*cross-sectional rank*) không tự động triệt tiêu hoàn toàn rủi ro thị trường (*beta*), sai số dữ liệu hoặc tác động của các giá trị ngoại lai cực đoan (*outliers*).
-  - Dự án chưa ấn định bất kỳ mô hình cụ thể nào (như LightGBM, XGBoost hay Neural Networks) làm phương án chính thức; các thuật toán sẽ được đánh giá so sánh trong giai đoạn mô hình hóa.
+- **Bài toán:** Tại mỗi ngày giao dịch $t$, dùng thông tin đã biết đến hết ngày $t$ để dự báo thứ hạng tương đối của lợi suất ở phiên $t+1$ giữa các mã trong rổ. Đây là bài toán xếp hạng cắt ngang (*cross-sectional ranking*), không dự đoán mức giá tuyệt đối.
+- **Đầu vào:** Giá và khối lượng lịch sử, danh sách thành viên theo từng năm. Mô hình học máy dùng 13 đặc trưng Close/Volume.
+- **Đầu ra:** Một score cho mỗi mã mỗi ngày, sau đó chuyển thành position của danh mục long–short cân bằng.
+- **Mục tiêu dự báo:** Rank của lợi suất giá Close $t$ → Close $t+1$, đã điều chỉnh split, chưa gồm cổ tức. Xem [đặc tả target/timing](docs/specifications/target_and_timing_v1.md).
+- **Cách đánh giá:** PnL close-to-close của danh mục long–short, đúng chân trời dự báo. Đây là lợi nhuận lý thuyết: score chỉ có sau khi đóng cửa ngày $t$ nên không thể khớp lệnh ở đúng giá đó. Vì vậy nhóm báo kèm kịch bản trễ một phiên và các mức phí 0/2/5/10 bps.
 
 ---
 
-## 2. Trạng thái hiện tại
+## 2. Phương pháp và kết quả
 
-> [!IMPORTANT]
-> **Checkpoint v2 (sau feedback v1 của giảng viên, 12/2026)**
-> - **OOS không còn là blind test.** Report v1 đã xem kết quả OOS 2024–2026 khi phương pháp chưa chốt. Các số OOS bên dưới chỉ còn giá trị lịch sử. Các script OOS (28, 30–33) đã chuyển vào [`scripts/archive/oos_v1_deprecated/`](scripts/archive/oos_v1_deprecated/README.md) và không chạy lại. Mọi thử nghiệm, lựa chọn và tinh chỉnh alpha từ nay chỉ dùng development data (≤ 2023-12-29). OOS chỉ mở ở bước cuối, sau khi nhóm và giảng viên đã chốt phương pháp.
-> - **Alpha long–short cân bằng** ([`src/alpha/`](src/alpha/)): `a = s − mean(s)` trên các mã hợp lệ tại t, `w = a / Σ|a|`. Thay cho danh mục long-only Top 20.
-> - **PnL close-to-close theo đúng horizon dự báo** ([`src/evaluation/pnl.py`](src/evaluation/pnl.py)): `PnL[t+1] = Σ w[i,t]·r[i,t+1]`, lợi suất năm = 252·mean, Sharpe = √252·mean/std. Gross, chưa tính phí. Có chốt chặn từ chối mọi lợi suất sau 2023-12-29.
-> - Script đánh giá: [`scripts/01_pipeline/40_evaluate_long_short_alphas_dev.py`](scripts/01_pipeline/40_evaluate_long_short_alphas_dev.py). Ý tưởng kế thừa: [`docs/research/ideas_from_my_work_new_work.md`](docs/research/ideas_from_my_work_new_work.md).
-> - Walk-forward mở rộng theo năm 2005–2023 ([`scripts/01_pipeline/41_walk_forward_extended_dev.py`](scripts/01_pipeline/41_walk_forward_extended_dev.py)). Trên 2019–2023, dự báo trùng tuyệt đối với kết quả v1.
-> - Model v2 dự đoán trên universe tại t (`strict & valid_data & đủ 13 feature`), không lọc theo nhãn t+1 ([`src/models/walk_forward_v2.py`](src/models/walk_forward_v2.py)). Các script model: 41 Ridge/GBDT, 42 Ridge với feature rank theo ngày, 43 LightGBM LambdaRank. Script 44 áp quy tắc chọn alpha và dựng danh mục gộp trung bình đều. Chạy lại toàn bộ bằng `bash scripts/run_v2_dev.sh`. Script 47 kiểm tra độ bền của quy tắc chọn và danh mục gộp (Newey–West cho IC, trễ 1 phiên, chọn alpha theo walk-forward, beta thị trường, Deflated Sharpe). Script 46 vẽ hình cho phần Alpha/Model của báo cáo cuối ([`docs/reports/v2/final_report/alpha_model.md`](docs/reports/v2/final_report/alpha_model.md)); kết quả chọn alpha và đề xuất chốt phương pháp: [`docs/methodology/v2_methodology_lock_proposal.md`](docs/methodology/v2_methodology_lock_proposal.md).
-> - **Đề xuất chốt phương pháp (chờ giảng viên duyệt):** [`docs/methodology/v2_methodology_lock_proposal.md`](docs/methodology/v2_methodology_lock_proposal.md).
-> - Simulator Top-20 Open→Close ([`src/backtest/simulator.py`](src/backtest/simulator.py)) không còn là thước đo chính.
+### 2.1. Từ score đến kết quả
 
-*Nội dung từ đây tới hết mục 2 là trạng thái của Report v1.*
+1. **16 alpha ứng viên:** 12 alpha công thức (A01, A02, H01–H10) và 4 mô hình học máy (M03 Ridge, M04 GBDT, M05 Ridge trên feature rank, M06 LightGBM LambdaRank).
+2. **Đánh giá trên Development** bằng walk-forward từng năm 2005–2023.
+3. **Quy tắc chọn cố định** gồm bốn điều kiện: cận dưới CI 95% của Sharpe lớn hơn 0; Sharpe dương ở cả ba giai đoạn; t-stat của Rank IC lớn hơn 3; tương quan PnL với alpha đã chọn không quá 0,7. Quy tắc giữ lại **bốn alpha: A01, H10, M04, H04**.
+4. **Position của từng alpha:** `a = rank(s) − mean(rank(s))`, `w = a / Σ|a|` trên các mã hợp lệ tại $t$, nên hai chân long và short bằng nhau.
+5. **Danh mục gộp C01:** trung bình đều position của bốn alpha, chuẩn hóa lại để `Σ|w| = 1`.
 
-Mốc hoàn thành đánh giá ngoài mẫu và backtest danh mục (2026-11-08): **[Báo cáo Kết quả Thực nghiệm Toàn diện](docs/reports/baseline/comprehensive_experimental_results_report.md)** (tổng hợp đầy đủ Rank IC, 4 biểu đồ PNG trực quan và minh họa backtest), [Báo cáo Kiểm thử OOS Backtest](docs/reports/baseline/oos_backtest_primary_report.md) & [Báo cáo Đánh giá OOS Rank IC](docs/reports/baseline/oos_evaluation_report.md).
+### 2.2. Kết quả chính
 
-> [!NOTE]
-> **Kết luận cốt lõi từ thực nghiệm ngoài mẫu (OOS 624 phiên):**
-> Trên 624 dự báo ngoài mẫu, Ridge và GBDT đạt Mean Rank IC lần lượt là 0,02305 và 0,02040 khi xếp hạng lợi suất Close-to-Close của phiên kế tiếp. Trong backtest minh họa dùng cùng điểm dự báo để mua Top 20 ở Open và bán ở Close phiên kế tiếp, Ridge đạt +34,93% trước chi phí và −61,19% với giả định 20 bps mỗi vòng mua–bán.
+C01 với position theo hạng, trước chi phí trừ khi ghi khác. Trong ngoặc vuông là khoảng tin cậy 95%.
 
-- **Đã triển khai & hoàn thành:**
-  - Thu thập và chuẩn hóa dữ liệu thành viên Russell 1000 giai đoạn 2000–2026 cho 3.711 canonical SID duy nhất.
-  - Xây dựng kho Feature Store 13 đặc trưng Close/Volume và kiểm định 104 tiêu chí cấu trúc kèm 144 bài kiểm tra nhân quả.
-  - Huấn luyện, kiểm định Walk-Forward 5 folds (2019–2023) và tinh chỉnh siêu tham số (Ridge $\alpha=1.0$, GBDT 7 lá).
-  - Đánh giá ngoài mẫu độc lập một lần duy nhất (One-Shot OOS Evaluation) trên 624 phiên của Phạm vi OOS Chính.
-  - Kiểm thử giao dịch mô phỏng danh mục Long-Only Top 20 (Open $\rightarrow$ Close) ở cả hai kịch bản chi phí 0 bps và 20 bps, xử lý 18 sự kiện ngừng giao dịch (M&A/Halt) và đưa số vị thế treo cuối kỳ về 0.
-- **Đã kiểm thử:**
-  - Toàn bộ pipeline kiểm thử tự động, kiểm tra tính toàn vẹn dữ liệu và đối chiếu sổ lệnh thực tế đều đạt chuẩn 100%.
-- **Phát hiện phương pháp luận:**
-  - Xác nhận ranh giới cốt lõi: Tín hiệu đạt Rank IC dương có ý nghĩa thống kê ($t > 2.0$) và mang lại lợi nhuận gộp dương (+34,93%), nhưng chiến lược xoay vòng 100% danh mục mỗi ngày chịu áp lực chi phí ma sát và suy giảm vốn tái đầu tư lớn, khiến lợi suất ròng bị kéo về mức âm ở kịch bản 20 bps.
+| | Development 2005–2023 | OOS 01/2024–10/2026 |
+|---|---|---|
+| Sharpe | **1,67** [1,17; 2,16] | **1,19** [0,25; 2,11] |
+| Lợi suất/năm | 9,2% | 7,3% |
+| Sụt giảm lớn nhất | −10,7% | −4,8% |
+| Turnover/ngày | 1,15 | 1,16 |
+| Phí hòa vốn | 3,2 bps | 2,5 bps |
+| Sharpe khi trễ một phiên | 0,76 | 0,70 |
+| Bản làm mượt (EMA 0,3 + đệm 0,5): turnover/ngày | 0,42 | 0,44 |
+| Bản làm mượt: Sharpe sau phí 5 bps | 0,44 | −0,05 |
+
+- **Tín hiệu tồn tại ngoài mẫu nhưng chưa phải chiến lược có lãi sau chi phí.** Phí hòa vốn chỉ khoảng 2,5–3 bps, và trễ một phiên làm Sharpe giảm 41–54%.
+- **Chín cách chuyển score thành position** được so sánh trên Development, gồm cách chuẩn hóa riêng hai chân (sign-split) trong ví dụ của giảng viên. So với trừ trung bình trên cùng score gốc, sign-split tăng lợi suất từ 10,0% lên 11,1% mỗi năm nhưng giảm Sharpe từ 1,59 xuống 1,50. Không cách nào hơn rõ cách dùng hạng, nên nhóm giữ cách này. Chi tiết: [kết quả position](docs/reports/v2/position/ket_qua_position.md).
+
+### 2.3. Cách dùng dữ liệu ngoài mẫu
+
+- OOS của v2 được chạy **đúng một lần** ngày 18/12/2026, từ commit `9247f95`, sau khi đã khóa phương pháp. Nhóm đã xin ý kiến giảng viên trước đó nhưng chạy khi chưa nhận được phản hồi. Ngày 19/12 giảng viên chấp nhận việc này, với điều kiện giữ cố định bốn alpha đã chọn.
+- OOS **không còn là phép thử mù hoàn toàn**: M04, H10 và H04 đã từng được chạy trên giai đoạn này trước v2. Nhóm không dùng số OOS để chọn alpha và ghi nhãn từng ứng viên trong báo cáo.
+- Phần so sánh position làm sau khi đã biết kết quả OOS của hai trong chín cách, và chỉ dùng Development. Cách được giữ lại chính là cách đã chạy OOS, nên không cần mở OOS thêm lần nào.
+- Bảng kết quả của lần chạy: [`docs/reports/v2/oos_tables/`](docs/reports/v2/oos_tables/).
+
+### 2.4. Report v1 (giữa kỳ)
+
+Report v1 (11/2026) đánh giá Ridge và GBDT bằng Rank IC và danh mục long-only Top 20 Open→Close. Sau nhận xét của giảng viên, v2 thay cách đánh giá này bằng danh mục long–short close-to-close. Số liệu v1 chỉ còn giá trị lịch sử: xem [báo cáo v1](docs/reports/baseline/comprehensive_course_project_report.md). Các script OOS của v1 nằm trong [`scripts/archive/oos_v1_deprecated/`](scripts/archive/oos_v1_deprecated/README.md) và không chạy lại.
 
 ---
 
@@ -77,9 +82,9 @@ Mốc hoàn thành đánh giá ngoài mẫu và backtest danh mục (2026-11-08)
 Tổng thể dữ liệu gồm **7.252 phiên giao dịch NYSE** từ 1998 đến 2026, được phân chia theo cấu hình tại [`configs/base_config.yaml`](configs/base_config.yaml):
 - **Warm-up (Khởi động):** Từ 1998-01-02 đến 2000-06-30 (**630 phiên**). Dùng để tích lũy dữ liệu lịch sử lookback (ví dụ: momentum 252 ngày, độ biến động quá khứ). Giai đoạn này không dùng để tính nhãn hay đánh giá mô hình.
 - **Development (Phát triển):** Từ 2000-07-01 đến 2023-12-29 (**5.911 phiên**). Dùng cho toàn bộ quá trình nghiên cứu: khám phá dữ liệu (EDA), thiết kế features, phân chia train/validation theo thời gian, lựa chọn mô hình và tinh chỉnh siêu tham số.
-- **Out-of-Sample (OOS):** Từ 2024-01-02 đến 2026-10-30 (**711 phiên**). Phân vùng dữ liệu được đóng băng theo nguyên tắc phương pháp luận: tuyệt đối không dùng để lựa chọn đặc trưng (feature selection), định hình kiến trúc mô hình hay tinh chỉnh siêu tham số. Điều này không đồng nghĩa với việc dữ liệu chưa từng được quét qua ở khâu tiền xử lý (các kiểm tra kỹ thuật về cú pháp, schema bảng và lịch ngày đã xử lý toàn bộ dải 1998–2026 để bảo đảm tính tương thích hạ tầng). Việc truy cập ngoài mẫu trong quá trình nghiên cứu được kiểm soát bởi cơ chế chặn tự động trong thư viện nạp ma trận (`OOSFreezeViolationError`).
+- **Out-of-Sample (OOS):** Từ 2024-01-02 đến 2026-10-30 (**711 phiên**). Phân vùng dữ liệu được đóng băng theo nguyên tắc phương pháp luận: tuyệt đối không dùng để lựa chọn đặc trưng (feature selection), định hình kiến trúc mô hình hay tinh chỉnh siêu tham số. Điều này không đồng nghĩa với việc dữ liệu chưa từng được quét qua ở khâu tiền xử lý (các kiểm tra kỹ thuật về cú pháp, schema bảng và lịch ngày đã xử lý toàn bộ dải 1998–2026 để bảo đảm tính tương thích hạ tầng). Việc truy cập ngoài mẫu trong quá trình nghiên cứu được kiểm soát bởi cơ chế chặn tự động trong thư viện nạp ma trận (`OOSFreezeViolationError`). Cách nhóm đã dùng phân vùng này được ghi ở mục 2.3.
 
-*Lưu ý:* Tập Development không phải là một tập huấn luyện duy nhất; việc phân chia cụ thể thành các fold huấn luyện/kiểm thực (train/validation splits hoặc walk-forward cross-validation) sẽ được quy định cụ thể trong giai đoạn xây dựng mô hình.
+*Lưu ý:* Tập Development không phải là một tập huấn luyện duy nhất. Mô hình v2 dùng walk-forward mở rộng: mỗi năm từ 2005 đến 2023 được dự báo bởi mô hình chỉ huấn luyện trên các năm trước đó, có loại mẫu ở ranh giới (*purge*).
 
 ---
 
@@ -109,16 +114,21 @@ Quy trình dữ liệu được tổ chức theo đồ thị luồng xử lý (D
     [Kiểm định Sanity & EDA Development] ◄─── (Kiểm toán & điều chỉnh nếu phát hiện sai lệch)
                     │
                     ▼
-         [Feature Engineering] (Đang chuẩn bị)
+         [Feature Engineering: 13 đặc trưng]
                     │
                     ▼
-       [Model Training & Validation] (Chưa thực hiện)
+   [16 alpha ứng viên, walk-forward 2005–2023]
                     │
                     ▼
-           [Đánh giá độc lập OOS] (Chưa thực hiện)
+     [Quy tắc chọn → 4 alpha → danh mục C01]
+                    │
+          ┌─────────┴──────────┐
+          ▼                    ▼
+ [Turnover, chi phí,    [Đánh giá OOS
+  cách tạo position]     một lần duy nhất]
 ```
 
-Thứ tự thực thi thực tế của các script không hoàn toàn đi theo số thứ tự tên file mà tuân theo quan hệ phụ thuộc nhân quả. Ví dụ: script kiểm toán danh mục cần đọc kho giá đã điều chỉnh để đối chiếu. Chi tiết về thứ tự chạy và các ràng buộc phụ thuộc được mô tả tại [`docs/pipeline_dag.md`](docs/pipeline_dag.md).
+Thứ tự thực thi thực tế của các script không hoàn toàn đi theo số thứ tự tên file mà tuân theo quan hệ phụ thuộc nhân quả. Ví dụ: script kiểm toán danh mục cần đọc kho giá đã điều chỉnh để đối chiếu. Chi tiết về thứ tự chạy và các ràng buộc phụ thuộc được mô tả tại [`docs/pipeline_dag.md`](docs/pipeline_dag.md). Tài liệu này viết cho phần dữ liệu; thứ tự chạy của phần alpha và đánh giá ở mục 6.5.
 
 ---
 
@@ -132,23 +142,35 @@ Predict_daily_return_rankings/
 │   ├── raw/                     # Dữ liệu snapshot universe thô
 │   └── processed/
 │       ├── constituents_market_data/  # Kho dữ liệu giá thô và giá điều chỉnh
-│       └── matrices/            # 17 tệp ma trận 2D tọa độ (7.252 x 3.711) và các masks
+│       └── matrices/            # 26 tệp: ma trận 2D (7.252 x 3.711), masks và chỉ mục
 ├── docs/
 │   ├── data_dictionary.md       # Từ điển dữ liệu chi tiết từng cột và từng ma trận
 │   ├── pipeline_dag.md          # Đồ thị phụ thuộc và thứ tự thực thi pipeline
+│   ├── data_versions/           # Mô tả phiên bản dữ liệu data_v2_20261209
+│   ├── methodology/             # Đề xuất chốt phương pháp v2
 │   ├── reports/                 # Báo cáo kỹ thuật chi tiết theo từng cột mốc
+│   │   └── v2/                  # Báo cáo cuối kỳ (final_report) và bảng kết quả
+│   │                            #   (d4_tables, position, oos_tables)
 │   ├── Data report/             # Báo cáo HTML tương tác và bảng kiểm toán dữ liệu
 │   └── archive/                 # Báo cáo và tài liệu giai đoạn cũ (lưu trữ tham khảo)
 ├── scripts/
-│   ├── 01_pipeline/             # Các script thực thi chính thức của pipeline
+│   ├── 01_pipeline/             # Script của pipeline: 01–17 dữ liệu và đặc trưng, 18–29 mô hình v1, 40–51 đánh giá v2
+│   ├── run_v2_dev.sh            # Chạy lại phần chọn alpha trên Development
 │   └── archive/                 # Scripts và prototype cũ đã ngừng sử dụng
-├── src/                         # Thư viện mã nguồn dùng chung cho pipeline mới
+├── src/                         # Thư viện mã nguồn dùng chung
+│   ├── alpha/                   # Alpha công thức và danh mục long–short cân bằng
 │   ├── data/                    # Nạp ma trận, xử lý universe và masks
+│   ├── evaluation/              # PnL close-to-close, Sharpe, khoảng tin cậy
 │   ├── features/                # Lớp cơ sở tính toán đặc trưng và biến đổi chéo
+│   ├── models/                  # Walk-forward của các mô hình học máy
+│   ├── portfolio/               # Chín cách tạo position, làm mượt và chi phí
 │   ├── quality/                 # Kiểm soát cửa sổ chất lượng và chặn truy cập OOS
 │   ├── utils/                   # Xử lý cấu hình và đường dẫn dự án
+│   ├── backtest/                # Simulator Top 20 của v1, không còn là thước đo chính
 │   └── archive_v1/              # Mã nguồn cũ từ giai đoạn 1 (lưu trữ tham khảo)
 ├── tests/                       # Bộ kiểm thử tự động
+│   ├── test_alpha_library.py    # Kiểm thử alpha, gồm chống nhìn trước tương lai
+│   ├── test_position.py         # Kiểm thử các cách tạo position
 │   ├── test_matrix_loader.py    # Kiểm thử bộ nạp ma trận và biến đổi
 │   ├── test_pipeline_integrity.py  # Kiểm thử tính toàn vẹn pipeline và hợp đồng dữ liệu
 │   ├── test_library_fixes.py    # Kiểm thử hồi quy các trường hợp biên
@@ -166,7 +188,7 @@ Predict_daily_return_rankings/
 ## 6. Bắt đầu sử dụng
 
 ### 6.1. Thiết lập môi trường
-Bộ kiểm thử nền đã chạy trên **Python 3.14** trong môi trường hiện tại. Chưa xác minh cài mới toàn bộ dependencies hoặc tính tương thích trên các phiên bản Python/hệ điều hành khác.
+Dùng **Python 3.11 trở lên**. GitHub Actions chạy bộ kiểm thử không cần dữ liệu trên Python 3.10 và 3.14, với danh sách thư viện rút gọn trong `requirements-ci.txt`.
 
 Khởi tạo môi trường ảo trên Windows PowerShell:
 ```powershell
@@ -176,7 +198,14 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+Kiểm tra cài đặt (198 kiểm thử, không cần dữ liệu thật):
+```powershell
+python -m pytest -q -m "not integration"
+```
+
 ### 6.2. Chuẩn bị dữ liệu
+Kết quả v2 dùng phiên bản dữ liệu `data_v2_20261209`; nội dung thay đổi và nơi lưu ở [`docs/data_versions/data_v2_20261209.md`](docs/data_versions/data_v2_20261209.md). Dữ liệu đã xử lý khoảng 3,2 GB nên không đưa lên GitHub.
+
 Dữ liệu thô của dự án được lưu trữ tại liên kết Google Drive sau:
 - **Tải dữ liệu:** [Google Drive Raw Data Archive](https://drive.google.com/file/d/1M8AvM3C0uGnw5I1zrtiqNpRa-IlxdiLK/view?usp=sharing)
 
@@ -219,6 +248,38 @@ Nếu đã có sẵn kho ma trận tại `data/processed/matrices/`, thành viê
   - Các script từ `01`, `03`, `04`, `06`, `07`, `08`, `09`, `10` chạy trực tiếp tại dòng lệnh Local CLI khi đã có tệp đầu vào tương ứng.
 - Pipeline hiện tại gồm các giai đoạn riêng biệt theo DAG; người dùng không chạy gộp toàn bộ bằng một lệnh duy nhất khi chưa kiểm tra các điều kiện phụ thuộc.
 
+### 6.5. Chạy lại kết quả của báo cáo
+Cần dữ liệu `data_v2_20261209` trong `data/processed/`. Các script nằm trong `scripts/01_pipeline/`.
+
+| Bước | Script | Kết quả |
+|---|---|---|
+| 1 | 06 → 07 → 12 → 17 | Giá điều chỉnh, ma trận và mask, kho đặc trưng, bộ dữ liệu huấn luyện |
+| 2 | 41, 42, 43 | Dự báo walk-forward của M03–M06 |
+| 3 | 40 | Đánh giá 16 ứng viên |
+| 4 | 44, 47, 46 | Quy tắc chọn, C01, kiểm tra độ bền, hình PnL |
+| 5 | 45, 48 | Giảm turnover và độ nhạy theo chi phí |
+| 6 | 49 | Kết quả OOS |
+| 7 | 50, 51 | So sánh chín cách tạo position |
+
+Bước 2–4 gộp trong một lệnh (Git Bash hoặc Linux):
+```bash
+bash scripts/run_v2_dev.sh "data_v2_20261209"
+```
+
+Bước 5 và 7:
+```bash
+python scripts/01_pipeline/45_turnover_reduction_dev.py
+python scripts/01_pipeline/45_turnover_reduction_dev.py --only-combined --out-dir outputs/reports/turnover_dev_combined
+python scripts/01_pipeline/48_cost_sensitivity_dev.py
+python scripts/01_pipeline/50_position_methods_dev.py
+python scripts/01_pipeline/51_plot_position_dev.py
+```
+
+Script của các bước 2–5 và 7 chỉ đọc dữ liệu đến 29/12/2023. Bước 6 đã chạy một lần và **không chạy lại**: script 49 từ chối chế độ `oos` khi kết quả đã tồn tại. Muốn kiểm tra đường đi của script, dùng chế độ chạy thử trên Development:
+```bash
+python scripts/01_pipeline/49_run_oos_once.py --mode pseudo
+```
+
 ---
 
 ## 7. Quy ước sử dụng dữ liệu và masks
@@ -251,6 +312,8 @@ python -m pytest -q
 ```
 
 Các nhóm kiểm thử chính đang vận hành:
+- **Alpha và mô hình v2 (`tests/test_alpha_library.py`, `tests/test_walk_forward_v2.py`):** Chống nhìn trước tương lai cho từng alpha công thức; walk-forward loại mẫu ở ranh giới năm và dự báo đủ mọi phiên.
+- **Danh mục và PnL (`tests/test_long_short_alpha.py`, `tests/test_pnl_close_to_close.py`, `tests/test_position.py`, `tests/test_position_choice.py`, `tests/test_portfolio_smoothing.py`, `tests/test_cost_sensitivity.py`):** Danh mục cân bằng, PnL đúng ngày $t+1$, các cách tạo position và quy tắc chọn, làm mượt và chi phí.
 - **Nạp ma trận và phân vùng (`tests/test_matrix_loader.py`):** Kiểm tra kích thước ma trận ($7.252 \times 3.711$), trích xuất phân vùng Development (5.911 phiên) và kiểm tra cơ chế chặn truy cập OOS.
 - **Tính toàn vẹn pipeline (`tests/test_pipeline_integrity.py`):** Biên dịch cú pháp các script pipeline hiện có, kiểm tra không còn đường dẫn ổ đĩa tuyệt đối, đối chiếu đường dẫn đầu ra bước 03 và đầu vào bước 04, và phân lập bảng kiểm toán giữa bước 04b và bước 05.
 - **Kiểm thử hồi quy các trường hợp biên (`tests/test_library_fixes.py`):**
@@ -271,18 +334,26 @@ Các nhóm kiểm thử chính đang vận hành:
 2. **Các ca mapping heuristic:** 752 trường hợp mã tạm ` 2T` được nối định danh vào SID chính dựa trên khoảng cách ngày dương lịch ($\le 10$ ngày lịch: 456 nối phía sau, 296 nối phía trước). Các trường hợp này được gắn nhãn giả định và cách ly riêng trong báo cáo kiểm toán [`docs/reports/data_pipeline/step3_corporate_actions_report.md`](docs/reports/data_pipeline/step3_corporate_actions_report.md) để đánh giá độ nhạy khi cần thiết.
 3. **Cổ phiếu penny, OTC và hủy niêm yết:** Một số thực thể giao dịch trên thị trường phi tập trung hoặc giải thể trong quá khứ không có chuỗi giá đầy đủ trên các nhà cung cấp dữ liệu thương mại.
 4. **Sự kiện spin-off chưa xử lý toàn diện:** Các trường hợp công ty mẹ tách công ty con quy mô lớn (ví dụ: KSU năm 2000) hiện được cách ly bằng cờ gián đoạn (`is_spinoff_discontinuity = True`, lợi suất gán `NaN`) do chưa có chuỗi giá độc lập của tài sản được chia tách để tái hiện giá trị tổng lợi nhuận (*Total Return*).
-5. **Mức độ chứng cứ trong bảng điều chỉnh:** 13 trường hợp điều chỉnh bổ sung trong [`market_data_corrections_and_exceptions.csv`](docs/Data%20report/market_data_audit/tables/market_data_corrections_and_exceptions.csv) có mức độ chứng cứ khác nhau (từ hồ sơ SEC Form 8-K, thông cáo FDIC đến quan sát bất thường thống kê).
-6. **Chưa có kết luận về hiệu quả thực tế:** Toàn bộ công việc hiện tại mới dừng ở tầng chuẩn bị dữ liệu và thư viện nền tảng; dự án chưa đưa ra kết luận nào về năng lực sinh alpha hay khả năng ứng dụng giao dịch thực tế của các mô hình tiếp theo.
+5. **Mức độ chứng cứ trong bảng điều chỉnh:** 356 sự kiện trong [`market_data_corrections_and_exceptions.csv`](docs/Data%20report/market_data_audit/tables/market_data_corrections_and_exceptions.csv) có mức độ chứng cứ khác nhau (từ hồ sơ SEC Form 8-K, thông cáo FDIC đến quan sát bất thường thống kê).
+6. **Thực thi và chi phí:** Lợi nhuận là lý thuyết, giả định vào lệnh ở giá đóng cửa ngày $t$. Chi phí chỉ gồm phí tỷ lệ với turnover, chưa có tác động giá và phí vay để bán khống.
+7. **OOS không hoàn toàn mù** và cách tạo position được so sánh sau khi đã xem OOS của hai trong chín cách (mục 2.3).
+8. **Tín hiệu yếu dần theo thời gian:** Sharpe của C01 trên Development là 2,80 (2005–2012), 1,25 (2013–2018) và 0,73 (2019–2023).
+9. **Lợi suất chưa gồm cổ tức.**
+
+Danh sách đầy đủ nằm ở mục Hạn chế của báo cáo cuối kỳ.
 
 ---
 
 ## 10. Tài liệu nên đọc tiếp
 
-Muốn hiểu từ đầu, đọc [hướng dẫn v1 cho người mới](docs/learning/README.md), rồi mở báo cáo được dẫn ở cuối mỗi chương.
+Đọc [báo cáo cuối kỳ](docs/reports/v2/final_report/Bao_cao_cuoi_ky_Nhom_Problem2.pdf) trước, rồi mở các bảng số khi cần đối chiếu:
 
-Trong mỗi chặng, mục **Từ vấn đề đến phương pháp** giải thích vì sao chọn kỹ thuật, dấu hiệu/bằng chứng, cách kiểm chứng và giới hạn, để hiểu từng bước của bài đang làm. Ví dụ giả lập và kết quả thực nghiệm được phân biệt.
+- [Đề xuất chốt phương pháp v2](docs/methodology/v2_methodology_lock_proposal.md): quy tắc và quy trình đã khóa trước khi chạy OOS.
+- [Chọn alpha](docs/reports/v2/d4_alpha_selection.md) và [bảng số Development](docs/reports/v2/d4_tables/).
+- [Kế hoạch](docs/reports/v2/position/ke_hoach_position.md) và [kết quả](docs/reports/v2/position/ket_qua_position.md) so sánh cách tạo position.
+- [Bảng số OOS](docs/reports/v2/oos_tables/).
 
-Xem [mục lục docs](docs/README.md) để tìm tài liệu hiện hành, báo cáo theo chủ đề và tài liệu lịch sử. [Quy ước theo dõi pilot](docs/reports/feature_pilot/README.md) nêu cách lưu kết quả; báo cáo chi tiết đang được rà soát riêng, chưa gộp vào commit docs.
+[Mục lục docs](docs/README.md) liệt kê toàn bộ tài liệu, gồm cả tài liệu giai đoạn v1. [Hướng dẫn v1 cho người mới](docs/learning/README.md) giải thích từng bước xử lý dữ liệu và mô hình của Report v1.
 
 Tùy theo nhu cầu nghiên cứu, người đọc có thể tham khảo các tài liệu chuyên biệt sau:
 
@@ -290,11 +361,11 @@ Tùy theo nhu cầu nghiên cứu, người đọc có thể tham khảo các t�
   - [`docs/reports/data_pipeline/data_lineage_report.md`](docs/reports/data_pipeline/data_lineage_report.md): Hành trình dữ liệu từ tệp snapshot thô, cấu trúc SID đến ma trận 2D.
   - [`docs/reports/migration/code_review_report.md`](docs/reports/migration/code_review_report.md): Rà soát chi tiết mã nguồn từng script trong pipeline.
 - **Dành cho thành viên xây dựng Features và Mô hình:**
-  - [`docs/data_dictionary.md`](docs/data_dictionary.md): Bảng tra cứu định nghĩa, kiểu dữ liệu, đơn vị và ý nghĩa kinh tế của toàn bộ các trường dữ liệu và 17 ma trận.
+  - [`docs/data_dictionary.md`](docs/data_dictionary.md): Bảng tra cứu định nghĩa, kiểu dữ liệu, đơn vị và ý nghĩa kinh tế của các trường dữ liệu và ma trận.
   - [`docs/reports/data_pipeline/step4_matrices_masks_report.md`](docs/reports/data_pipeline/step4_matrices_masks_report.md): Chi tiết kiến trúc 3 lớp mặt nạ và kết quả kiểm định ma trận.
   - [Đặc tả 16 features v1](docs/specifications/features_v1.md): Công thức, input, lookback, NaN và kế hoạch pilot.
   - [Đặc tả target/timing v1](docs/specifications/target_and_timing_v1.md): Nhãn, tập đối tượng, ranh giới và giới hạn khớp lệnh.
-  - [Context bàn giao](docs/pipeline_migration_and_feature_readiness_context.md): Quyết định và lộ trình hiện hành.
+  - [Context bàn giao](docs/pipeline_migration_and_feature_readiness_context.md): Quyết định và lộ trình của giai đoạn chuẩn bị feature (11/2026).
 - **Dành cho thành viên vận hành và tái tạo dữ liệu:**
   - [`docs/pipeline_dag.md`](docs/pipeline_dag.md): Đồ thị phụ thuộc, thứ tự thực thi và hướng dẫn chạy các script Local / Cloud.
   - [`docs/reports/migration/phase2_pipeline_verification_log.md`](docs/reports/migration/phase2_pipeline_verification_log.md): Nhật ký chạy kiểm định end-to-end của pipeline.
@@ -308,12 +379,8 @@ Tùy theo nhu cầu nghiên cứu, người đọc có thể tham khảo các t�
 
 ---
 
-## 11. Công việc tiếp theo
+## 11. Hướng phát triển
 
-Theo kế hoạch nghiên cứu, các công việc sắp tới sẽ được tiến hành tuần tự:
-1. **Đối chiếu triển khai với đặc tả v1 đã chốt:** 16 features và target/timing; execution cho backtest được thiết kế riêng.
-2. **Triển khai thử nghiệm Pilot:** Xây dựng script thử nghiệm tính toán trên nhóm nhỏ (ví dụ: 10 cổ phiếu đại diện qua một số năm) để đối chiếu kết quả tính toán với số liệu thủ công.
-3. **Phân tích đặc trưng trên tập Development:** Đánh giá độ phủ, phân phối thống kê, tương quan giữa các biến và hệ số tương quan thứ hạng đơn lẻ (*Information Coefficient - IC*).
-4. **Thiết kế phân vùng huấn luyện / kiểm thực:** Xây dựng khung kiểm thực chéo theo thời gian (*time-series / walk-forward validation*) trên giai đoạn 2000–2023.
-5. **Huấn luyện và đánh giá mô hình:** Thử nghiệm các mô hình học máy xếp hạng, phân tích độ quan trọng của đặc trưng (*feature importance*) và độ nhạy siêu tham số.
-6. **Kiểm định Out-of-Sample:** Đóng băng toàn bộ mô hình và thực hiện đánh giá độc lập một lần duy nhất trên tập dữ liệu 2024–2026.
+1. Đưa chi phí và độ trễ vào ngay mục tiêu huấn luyện, ví dụ dự báo lợi suất $t+2$ hoặc tối ưu trọng số có phạt turnover.
+2. Bổ sung đặc trưng từ giá mở/cao/thấp vào mô hình học máy.
+3. Ước lượng theo walk-forward trọng số gộp và cách tạo position riêng cho từng alpha.

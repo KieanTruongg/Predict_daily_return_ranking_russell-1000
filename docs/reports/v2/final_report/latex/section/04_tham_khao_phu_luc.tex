@@ -20,6 +20,7 @@
 \bibitem{burges2010} C.~J.~C. Burges. From RankNet to LambdaRank to LambdaMART: an overview. Microsoft Research, Technical Report MSR-TR-2010-82, 2010.
 \bibitem{bailey2014} D.~H. Bailey, M.~López de Prado. The deflated Sharpe ratio: correcting for selection bias, backtest overfitting and non-normality. \emph{The Journal of Portfolio Management}, 40(5):94--107, 2014.
 \bibitem{lo2002} A.~W. Lo. The statistics of Sharpe ratios. \emph{Financial Analysts Journal}, 58(4):36--52, 2002.
+\bibitem{pham2026} Phạm An Vinh. \emph{Quant as Data Science}. Bài trình bày và notebook \texttt{5day\_rev\_sp500\_sign\_split.ipynb}, tài liệu gửi cho nhóm, 12/2026.
 \end{thebibliography}
 
 \clearpage
@@ -48,6 +49,7 @@ Look-ahead & Lỗi vô tình dùng thông tin chưa có tại thời điểm d�
 Survivorship bias & Thiên lệch sống sót: chỉ xét các công ty còn tồn tại đến nay, bỏ qua các công ty đã phá sản hay hủy niêm yết. \\
 Long--short & Danh mục mua các mã có score cao và bán khống các mã có score thấp với tổng tiền hai bên bằng nhau. \\
 Raw / rank & Hai cách biến đổi score trước khi tạo trọng số: giữ nguyên giá trị, hoặc thay bằng hạng phần trăm trong ngày. \\
+Sign-split & Cách tạo trọng số giữ nguyên dấu của score và chuẩn hóa riêng chân long, chân short, mỗi chân 0,5 (công thức~\ref{eq:sign-split}). \\
 Gross / net (ròng) & Lợi nhuận trước / sau khi trừ phí giao dịch. \\
 bps & Basis point, $1\,\text{bps} = 0{,}01\% = 10^{-4}$. \\
 Sharpe & Tỷ số lợi nhuận trung bình trên độ biến động, năm hóa: $\sqrt{252}\cdot\overline{\mathrm{PnL}}/\operatorname{std}(\mathrm{PnL})$. Sharpe trên 1 được xem là tốt với một tín hiệu đơn lẻ. \\
@@ -76,15 +78,15 @@ Phụ lục này dành cho người muốn kiểm tra hoặc chạy lại các k
 
 Toàn bộ mã nguồn, tài liệu và các bảng kết quả nằm tại \url{https://github.com/KieanTruongg/Predict_daily_return_ranking_russell-1000}. Các thư mục chính:
 \begin{itemize}
-  \item \texttt{src/}: thư viện dùng chung: nạp dữ liệu có chặn OOS (\texttt{data}), đặc trưng (\texttt{features}), alpha công thức và danh mục long--short (\texttt{alpha}), mô hình walk-forward (\texttt{models}), tính lợi nhuận và chỉ số (\texttt{evaluation}), làm mượt và chi phí (\texttt{portfolio}).
-  \item \texttt{scripts/01\_pipeline/}: các script đánh số theo thứ tự chạy, từ dựng dữ liệu (01--17) đến đánh giá v2 (40--49).
-  \item \texttt{tests/}: 167 kiểm thử tự động, gồm các kiểm thử chống look-ahead cho từng alpha.
-  \item \texttt{docs/}: mô tả phiên bản dữ liệu (\texttt{data\_versions}), đề xuất chốt phương pháp (\texttt{methodology}), bảng kết quả Development (\texttt{reports/\allowbreak v2/\allowbreak d4\_tables}) và OOS (\texttt{reports/v2/oos\_tables}).
+  \item \texttt{src/}: thư viện dùng chung: nạp dữ liệu có chặn OOS (\texttt{data}), đặc trưng (\texttt{features}), alpha công thức và danh mục long--short (\texttt{alpha}), mô hình walk-forward (\texttt{models}), tính lợi nhuận và chỉ số (\texttt{evaluation}), cách tạo position, làm mượt và chi phí (\texttt{portfolio}).
+  \item \texttt{scripts/01\_pipeline/}: các script đánh số theo thứ tự chạy, từ dựng dữ liệu (01--17) đến đánh giá v2 (40--51).
+  \item \texttt{tests/}: 198 kiểm thử tự động, gồm các kiểm thử chống look-ahead cho từng alpha.
+  \item \texttt{docs/}: mô tả phiên bản dữ liệu (\texttt{data\_versions}), đề xuất chốt phương pháp (\texttt{methodology}), bảng kết quả Development (\texttt{reports/\allowbreak v2/\allowbreak d4\_tables}), cách tạo position (\texttt{reports/\allowbreak v2/\allowbreak position}) và OOS (\texttt{reports/v2/oos\_tables}).
 \end{itemize}
 
 \subsection{Môi trường}
 
-Python 3.11 trở lên; cài thư viện bằng \texttt{pip install -r requirements.txt}. Kiểm tra cài đặt bằng \texttt{pytest -m "not integration"} (167 kiểm thử, không cần dữ liệu thật). Dữ liệu đã xử lý (khoảng 3,2 GB) không đưa lên GitHub; nhóm lưu trên thư mục chung và cung cấp khi được yêu cầu, hoặc có thể dựng lại từ dữ liệu QuantConnect: các script 01--05 tải và chuẩn hóa dữ liệu gốc, các script ở bước 1 dưới đây áp sổ điều chỉnh v2 và tạo kho đặc trưng.
+Python 3.11 trở lên; cài thư viện bằng \texttt{pip install -r requirements.txt}. Kiểm tra cài đặt bằng \texttt{pytest -m "not integration"} (198 kiểm thử, không cần dữ liệu thật). Dữ liệu đã xử lý (khoảng 3,2 GB) không đưa lên GitHub; nhóm lưu trên thư mục chung và cung cấp khi được yêu cầu, hoặc có thể dựng lại từ dữ liệu QuantConnect: các script 01--05 tải và chuẩn hóa dữ liệu gốc, các script ở bước 1 dưới đây áp sổ điều chỉnh v2 và tạo kho đặc trưng.
 
 \subsection{Các bước chạy lại}
 
@@ -103,10 +105,11 @@ Python 3.11 trở lên; cài thư viện bằng \texttt{pip install -r requireme
 4 & 44, 47, 46 & Quy tắc chọn, C01, kiểm tra độ bền, hình PnL (mục~\ref{sec:chon}) \\
 5 & 45, 48 & Giảm turnover và độ nhạy theo chi phí (mục~\ref{sec:chi-phi}) \\
 6 & 49 & Kết quả OOS (mục~\ref{sec:oos}) \\
+7 & 50, 51 & So sánh các cách tạo position trên Development (mục~\ref{sec:position}); cần kết quả của script 41 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Các bước 2--4 được gộp trong một lệnh: \texttt{bash scripts/\allowbreak run\_v2\_dev.sh "data\_v2\_20261209"}. Mọi script ở bước 2--5 chỉ đọc dữ liệu đến 29/12/2023 và báo lỗi nếu gặp ngày thuộc OOS.
+Các bước 2--4 được gộp trong một lệnh: \texttt{bash scripts/\allowbreak run\_v2\_dev.sh "data\_v2\_20261209"}. Mọi script ở bước 2--5 và bước 7 chỉ đọc dữ liệu đến 29/12/2023 và báo lỗi nếu gặp ngày thuộc OOS.
 
 Script 49 có hai chế độ: \texttt{-{}-mode pseudo} chạy thử trên Development (huấn luyện đến 2021, đánh giá 2022--2023) và có thể chạy lại bao nhiêu lần tùy ý; \texttt{-{}-mode oos -{}-confirm-run-once} là lần chạy OOS duy nhất, đã thực hiện ngày 18/12/2026. Để giữ cam kết chạy một lần, script từ chối chạy khi kết quả OOS đã tồn tại; các bảng kết quả của lần chạy đó, kèm mã commit và phiên bản dữ liệu, được lưu trong \texttt{docs/\allowbreak reports/\allowbreak v2/\allowbreak oos\_tables/}.

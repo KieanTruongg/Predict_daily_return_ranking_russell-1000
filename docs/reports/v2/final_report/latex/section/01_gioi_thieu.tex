@@ -21,6 +21,8 @@ Báo cáo giữa kỳ (Report~v1, tháng 11/2026) đã xây xong quy trình dữ
   \item \textbf{Không mở dữ liệu ngoài mẫu (OOS) cho đến khi chốt phương pháp.} Mọi lựa chọn (alpha nào, quy tắc chọn, cách gộp, cách giảm turnover) chỉ được làm trên dữ liệu Development 2000--2023. Dữ liệu 2024--2026 chỉ được chạy đúng một lần ở cuối, bằng một script đã khóa, sau khi chốt phương pháp và gửi đề xuất xin ý kiến giảng viên (mục~\ref{sec:oos} nêu rõ việc nhóm chưa nhận được phản hồi trước khi chạy).
 \end{enumerate}
 
+Ngày 19/12/2026, sau khi xem đề xuất, giảng viên yêu cầu giữ cố định bốn alpha đã chọn và tập trung vào \textbf{cách chuyển score thành position}. Mục~\ref{sec:position} trình bày phần này.
+
 \subsection{Quy trình tổng thể}
 
 \Cref{fig:quy-trinh} tóm tắt quy trình của v2. Mọi bước trong khung nét đứt chỉ dùng dữ liệu Development; chỉ sau bước ``khóa phương pháp'' nhóm mới chạy dữ liệu OOS.
@@ -54,7 +56,7 @@ Báo cáo giữa kỳ (Report~v1, tháng 11/2026) đã xây xong quy trình dữ
   \end{scope}
 \end{tikzpicture}
 \end{adjustbox}
-\caption{Quy trình của phiên bản v2. Mọi lựa chọn nằm trong khung nét đứt, chỉ dùng dữ liệu đến 29/12/2023 (trừ ảnh hưởng gián tiếp của việc một số alpha từng được xem trên OOS, nêu ở mục~\ref{sec:oos-tung-ung-vien}).}
+\caption{Quy trình của phiên bản v2. Mọi lựa chọn nằm trong khung nét đứt, chỉ dùng dữ liệu đến 29/12/2023 (trừ ảnh hưởng gián tiếp của việc một số alpha từng được xem trên OOS, nêu ở mục~\ref{sec:oos-tung-ung-vien}). Phần so sánh cách tạo position (mục~\ref{sec:position}) được làm sau lần chạy OOS, cũng chỉ dùng Development.}
 \label{fig:quy-trinh}
 \end{figure}
 
@@ -63,12 +65,13 @@ Báo cáo giữa kỳ (Report~v1, tháng 11/2026) đã xây xong quy trình dữ
 \begin{itemize}
   \item Từ 16 alpha ứng viên, một quy tắc chọn cố định giữ lại 4 alpha: A01 (đảo chiều giá 5 ngày, công thức mẫu của giảng viên), H10 (áp lực mua/bán trong phiên), M04 (mô hình GBDT) và H04 (cấu trúc nến trong ngày).
   \item Danh mục gộp trung bình đều C01 đạt Sharpe gross \textbf{1,67} [khoảng tin cậy 95\%: 1,17; 2,16] trên walk-forward 2005--2023, nhưng tín hiệu yếu dần theo thời gian và rất nhạy với chi phí giao dịch (hòa vốn ở khoảng 3~bps) và với độ trễ thực thi.
+  \item Trong chín cách tạo position từ cùng bốn alpha, không cách nào hơn rõ cách dùng hạng trong ngày. Sign-split, ví dụ của giảng viên, tăng lợi suất từ 10,0\% lên 11,1\% mỗi năm nhưng giảm Sharpe từ 1,59 xuống 1,50.
   \item Trên dữ liệu ngoài mẫu 02/01/2024 -- 30/10/2026, chạy một lần với phương pháp giữ nguyên, C01 đạt Sharpe gross \textbf{1,19} [0,25; 2,11] và dương ở cả ba năm 2024, 2025, 2026. Ba trong bốn thành phần của C01 từng được chạy trên giai đoạn này trước v2; A01, công thức mẫu của giảng viên (bản thân chưa từng chạy trên OOS, xem mục~\ref{sec:oos-tung-ung-vien}), đạt 0,95 [0,05; 1,77]. Tín hiệu vẫn tồn tại ngoài mẫu nhưng yếu hơn so với trên Development, và giống như trên Development, không chịu được phí 5~bps hay trễ thực thi một phiên.
 \end{itemize}
 
 \subsection{Cấu trúc báo cáo}
 
-Mục~\ref{sec:du-lieu} mô tả dữ liệu và các biện pháp chống dùng thông tin tương lai. Mục~\ref{sec:phuong-phap} trình bày cách biến score thành danh mục và các chỉ số đánh giá. Mục~\ref{sec:alpha} giới thiệu 16 alpha ứng viên và kết quả của chúng trên Development. Mục~\ref{sec:chon} trình bày quy tắc chọn alpha và danh mục gộp, mục~\ref{sec:chi-phi} phân tích turnover và chi phí. Mục~\ref{sec:oos} báo cáo kết quả ngoài mẫu. Mục~\ref{sec:han-che} và~\ref{sec:ket-luan} nêu hạn chế và kết luận. Phụ lục~\ref{app:thuat-ngu} giải thích thuật ngữ; phụ lục~\ref{app:ma-nguon} mô tả mã nguồn và cách chạy lại toàn bộ kết quả.
+Mục~\ref{sec:du-lieu} mô tả dữ liệu và các biện pháp chống dùng thông tin tương lai. Mục~\ref{sec:phuong-phap} trình bày cách biến score thành danh mục và các chỉ số đánh giá. Mục~\ref{sec:alpha} giới thiệu 16 alpha ứng viên và kết quả của chúng trên Development. Mục~\ref{sec:chon} trình bày quy tắc chọn alpha và danh mục gộp, mục~\ref{sec:chi-phi} phân tích turnover và chi phí, mục~\ref{sec:position} so sánh các cách chuyển score thành position. Mục~\ref{sec:oos} báo cáo kết quả ngoài mẫu. Mục~\ref{sec:han-che} và~\ref{sec:ket-luan} nêu hạn chế và kết luận. Phụ lục~\ref{app:thuat-ngu} giải thích thuật ngữ; phụ lục~\ref{app:ma-nguon} mô tả mã nguồn và cách chạy lại toàn bộ kết quả.
 
 \section{Dữ liệu}
 \label{sec:du-lieu}
@@ -170,7 +173,7 @@ Mỗi ngày $t$, score $s_{i,t}$ của mọi mã trong universe được biến 
   w_{i,t} = \frac{a_{i,t}}{\sum_{j \in U_t} |a_{j,t}|}.
   \label{eq:weights}
 \end{equation}
-Nếu ngày $t$ có ít hơn 2 mã hợp lệ hoặc mẫu số bằng 0, mọi trọng số của ngày đó bằng 0. Mã có score trên trung bình được mua ($w > 0$), mã dưới trung bình bị bán khống ($w < 0$). Danh mục luôn trung tính về tiền ($\sum_i w_{i,t} = 0$) với tổng giá trị tuyệt đối (gross) bằng 1, mỗi chân 0,5. Mọi alpha, kể cả score của mô hình học máy, đi qua cùng một công thức này nên so sánh được trực tiếp với nhau. Công thức raw đúng với ví dụ trong nhận xét của giảng viên; nhóm đề xuất \textbf{rank} làm biến thể chính từ trước, vì lý do nguyên tắc: nó không phụ thuộc thang đo của score và không bị vài giá trị ngoại lai chi phối. Các con số dưới đây chỉ để minh họa, và không phải alpha nào cũng tốt hơn ở rank (ví dụ M04: raw 1,34, rank 1,13). Trên Development, ảnh hưởng của giá trị ngoại lai rõ nhất ở các alpha nhân với mức thanh khoản hoặc khối lượng: H01 raw có độ biến động 29,4\%/năm và max drawdown $-$83\%, so với 5,1\% và $-$18\% ở rank; H10 raw chỉ đạt Sharpe 0,65 so với 1,19 ở rank. Kết quả raw được báo kèm ở mọi bảng, và quy tắc chọn ở mục~\ref{sec:chon} cho cùng bốn alpha với cả hai biến thể.
+Nếu ngày $t$ có ít hơn 2 mã hợp lệ hoặc mẫu số bằng 0, mọi trọng số của ngày đó bằng 0. Mã có score trên trung bình được mua ($w > 0$), mã dưới trung bình bị bán khống ($w < 0$). Danh mục luôn trung tính về tiền ($\sum_i w_{i,t} = 0$) với tổng giá trị tuyệt đối (gross) bằng 1, mỗi chân 0,5. Mọi alpha, kể cả score của mô hình học máy, đi qua cùng một công thức này nên so sánh được trực tiếp với nhau. Công thức raw đúng với ví dụ trong nhận xét của giảng viên; nhóm đề xuất \textbf{rank} làm biến thể chính từ trước, vì lý do nguyên tắc: nó không phụ thuộc thang đo của score và không bị vài giá trị ngoại lai chi phối. Các con số dưới đây chỉ để minh họa, và không phải alpha nào cũng tốt hơn ở rank (ví dụ M04: raw 1,34, rank 1,13). Trên Development, ảnh hưởng của giá trị ngoại lai rõ nhất ở các alpha nhân với mức thanh khoản hoặc khối lượng: H01 raw có độ biến động 29,4\%/năm và max drawdown $-$83\%, so với 5,1\% và $-$18\% ở rank; H10 raw chỉ đạt Sharpe 0,65 so với 1,19 ở rank. Kết quả raw được báo kèm ở mọi bảng, và quy tắc chọn ở mục~\ref{sec:chon} cho cùng bốn alpha với cả hai biến thể. Các cách tạo trọng số khác được so sánh ở mục~\ref{sec:position}.
 
 \subsection{Lợi nhuận và các chỉ số}
 

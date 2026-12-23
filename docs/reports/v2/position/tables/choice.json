@@ -1,0 +1,52 @@
+{
+  "run_at": "2026-12-22 21:54:44",
+  "commit": "0b52b9b",
+  "window": [
+    "2005-01-01",
+    "2023-12-29"
+  ],
+  "choice": {
+    "performance": {
+      "criterion": "sharpe",
+      "best": [
+        "winsor_demean",
+        false
+      ],
+      "best_value": 1.6952411503048748,
+      "baseline": [
+        "rank_demean",
+        false
+      ],
+      "baseline_value": 1.6684110691743659,
+      "diff_ci95": [
+        -0.033827866044349744,
+        0.08215941192008872
+      ],
+      "chosen": [
+        "rank_demean",
+        false
+      ]
+    },
+    "low_turnover": {
+      "criterion": "net_sharpe_5bps",
+      "best": [
+        "raw_split",
+        true
+      ],
+      "best_value": 0.5542298467153073,
+      "baseline": [
+        "rank_demean",
+        true
+      ],
+      "baseline_value": 0.4368821901913806,
+      "diff_ci95": [
+        -0.11056335505461334,
+        0.33971141612684896
+      ],
+      "chosen": [
+        "rank_demean",
+        true
+      ]
+    }
+  }
+}

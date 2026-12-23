@@ -1,25 +1,28 @@
 # Mục lục tài liệu
 
-Đây là điểm bắt đầu để đọc tài liệu dự án. Không cần đọc toàn bộ CSV hoặc mọi báo cáo lịch sử trước khi phát triển features.
+Tài liệu chính của đồ án là **[báo cáo cuối kỳ](reports/v2/final_report/Bao_cao_cuoi_ky_Nhom_Problem2.pdf)**. Các tài liệu còn lại dùng để tra cứu hoặc đối chiếu số liệu.
 
-> [!IMPORTANT]
-> **MỐC THỰC NGHIỆM v1 (MILESTONE v1 REVIEW)**
->
-> Giảng viên chưa công bố bảng điểm (rubric) hoặc mẫu báo cáo chính thức, do đó toàn bộ trạng thái hiện tại được chuẩn hóa và đóng gói thành **Báo Cáo Thực Nghiệm v1** để nhóm sinh viên đọc, rà soát phương pháp luận và đối chiếu số liệu.
->
-> - **Tài liệu thực nghiệm chính:** **[Báo Cáo Thực Nghiệm v1](reports/baseline/comprehensive_course_project_report.md)**.
-> - [Bản nháp bố cục báo cáo](reports/baseline/course_project_submission_report.md) có trang bìa và mục tự kiểm tra để tham khảo.
-> - **Mô hình & Kết quả cốt lõi v1:**
->   - **Ridge Baseline** ($\alpha=1.0$, `StandardScaler`): mốc tuyến tính chuẩn hóa.
->   - **HistGradientBoostingRegressor** (7 lá, không qua scaler): mô hình ứng viên phi tuyến.
->   - **ret_20d**: tín hiệu đối chứng động lượng đơn giản.
->   - **Kết quả chính trả lời đề bài:** Mean Spearman Rank IC trên 624 phiên ngoài mẫu (OOS) chính từ 03/01/2024 đến 30/06/2026 (Ridge: **+0,023050**, $t = +3,58, p = 0,00037$; GBDT: **+0,020403**, $t = +3,43, p = 0,00065$; ret_20d: **-0,004393**, $t = -0,64, p = 0,522$). Cả hai mô hình đạt $p < 0,001$ trong kiểm định hai phía so với giả thuyết không $\text{Mean IC} = 0$.
->   - **Backtest minh họa Top 20:** Được thiết kế sau khi xem kết quả Rank IC OOS, tái cân bằng 100% hàng ngày (Open-to-Close). Ridge đạt **+34,93%** trước chi phí (0 bps) và **-61,19%** ở mức chi phí giả định 20 bps round-trip trong khoảng 2,5 năm (624 phiên). Cả ba danh mục đều chịu thua lỗ nặng sau chi phí.
-> - **Tài liệu tham khảo (`docs/refer_report.pdf`):** Đóng vai trò học tập cách trình bày học thuật và tham khảo ý tưởng bố cục đồ án của khóa trước; khi thảo luận về **Survivorship Bias (Thiên lệch sống sót)**, đồ án đã giải thích tại sao áp dụng danh sách hiện tại về quá khứ sẽ loại bỏ công ty phá sản/hủy niêm yết gây thổi phồng kết quả, và cách v1 dùng Universe Point-in-Time (PIT) tái tạo theo từng năm để giảm thiểu rủi ro này (đồng thời nêu rõ 3 giới hạn phương pháp luận PIT).
+## Tài liệu v2 (bản cuối cùng)
+
+| Tài liệu | Nội dung |
+|---|---|
+| [Báo cáo cuối kỳ (PDF)](reports/v2/final_report/Bao_cao_cuoi_ky_Nhom_Problem2.pdf), [nguồn LaTeX](reports/v2/final_report/latex/) | Dữ liệu, alpha, quy tắc chọn, chi phí, cách tạo position, kết quả OOS |
+| [Đề xuất chốt phương pháp](methodology/v2_methodology_lock_proposal.md) | Quy tắc chọn và quy trình OOS, viết trước khi chạy OOS |
+| [Chọn alpha và danh mục gộp](reports/v2/d4_alpha_selection.md), [bảng số](reports/v2/d4_tables/) | Kết quả 16 ứng viên và C01 trên Development, kiểm tra độ bền |
+| [Turnover và chi phí](T4_phan_bao_cao_turnover_chi_phi.md) | Bản nháp phần chi phí, viết trước khi chạy OOS |
+| [Kế hoạch position](reports/v2/position/ke_hoach_position.md), [kết quả](reports/v2/position/ket_qua_position.md) | So sánh chín cách chuyển score thành position |
+| [Bảng số OOS](reports/v2/oos_tables/) | Kết quả lần chạy OOS duy nhất ngày 18/12/2026, kèm commit và phiên bản dữ liệu |
+| [Phiên bản dữ liệu `data_v2_20261209`](data_versions/data_v2_20261209.md) | Các thay đổi trong sổ điều chỉnh và số dòng trước/sau |
+| [Ý tưởng kế thừa](research/ideas_from_my_work_new_work.md) | Nguồn gốc các alpha H01–H10 và mô hình M06 |
+
+[Bản nháp phần Alpha/Model](reports/v2/final_report/alpha_model.md) (13/12/2026) đã được đưa vào báo cáo cuối kỳ. Khi hai bản khác nhau, lấy theo báo cáo cuối kỳ.
+
+> [!NOTE]
+> **Từ đây trở xuống chủ yếu là tài liệu của giai đoạn dữ liệu và Report v1 (11/2026).** Phần dữ liệu và đặc trưng vẫn là nền của v2. Các kết quả Rank IC OOS và backtest Top 20 của v1 chỉ còn giá trị lịch sử: sau nhận xét của giảng viên, v2 đã thay cách đánh giá.
 
 ---
 
-## Lộ Trình Đọc Báo Cáo Thực Nghiệm v1 (4 Chặng Khuyến Nghị)
+## Lộ trình đọc Báo cáo Thực nghiệm v1 (4 chặng)
 
 Để nắm bắt trọn vẹn logic từ bài toán, kỹ thuật xử lý dữ liệu tới kết quả thực nghiệm mà không bị ngợp trước khối lượng thông tin lớn, nhóm khuyến nghị đọc [Báo Cáo Thực Nghiệm v1](reports/baseline/comprehensive_course_project_report.md) theo 4 chặng:
 
@@ -39,10 +42,10 @@ flowchart LR
 
 ---
 
-## 1. Đọc theo thứ tự nào?
+## 1. Thứ tự đọc tài liệu giai đoạn v1
 
 1. [README dự án](../README.md): mục tiêu, phạm vi, thiết lập và cách dùng.
-2. [Context hiện hành](pipeline_migration_and_feature_readiness_context.md): quyết định, giả định và việc còn lại.
+2. [Context giai đoạn chuẩn bị feature](pipeline_migration_and_feature_readiness_context.md): quyết định và giả định tại thời điểm 11/2026.
 3. [Hành trình dữ liệu](reports/data_pipeline/data_lineage_report.md): nguồn → xử lý → artifact.
 4. [Đặc tả target/timing](specifications/target_and_timing_v1.md), rồi [16 features v1](specifications/features_v1.md): hợp đồng thiết kế để triển khai.
 5. [Đặc tả Dataset Baseline v1](specifications/baseline_dataset_v1.md): quy chuẩn cấu trúc bảng 13 features Close/Volume và target ranking cho Ridge baseline.
@@ -75,8 +78,15 @@ docs/
 ├── data_dictionary.md                  # Tra cứu schema và ý nghĩa dữ liệu
 ├── pipeline_dag.md                     # Thứ tự thực thi và phụ thuộc
 ├── pipeline_migration_and_feature_readiness_context.md
-├── specifications/                     # Hợp đồng thiết kế hiện hành
+├── T4_phan_bao_cao_turnover_chi_phi.md # Turnover và chi phí (bản nháp)
+├── testing.md                          # Kiểm thử local và CI
+├── data_versions/                      # Mô tả phiên bản dữ liệu v2
+├── methodology/                        # Đề xuất chốt phương pháp v2
+├── research/                           # Nguồn gốc ý tưởng alpha
+├── specifications/                     # Đặc tả feature, target, dataset (v1)
 ├── reports/
+│   ├── v2/                             # Báo cáo cuối kỳ, bảng Development, position, OOS
+│   ├── baseline/                       # Kết quả mô hình và backtest của v1
 │   ├── data_pipeline/                  # Lineage, corporate actions, matrices, EDA
 │   ├── library/                        # Sửa thư viện và tests
 │   ├── migration/                      # Hồ sơ rà soát/tái cấu trúc theo thời điểm
@@ -118,7 +128,7 @@ Các báo cáo dữ liệu ghi nhận kết quả tại thời điểm tạo, c�
 - [Tài liệu Bàn giao Mốc Feature Store Ứng viên](reports/handoff/feature_store_milestone_handoff.md): tổng kết mốc bàn giao, giải trình 5.61M vs 6.31M ô, quy tắc return mới, đối chiếu 2 tọa độ kiểm chứng (LOW, CPTH) và đề xuất 13-feature baseline.
 - [Theo dõi pilot features](reports/feature_pilot/README.md): quy ước lưu bằng chứng và artifacts pilot.
 
-### Baseline và Mô Hình
+### Baseline và mô hình (v1)
 
 - [Báo cáo Ridge Baseline v1 (Train 2000–2018 / Val 2019–2023)](reports/baseline/ridge_v1_report.md): kết quả split đơn tĩnh đầu tiên.
 - [Báo cáo Walk-Forward Ridge Baseline (alpha=1.0)](reports/baseline/walk_forward_ridge_alpha1.0_report.md): kiểm định mở rộng thời gian 5 fold (2019–2023).
@@ -130,7 +140,7 @@ Các báo cáo dữ liệu ghi nhận kết quả tại thời điểm tạo, c�
 - [Đặc Tả Kế Hoạch Backtest v1 (Long-Only Top 20 Open-to-Close)](specifications/backtest_plan_v1.md): thiết kế kiểm thử danh mục đầu tư mô phỏng cho Ridge, GBDT và ret_20d trên OOS, quy tắc khớp lệnh, xử lý tiền mặt và chi phí giao dịch.
 - [Báo Cáo Thử Nghiệm Lát Cắt OOS Backtest (Ridge vs GBDT vs ret_20d)](reports/baseline/backtest_trial_slice_report.md): kết quả kiểm thử lát cắt 5 phiên đầu OOS trên dữ liệu giá thực tế, đối chiếu Top 20, sổ lệnh, sổ cái, phí và cơ chế xử lý corporate actions cho vị thế qua đêm.
 - [Báo Cáo Kiểm Thử Giao Dịch Ngoài Mẫu Chính Thức OOS Backtest (2024–2026H1)](reports/baseline/oos_backtest_primary_report.md): kết quả backtest chính thức trên 624 phiên của Phạm vi OOS Chính cho Ridge, GBDT và ret_20d ở 0 và 20 bps với 18 sự kiện ngừng giao dịch (M&A/Halt), phân tách rạch ròi giữa Rank IC OOS và hiệu năng danh mục Top 20 trước/sau chi phí, cùng đối chiếu trực tiếp sổ lệnh.
-- **[Báo Cáo Kết Quả Thực Nghiệm Ngoài Mẫu Toàn Diện (OOS Experimental Results Report)](reports/baseline/comprehensive_experimental_results_report.md)**: báo cáo tổng hợp hoàn chỉnh bằng tiếng Việt phục vụ viết đồ án, phân tích toàn diện kiểm định Rank IC trên 624 phiên OOS chính, minh họa backtest Top 20 ở 0 và 20 bps, kèm 4 biểu đồ PNG trực quan hóa tại [reports/baseline/figures/](reports/baseline/figures/) và script tái hiện [33_generate_report_figures.py](../scripts/01_pipeline/33_generate_report_figures.py).
+- **[Báo Cáo Kết Quả Thực Nghiệm Ngoài Mẫu Toàn Diện (OOS Experimental Results Report)](reports/baseline/comprehensive_experimental_results_report.md)**: báo cáo tổng hợp hoàn chỉnh bằng tiếng Việt phục vụ viết đồ án, phân tích toàn diện kiểm định Rank IC trên 624 phiên OOS chính, minh họa backtest Top 20 ở 0 và 20 bps, kèm 4 biểu đồ PNG trực quan hóa tại [reports/baseline/figures/](reports/baseline/figures/) và script tái hiện [33_generate_report_figures.py](../scripts/archive/oos_v1_deprecated/33_generate_report_figures.py).
 - **[Bản Nháp Mục Đồ Án: Kết Quả Dự Báo Xếp Hạng Lợi Suất Ngoài Mẫu](reports/baseline/draft_section_oos_rank_ic_results.md)**: bản thảo văn phong sư phạm tiếng Việt dành riêng cho phần trình bày kết quả Rank IC trong báo cáo đồ án môn học, có ví dụ ngày cụ thể, ví dụ 3 mã cổ phiếu, công thức chi tiết, bảng kiểm định ý nghĩa thống kê và trả lời đề tài.
 - **[Bản Nháp Mục Đồ Án: Backtest Minh Họa Danh Mục Top 20](reports/baseline/draft_section_oos_backtest_results.md)**: bản thảo văn phong sư phạm tiếng Việt dành riêng cho phần trình bày kết quả mô phỏng danh mục Top 20 trong báo cáo đồ án, quy tắc khớp lệnh Open-to-Close, bảng 6 kịch bản 18 sự kiện, 2 biểu đồ PNG quỹ đạo NAV/chi phí và giải thích phân kỳ giữa Rank IC và PnL danh mục.
 - **[Bản Nháp Mục Đồ Án: Tóm Tắt (Abstract) Và Kết Luận (Conclusion)](reports/baseline/draft_abstract_and_conclusion.md)**: bản thảo văn phong học thuật tiếng Việt cho phần Abstract và Conclusion toàn đồ án, đặt dự báo xếp hạng trên 624 phiên OOS làm kết quả chính, Top 20 làm backtest minh họa (Ridge +34,93% ở 0 bps và -61,19% ở 20 bps giả định), làm rõ cơ chế phân kỳ và ranh giới nghiên cứu.
@@ -149,6 +159,7 @@ Các báo cáo dữ liệu ghi nhận kết quả tại thời điểm tạo, c�
 
 ## 4. Tài liệu hiện hành và tài liệu lịch sử
 
+- Phương pháp và kết quả cuối cùng: báo cáo cuối kỳ và các tài liệu v2 ở đầu trang.
 - Công thức features/target/dataset: dùng các đặc tả trong `specifications/` ([features_v1.md](specifications/features_v1.md), [target_and_timing_v1.md](specifications/target_and_timing_v1.md), [baseline_dataset_v1.md](specifications/baseline_dataset_v1.md), [walk_forward_schedule_v1.md](specifications/walk_forward_schedule_v1.md), [oos_evaluation_plan_v1.md](specifications/oos_evaluation_plan_v1.md), [backtest_plan_v1.md](specifications/backtest_plan_v1.md)).
 - [Kế hoạch bước 7 cũ](archive/plans/step7_feature_engineering_plan.md) chỉ để truy lịch sử, không phải đặc tả hiện hành.
 - [Archive](archive/README.md) giữ các báo cáo trước đây. HTML tổng hợp và báo cáo sinh tự động có thể chưa cập nhật theo quyết định mới nhất; dùng mục lục này và các đặc tả làm điểm tham chiếu.

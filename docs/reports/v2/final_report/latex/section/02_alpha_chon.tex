@@ -220,9 +220,9 @@ Nhóm cố định trước một lưới gồm 14 cách giảm turnover (cùng 
  & \thead{Turnover\\/ngày} & \thead{Sharpe\\gross} & \thead{Hòa vốn\\(bps)} & \thead{Sharpe ròng\\2 / 5 / 10 bps} & \thead{Ròng 5 bps\\{}[CI 95\%]} & \thead{Ròng 5 bps,\\trễ 1 phiên} \\
 \midrule
 Rank, cơ sở & 1,15 & 1,67 & 3,2 & 0,62 / $-$0,96 / $-$3,58 & $-$0,96 [$-$1,53; $-$0,47] & $-$2,01 \\
-Rank, EMA 0,3 + đệm 0,5 & 0,42 & 1,30 & 7,5 & 0,95 / 0,44 / $-$0,43 & 0,44 [0,02; 0,87] & $-$0,11 \\
-Raw, cơ sở & 1,14 & 1,59 & 3,5 & 0,68 / $-$0,69 / $-$2,98 & $-$0,69 [$-$1,19; $-$0,23] & $-$1,67 \\
-Raw, EMA 0,3 + đệm 0,5 & 0,40 & 1,24 & 8,1 & 0,94 / 0,48 / $-$0,29 & 0,48 [0,08; 0,90] & $-$0,03 \\
+Rank, EMA 0,3 + đệm 0,5 & 0,42 & 1,30 & 7,5 & 0,96 / 0,44 / $-$0,43 & 0,44 [0,02; 0,87] & $-$0,11 \\
+Raw, cơ sở & 1,14 & 1,59 & 3,5 & 0,68 / $-$0,69 / $-$2,97 & $-$0,69 [$-$1,19; $-$0,23] & $-$1,67 \\
+Raw, EMA 0,3 + đệm 0,5 & 0,40 & 1,25 & 8,1 & 0,94 / 0,48 / $-$0,29 & 0,48 [0,08; 0,90] & $-$0,03 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -231,7 +231,7 @@ Raw, EMA 0,3 + đệm 0,5 & 0,40 & 1,24 & 8,1 & 0,94 / 0,48 / $-$0,29 & 0,48 [0,
 Nhận xét:
 \begin{itemize}
   \item \textbf{Không làm mượt thì C01 không chịu được phí 5~bps}: Sharpe ròng âm và cả khoảng tin cậy nằm dưới 0. Nguyên nhân chính là H10 và H04 có turnover trên 1,2 mỗi ngày.
-  \item \textbf{EMA 0,3 + đệm 0,5 cắt khoảng 64\% turnover}, giữ Sharpe gross ở 1,24--1,30 và nâng phí hòa vốn lên 7,5--8,1~bps. Sharpe ròng ở 5~bps là 0,44 (rank) và 0,48 (raw), cận dưới khoảng tin cậy dương nhưng sát 0; riêng giai đoạn 2013--2018 vẫn âm ở 5~bps.
+  \item \textbf{EMA 0,3 + đệm 0,5 cắt khoảng 64\% turnover}, giữ Sharpe gross ở 1,25--1,30 và nâng phí hòa vốn lên 7,5--8,1~bps. Sharpe ròng ở 5~bps là 0,44 (rank) và 0,48 (raw), cận dưới khoảng tin cậy dương nhưng sát 0; riêng giai đoạn 2013--2018 vẫn âm ở 5~bps.
   \item \textbf{Khi vừa trễ một phiên vừa chịu phí 5~bps, chưa có cấu hình nào có lợi nhuận ròng dương} trên Development.
   \item Cách làm mượt được chọn trong 15 biến thể trên chính dữ liệu báo cáo, nên các con số ròng ở trên có phần lạc quan.
 \end{itemize}

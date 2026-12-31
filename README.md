@@ -257,7 +257,7 @@ Cần dữ liệu `data_v2_20261209` trong `data/processed/`. Các script nằm 
 | 2 | 41, 42, 43 | Dự báo walk-forward của M03–M06 |
 | 3 | 40 | Đánh giá 16 ứng viên |
 | 4 | 44, 47, 46 | Quy tắc chọn, C01, kiểm tra độ bền, hình PnL |
-| 5 | 45, 48 | Giảm turnover và độ nhạy theo chi phí |
+| 5 | 45, 48, 52 | Giảm turnover, độ nhạy theo chi phí, C01 khi trễ một phiên |
 | 6 | 49 | Kết quả OOS |
 | 7 | 50, 51 | So sánh chín cách tạo position |
 
@@ -273,6 +273,7 @@ python scripts/01_pipeline/45_turnover_reduction_dev.py --only-combined --out-di
 python scripts/01_pipeline/48_cost_sensitivity_dev.py
 python scripts/01_pipeline/50_position_methods_dev.py
 python scripts/01_pipeline/51_plot_position_dev.py
+python scripts/01_pipeline/52_c01_lag_cost_dev.py
 ```
 
 Script của các bước 2–5 và 7 chỉ đọc dữ liệu đến 29/12/2023. Bước 6 đã chạy một lần và **không chạy lại**: script 49 từ chối chế độ `oos` khi kết quả đã tồn tại. Muốn kiểm tra đường đi của script, dùng chế độ chạy thử trên Development:
